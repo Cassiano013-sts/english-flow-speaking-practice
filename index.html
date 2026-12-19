@@ -22,13 +22,17 @@
     --line:#1d3a63; --soft:#122a4d; --shadow:0 10px 30px rgba(0,0,0,.35); --navy:#dbeafe; }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+img,svg{max-width:100%}
+button,a,input,select,textarea,label{-webkit-tap-highlight-color:transparent}
+button,a,.check-item,.theme-card,.role-card{touch-action:manipulation}
 body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
   background:
     radial-gradient(900px 500px at 110% -10%, rgba(0,168,232,.28), transparent 60%),
     radial-gradient(700px 420px at -10% 20%, rgba(88,204,2,.16), transparent 60%),
     linear-gradient(180deg,var(--bg),var(--bg2));
-  min-height:100vh;
+  min-height:100vh;min-height:100dvh;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 h1,h2,h3,.display{font-family:"Baloo 2","Nunito",system-ui,"Segoe UI",sans-serif;line-height:1.08;margin:0}
 p{margin:0}
@@ -37,12 +41,14 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
   outline:3px solid var(--yellow);outline-offset:2px}
 .hidden{display:none!important}
-.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+.wrap{max-width:1120px;margin:0 auto;
+  padding:0 max(18px,env(safe-area-inset-right,0px)) calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(18px,env(safe-area-inset-left,0px))}
 
 /* ---------- header ---------- */
 .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
   background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.topbar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px 2px;text-align:left;min-height:44px}
 .brand-mark{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 4px 0 rgba(11,79,214,.25))}
 .brand-name{font-family:"Baloo 2";font-weight:800;font-size:1.28rem;color:var(--navy);line-height:1}
@@ -73,13 +79,13 @@ svg.ic.lg{width:30px;height:30px}
 .btn-ghost{background:var(--card);color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
 .btn-ghost:active{box-shadow:0 1px 0 var(--line)}
 .btn-danger{background:#ffecec;color:#c81e1e;border:2px solid #ffc9c9;box-shadow:0 4px 0 #ffc9c9}
-.btn-sm{padding:9px 16px;min-height:42px;font-size:.92rem;border-radius:13px}
+.btn-sm{padding:10px 16px;min-height:44px;font-size:.92rem;border-radius:13px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .field{margin-bottom:16px}
 .field label{display:block;font-weight:900;margin-bottom:7px;font-size:.95rem}
 .field .hint-text{font-weight:700;color:var(--muted);font-size:.85rem;margin-top:5px}
 .input,select.input,textarea.input{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:15px;
-  background:var(--card);font-weight:700;min-height:52px}
+  background:var(--card);font-weight:700;min-height:52px;font-size:16px}
 .input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px rgba(23,105,255,.18)}
 .form-error{background:#ffecec;border:2px solid #ffc9c9;color:#b91c1c;border-radius:14px;
   padding:12px 16px;font-weight:800;margin-bottom:16px}
@@ -106,7 +112,7 @@ svg.ic.lg{width:30px;height:30px}
 .role-student{background:linear-gradient(140deg,var(--sky),var(--blue));box-shadow:0 6px 0 var(--blue-dark)}
 .role-teacher{background:linear-gradient(140deg,#12315e,#0b2a5b);box-shadow:0 6px 0 #061a3a}
 .guest-link{margin-top:16px;background:none;border:0;color:var(--blue);font-weight:900;
-  text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:40px}
+  text-decoration:underline;text-underline-offset:3px;padding:12px 4px;min-height:44px}
 .hero-visual{position:relative}
 .phone-mock{background:var(--card);border:2px solid var(--line);border-radius:34px;box-shadow:var(--shadow);
   padding:24px 22px 28px;max-width:430px;margin:0 auto;position:relative}
@@ -152,11 +158,11 @@ svg.ic.lg{width:30px;height:30px}
 .tab{border:0;background:transparent;border-radius:12px;padding:12px;font-weight:900;color:var(--muted);min-height:48px}
 .tab.active{background:var(--card);color:var(--blue);box-shadow:0 3px 8px rgba(11,79,214,.15)}
 .back-link{display:inline-flex;align-items:center;gap:7px;background:none;border:0;color:var(--blue);
-  font-weight:900;padding:10px 2px;min-height:42px}
+  font-weight:900;padding:11px 2px;min-height:44px}
 .level-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.level-opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:11px 2px;
-  font-weight:900;min-height:52px}
-.level-opt small{display:block;font-size:.68rem;color:var(--muted);font-weight:800}
+.level-opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:11px 1px;
+  font-weight:900;min-height:52px;min-width:0;overflow:hidden}
+.level-opt small{display:block;font-size:.62rem;color:var(--muted);font-weight:800;white-space:nowrap}
 .level-opt.active{border-color:var(--blue);background:var(--soft);color:var(--blue);box-shadow:0 3px 0 var(--blue)}
 
 /* ---------- dashboards ---------- */
@@ -238,7 +244,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
 .tutor-row{display:flex;gap:14px;align-items:flex-end;margin-bottom:14px}
 .tutor-avatar{width:78px;height:78px;flex:0 0 auto}
 .tutor-avatar.speaking{animation:bob .55s ease-in-out infinite}
-.tutor-bubble{flex:1;font-size:1.22rem}
+.tutor-bubble{flex:1;min-width:0;font-size:1.22rem;overflow-wrap:break-word}
 .tutor-bubble .tutor-name{font-size:.78rem;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .typing-dots{display:inline-flex;gap:5px;padding:6px 2px}
 .typing-dots i{width:9px;height:9px;border-radius:50%;background:var(--blue);animation:blink 1s infinite}
@@ -246,10 +252,11 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
 @keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 .conv-tools{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 16px 92px}
 .tool-btn{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);
-  border-radius:999px;padding:9px 15px;font-weight:900;font-size:.9rem;color:var(--blue);min-height:42px;box-shadow:0 3px 0 var(--line)}
+  border-radius:999px;padding:10px 15px;font-weight:900;font-size:.9rem;color:var(--blue);min-height:44px;box-shadow:0 3px 0 var(--line)}
 .tool-btn:active{transform:translateY(2px);box-shadow:none}
 .tool-btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .tool-btn .replay-count{background:var(--soft);border-radius:99px;padding:1px 8px;font-size:.78rem}
+.tool-btn.help-phrase{background:var(--soft);color:var(--navy)}
 .listen-indicator{display:flex;align-items:center;gap:13px}
 .listen-waves{display:flex;align-items:center;gap:4px;height:34px;flex:0 0 auto}
 .listen-waves i{width:6px;border-radius:99px;background:var(--blue);animation:waveBar .8s ease-in-out infinite}
@@ -321,7 +328,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
   padding:15px 18px;font-weight:800;font-size:1.06rem;text-align:center;line-height:1.45}
 .transcript .ph{color:var(--muted)}
 .type-row{display:flex;gap:10px;margin-top:16px}
-.type-row .input{flex:1}
+.type-row .input{flex:1;min-width:0}
 .sr-notice{display:flex;gap:11px;background:#fffbeb;border:2px solid #fde68a;color:#92400e;border-radius:17px;
   padding:14px 17px;font-weight:700;line-height:1.5;margin-bottom:16px}
 @media (prefers-color-scheme: dark){.sr-notice{background:#2b2107;border-color:#713f12;color:#fcd34d}}
@@ -343,9 +350,10 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
 .review-item .r-text{flex:1}
 .review-item .r-wrong{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red)}
 .modal-back{position:fixed;inset:0;background:rgba(4,24,54,.55);backdrop-filter:blur(4px);z-index:80;
-  display:grid;place-items:center;padding:18px;overflow-y:auto}
+  display:grid;place-items:center;overflow-y:auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(18px,env(safe-area-inset-left,0px))}
 .modal{background:var(--card);border-radius:26px;border:2px solid var(--line);box-shadow:var(--shadow);
-  max-width:640px;width:100%;padding:28px;max-height:calc(100vh - 40px);overflow-y:auto}
+  max-width:640px;width:100%;padding:28px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overflow-wrap:break-word}
 .modal h3{font-size:1.45rem;margin-bottom:12px}
 .modal .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -367,21 +375,103 @@ footer.site a{color:var(--blue);font-weight:900}
   .float-xp{left:0}.float-streak{right:0}
 }
 @media (max-width:560px){
-  .wrap{padding:0 14px 48px}
+  .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));
+    padding-right:max(14px,env(safe-area-inset-right,0px));
+    padding-bottom:calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .topbar-in{padding-left:max(14px,env(safe-area-inset-left,0px));
+    padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .brand-name{font-size:1.12rem}
+  .brand-mark{width:40px;height:40px}
+  .hero{padding-top:22px;gap:24px}
+  .hero-sub{font-size:1.04rem}
   .role-grid{grid-template-columns:1fr}
+  .role-card{min-height:96px;padding:17px}
+  .phone-mock{padding:20px 16px 24px;border-radius:28px}
+  .mascot{width:76px;height:76px}
+  .bubble{font-size:1rem;padding:12px 14px}
   .check-grid{grid-template-columns:1fr}
   .brand-sub{display:none}
   .user-chip .u-name{display:none}
+  .user-chip{padding-right:8px}
+  .auth-wrap{margin-top:18px}
+  .auth-card{padding:24px 18px}
+  .auth-card h2{font-size:1.55rem}
+  .level-pick{gap:6px}
+  .level-opt{padding:10px 0;font-size:.95rem}
+  .page-head{padding:22px 0 16px;gap:12px}
+  .avatar.big{width:50px;height:50px}
+  .stat{padding:14px 12px;gap:10px}
+  .stat .s-ic{width:42px;height:42px}
+  .stat .s-num{font-size:1.3rem}
+  .theme-card{padding:15px;min-height:118px;border-radius:19px}
+  .theme-card .t-ic{width:44px;height:44px;margin-bottom:9px}
+  .theme-card h3{font-size:1rem}
+  .panel{padding:18px 16px}
+  .toolbar .search{flex:1 1 100%}
+  .toolbar{align-items:stretch}
+  .toolbar .btn{flex:1}
+  .student-card{padding:16px;gap:12px}
+  .student-card .st-main{min-width:0;flex:1 1 calc(100% - 66px)}
+  .student-card .st-stats{gap:14px}
+  .student-card .st-actions{margin-left:0;width:100%;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .student-card .st-actions .btn{width:100%}
+  .conv-wrap{padding-top:14px}
+  .conv-top h2{font-size:1.28rem}
+  .tutor-row{gap:10px}
+  .tutor-avatar{width:54px;height:54px}
+  .tutor-bubble{font-size:1.08rem}
+  .listen-title{font-size:1.08rem}
+  .listen-sub{font-size:.88rem}
   .conv-tools,.reveal-box{margin-left:0}
-  .tutor-avatar{width:60px;height:60px}
-  .tutor-bubble{font-size:1.1rem}
-  .bar-row{grid-template-columns:108px 1fr 30px}
+  .conv-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tool-btn{justify-content:center;text-align:center;padding:10px 8px}
+  .tool-btn.help-phrase{grid-column:1/-1}
+  .reveal-box{padding:12px 14px}
+  .feedback{padding:16px 15px;border-radius:19px}
+  .feedback h3{font-size:1.14rem}
+  .feedback-actions .btn{flex:1}
+  .mic-btn{width:112px;height:112px}
+  .transcript{padding:13px 14px;font-size:1rem;overflow-wrap:break-word}
+  /* campo de digitar + enviar sempre alcançáveis, acima do teclado */
+  .type-row{position:sticky;z-index:30;gap:8px;margin-top:14px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);
+    border:2px solid var(--line);border-radius:19px;padding:8px;box-shadow:var(--shadow)}
+  .type-row .input{border:0;box-shadow:none;padding:12px 10px;min-height:48px;background:transparent}
+  .type-row .input:focus{box-shadow:none}
+  .type-row .btn{flex:0 0 auto;padding:12px 18px;min-height:48px}
+  .mic-help,.sr-notice,.iframe-notice{padding:15px 16px}
+  .bar-row{grid-template-columns:104px 1fr 30px}
+  .summary-wrap{margin-top:18px}
+  .summary-card{padding:26px 18px}
   .summary-stats{grid-template-columns:repeat(3,1fr);gap:8px}
-  .auth-card{padding:26px 20px}
-  .type-row{flex-direction:column}
-  .type-row .btn{width:100%}
-  .student-card .st-actions{margin-left:0;width:100%}
-  .student-card .st-actions .btn{flex:1}
+  .summary-stats .stat{padding:14px 4px}
+  .summary-stats .s-num{font-size:1.22rem}
+  .summary-stats .s-label{font-size:.76rem}
+  .review-item{padding:12px 13px}
+  .modal{padding:22px 18px;border-radius:22px}
+  .modal .m-actions .btn{flex:1;min-height:48px}
+  .notice{padding:15px 16px}
+  footer.site{padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:400px){
+  .theme-grid{gap:10px}
+  .stat-row{gap:10px}
+  .hero h1{font-size:2.05rem}
+  .tool-btn{font-size:.86rem}
+  .type-row .btn{padding:12px 14px}
+  .check-item{padding:11px 12px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .hero{padding-top:18px}
+  .auth-wrap{margin-top:14px}
+  .conv-wrap{padding-top:10px}
+  .tutor-avatar{width:50px;height:50px}
+  .mic-btn{width:86px;height:86px}
+  .mic-zone{gap:9px}
+  .summary-wrap{margin-top:14px}
+  .modal{max-height:calc(100dvh - 24px)}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
@@ -468,6 +558,13 @@ footer.site a{color:var(--blue);font-weight:900}
 </header>
 
 <main class="wrap">
+  <div class="notice hidden" id="storage-warning" role="alert" style="margin-top:18px">
+    <svg class="ic"><use href="#i-info"/></svg>
+    <div><b>Atenção: neste navegador o progresso não fica salvo.</b>
+    O armazenamento está bloqueado ou indisponível (aba anônima, modo privado ou o navegador apagando os dados).
+    Você pode praticar agora, mas ao fechar a página o perfil e o XP somem.
+    Para guardar seu progresso, abra o site numa aba normal do Chrome.</div>
+  </div>
 
   <!-- ================= HOME ================= -->
   <section id="screen-home">
@@ -491,7 +588,7 @@ footer.site a{color:var(--blue);font-weight:900}
             <span class="rc-sub">Gerenciar alunos, níveis e gramática liberada</span>
           </button>
         </div>
-        <button class="guest-link" id="go-guest">Quer só testar? Pratique agora sem conta →</button>
+        <button class="guest-link" id="go-guest">Quer só testar? Pratique agora sem&nbsp;conta&nbsp;→</button>
       </div>
       <div class="hero-visual">
         <div class="float-chip float-xp"><svg class="ic sm"><use href="#i-star"/></svg> +10 XP</div>
@@ -555,6 +652,7 @@ footer.site a{color:var(--blue);font-weight:900}
           <button class="tab" id="tab-register" role="tab">Criar perfil</button>
         </div>
         <div class="form-error hidden" id="student-auth-error" role="alert"></div>
+        <div class="notice hidden" id="link-notice" role="status" style="margin-bottom:16px"></div>
 
         <form id="student-login-form">
           <div class="field"><label for="login-email">E-mail</label>
@@ -632,6 +730,14 @@ footer.site a{color:var(--blue);font-weight:900}
         <div id="dash-history"></div>
       </div>
     </div>
+
+    <div class="card panel" style="margin-top:16px">
+      <h3><svg class="ic" style="color:var(--blue)"><use href="#i-download"/></svg> Backup do seu progresso</h3>
+      <p class="empty" style="margin-bottom:14px">Seu perfil, XP e histórico ficam salvos <b>neste navegador e neste endereço</b>.
+      Entrar por outro endereço, outro navegador ou aba anônima mostra um site “zerado”, porque é outro armazenamento.
+      Baixe o backup de vez em quando para não perder nada.</p>
+      <button class="btn btn-ghost btn-sm" id="student-export-btn"><svg class="ic sm"><use href="#i-download"/></svg> Baixar backup (exportar perfis)</button>
+    </div>
   </section>
 
   <!-- ================= TEACHER HOME ================= -->
@@ -645,9 +751,10 @@ footer.site a{color:var(--blue);font-weight:900}
     </div>
     <div class="notice">
       <svg class="ic"><use href="#i-info"/></svg>
-      <div><b>Como os perfis funcionam nesta versão:</b> cada perfil fica salvo no navegador do aparelho onde foi criado.
-      Este painel mostra os alunos salvos <b>neste aparelho</b> — o aluno que pratica no celular dele tem o perfil lá.
-      Use <b>Exportar</b> para fazer backup ou transferir perfis entre aparelhos.</div>
+      <div><b>Como os perfis funcionam nesta versão:</b> cada perfil fica salvo no navegador do aparelho onde foi criado,
+      <b>naquele endereço do site</b>. Este painel mostra os alunos salvos <b>neste aparelho e neste endereço</b> —
+      abrir outro endereço ou outro navegador mostra um site “zerado”, porque é outro armazenamento.
+      Use <b>Exportar perfis</b> para backup e o <b>Link do aluno</b> para mandar o perfil pronto para o celular de cada aluno.</div>
     </div>
     <div class="stat-row" id="teacher-stats"></div>
     <div class="toolbar">
@@ -788,6 +895,7 @@ footer.site a{color:var(--blue);font-weight:900}
         <button class="tool-btn" id="reveal-btn"><svg class="ic sm"><use href="#i-eye"/></svg> Revelar a pergunta</button>
         <button class="tool-btn" id="translate-btn" disabled><svg class="ic sm"><use href="#i-lang"/></svg> Ver tradução</button>
         <button class="tool-btn" id="hint-btn" disabled><svg class="ic sm"><use href="#i-bulb"/></svg> Dica</button>
+        <button class="tool-btn help-phrase" id="help-phrase-btn"><svg class="ic sm"><use href="#i-hand"/></svg> Não entendeu? Diga: “I don't understand”</button>
       </div>
       <div class="reveal-box hidden" id="reveal-box" aria-live="polite"></div>
       <div id="feedback-zone" aria-live="polite"></div>
@@ -1176,7 +1284,7 @@ var IRREGULAR_PAST = { /* passado -> base */
   sat:"sit",grew:"grow",lost:"lose",fell:"fall",sent:"send",built:"build",drew:"draw",
   chose:"choose",drove:"drive",broke:"break",wore:"wear",won:"win",slept:"sleep",
   woke:"wake",forgot:"forget",understood:"understand",read:"read",put:"put",cut:"cut",
-  was:"be",were:"be",knew:"know",began:"begin",sang:"sing",rode:"ride",flew:"fly"
+  was:"be",were:"be",knew:"know",began:"begin",sang:"sing",rode:"ride",flew:"fly",said:"say"
 };
 var BASE_TO_PAST = {};
 Object.keys(IRREGULAR_PAST).forEach(function(p){
@@ -1195,7 +1303,7 @@ var WRONG_PAST = { /* regularização errada -> passado certo */
   forgeted:"forgot",knowed:"knew",beginned:"began",singed:"sang",rided:"rode",flyed:"flew",
   comed:"came",seed:"saw",readed:"read",putted:"put",cutted:"cut"
 };
-var BASE_VERBS = ["go","like","work","live","play","watch","study","eat","drink","speak","read",
+var BASE_VERBS = ["go","like","work","live","play","watch","study","eat","drink","speak","say","read",
   "write","run","walk","sleep","cook","dance","sing","teach","learn","help","want","need",
   "love","hate","drive","travel","visit","buy","sell","make","do","have","come","see",
   "listen","talk","look","feel","think","know","start","finish","wake","get","take","give",
@@ -1233,21 +1341,275 @@ function prettySentence(s){
    resposta não dá para validar: nunca elogiar como certa no escuro) */
 function modelFromHint(hint){
   if(!hint) return null;
-  var s = hint.split("/")[0].replace(/…/g,"").replace(/\.\.\./g,"").trim();
-  s = s.replace(/[.]+$/,"");
+  var s = hint.split(" / ")[0].trim();
+  /* completa os blanks da dica com um valor de EXEMPLO (estrutura-modelo,
+     nunca a resposta do aluno) */
+  var fills = [
+    [/^I am … years old\.?$/i, "I am 20 years old"],
+    [/^I have … brothers and … sisters\.?$/i, "I have one brother and two sisters"],
+    [/^There are … people in my family\.?$/i, "There are four people in my family"],
+    [/^I drink … glasses of water every day\.?$/i, "I drink six glasses of water every day"],
+    [/^I spend … every week\.?$/i, "I spend 50 reais every week"],
+    [/^I have lived here for… years\.?$/i, "I have lived here for two years"],
+    [/^I have worked here for… years\.?$/i, "I have worked here for two years"],
+    [/^I start work at…\.?$/i, "I start work at seven"],
+    [/^I get up at… every day\.?$/i, "I get up at seven every day"],
+    [/^My dream job is…\.?$/i, "My dream job is to be a teacher"],
+    [/^My family is…\.?$/i, "My family is big"],
+    [/^My family is known for…\.?$/i, "My family is known for cooking"],
+    [/^My favorite song is…\.?$/i, "My favorite song is a Brazilian song"],
+    [/^My favorite store is…\.?$/i, "My favorite store is the supermarket near my house"],
+    [/^My favorite weekend activity is…\.?$/i, "My favorite weekend activity is playing soccer"],
+    [/^My company makes\/sells…\.?$/i, "My company sells clothes"],
+    [/^My boss said…\.?$/i, "My boss said hello"],
+    [/^English is taught…\.?$/i, "English is taught at school"],
+    [/^… is made with cheese\.?$/i, "Pizza is made with cheese"],
+    [/^… are sold online in my country\.?$/i, "Clothes are sold online in my country"],
+    [/^… is recommended for a healthy life\.?$/i, "Exercise is recommended for a healthy life"],
+    [/^People should…\.?$/i, "People should sleep well"],
+    [/^A good worker should…\.?$/i, "A good worker should be on time"],
+    [/^After work, I usually…\.?$/i, "After work, I usually rest"],
+    [/^After work, I am going to…\.?$/i, "After work, I am going to rest"],
+    [/^At seven o'clock, I was…\.?$/i, "At seven o'clock, I was sleeping"],
+    [/^Every day, I…\.?$/i, "Every day, I study English"],
+    [/^Last Sunday, we…\.?$/i, "Last Sunday, we visited my family"],
+    [/^Last weekend, I watched…\.?$/i, "Last weekend, I watched a movie"],
+    [/^Last weekend, I…\.?$/i, "Last weekend, I rested"],
+    [/^Last week, I bought…\.?$/i, "Last week, I bought a book"],
+    [/^In my last class, I learned…\.?$/i, "In my last class, I learned new words"],
+    [/^Yesterday, I ate…\.?$/i, "Yesterday, I ate rice and beans"],
+    [/^Yesterday, I…\.?$/i, "Yesterday, I studied English"],
+    [/^Tomorrow, I am going to study…\.?$/i, "Tomorrow, I am going to study English"],
+    [/^Tomorrow, I am going to…\.?$/i, "Tomorrow, I am going to work"],
+    [/^Tomorrow, I will…\.?$/i, "Tomorrow, I will study"],
+    [/^Tonight, I am going to eat…\.?$/i, "Tonight, I am going to eat pizza"],
+    [/^This weekend, I am…\.?$/i, "This weekend, I am resting"],
+    [/^This month, I am going to buy…\.?$/i, "This month, I am going to buy a book"],
+    [/^Next month, I am…\.?$/i, "Next month, I am traveling"],
+    [/^Next weekend, I will…\.?$/i, "Next weekend, I will rest"],
+    [/^They are… today\.?$/i, "They are working today"],
+    [/^I am… now\.?$/i, "I am studying now"],
+    [/^I am going to… to be healthy\.?$/i, "I am going to exercise to be healthy"],
+    [/^I would like to… this year\.?$/i, "I would like to travel this year"],
+    [/^I would like to take up…\.?$/i, "I would like to take up running"],
+    [/^If I feel sick, I will…\.?$/i, "If I feel sick, I will rest"],
+    [/^If I practice every day, I will…\.?$/i, "If I practice every day, I will speak well"],
+    [/^If I study hard, I will…\.?$/i, "If I study hard, I will learn English"],
+    [/^If it rains, I will…\.?$/i, "If it rains, I will stay home"]
+  ];
+  for(var i=0;i<fills.length;i++){
+    if(fills[i][0].test(s)) return prettySentence(fills[i][1]);
+  }
+  s = s.replace(/…/g,"").replace(/\.\.\./g,"").trim().replace(/[.]+$/,"");
   if(/my name is$/i.test(s)) s += " Ana";
+  else if(/mother's name is$/i.test(s)) s += " Maria";
   else if(/favorite color is$/i.test(s)) s += " blue";
   else if(/favorite food is$/i.test(s)) s += " pizza";
   else if(/favorite subject is$/i.test(s)) s += " English";
   else if(/favorite city is$/i.test(s)) s += " São Paulo";
   else if(/favorite \w+ is$/i.test(s)) s += " pizza";
   else if(/\b(am|is|are) from$/i.test(s)) s += " Brazil";
+  else if(/\blive in a$/i.test(s)) s += " house";
   else if(/\blive in$/i.test(s)) s += " São Paulo";
   else if(/\blive with$/i.test(s)) s += " my family";
+  else if(/\bthere is a$/i.test(s)) s += " dog";
+  else if(/\bwork as a$/i.test(s)) s += " teacher";
+  else if(/\b(am|is|are) a$/i.test(s)) s += " student";
+  else if(/\bgood at$/i.test(s)) s += " soccer";
+  else if(/\b(am|is|are) learning$/i.test(s)) s += " English";
   else if(/\b(am|is|are)$/i.test(s)) s += " happy";
-  else if(/\b(like|love|eat|drink|watch|play|speak|study|learn|buy|visit)$/i.test(s)) s += " it";
+  else if(/\bwould (live|study|eat|go) in$/i.test(s)) s += " Brazil because it is beautiful";
+  else if(/\bwould (go|travel) to$/i.test(s)) s += " the beach because it is beautiful";
+  else if(/\bwould buy$/i.test(s)) s += " a house";
+  else if(/\bwould change$/i.test(s)) s += " my routine";
+  else if(/\bwould$/i.test(s)) s += " travel";
+  else if(/\bhave (lived|traveled|visited|studied|played|tried|bought|broken|spoken)$/i.test(s)) s += " it";
+  else if(/\bhave made a plan to$/i.test(s)) s += " travel";
+  else if(/\b(visited|tried|played|studied|bought|broken|learned|watched|ate|drank)$/i.test(s)) s += " it";
+  else if(/\b(like|love|eat|drink|watch|play|speak|study|learn|buy|visit|cook)$/i.test(s)) s += " it";
+  else if(/\b(spend time with)$/i.test(s)) s += " my family";
+  else if(/\btravel by$/i.test(s)) s += " bus";
   else if(/\b(in|on|at|to|with|for)$/i.test(s)) s += " school";
+  else if(/\bbecause$/i.test(s)) s += " it is beautiful";
   return prettySentence(s);
+}
+
+/* Exemplo de resposta para quando o aluno pede ajuda: modelo de
+   estrutura com um valor qualquer — o aluno responde com o dele. */
+function exampleFromHint(hint){
+  var m = modelFromHint(hint);
+  return m;
+}
+
+/* Versão mais simples de algumas perguntas longas (mesma gramática,
+   menos palavras) para repetir devagar quando o aluno não entende. */
+function simplifyQuestion(q){
+  var map = {
+    "Can you tell me what you did last weekend?": "What did you do last weekend?",
+    "Can you tell me where you went on your last trip?": "Where did you go on your last trip?",
+    "Can you tell me what your boss said this week?": "What did your boss say this week?",
+    "How many people are there in your family?": "How many people are in your family?",
+    "What are you going to do after work?": "After work, what are you going to do?",
+    "What do you usually do after work or school?": "After work or school, what do you do?",
+    "Which is more beautiful, the beach or the mountains?": "The beach or the mountains: which is more beautiful?",
+    "Which is better, pizza or hamburgers?": "Pizza or hamburgers: which is better?",
+    "Which is cheaper, online shopping or a store?": "Online shopping or a store: which is cheaper?",
+    "If you could live anywhere, where would you live?": "Where would you like to live?",
+    "If you could travel anywhere, where would you go?": "Where would you like to travel?",
+    "If your family could travel anywhere, where would you go?": "Where would your family like to travel?",
+    "What were you doing at seven o'clock yesterday?": "Yesterday at seven, what were you doing?",
+    "How long have you lived in your city?": "How many years have you lived in your city?",
+    "How long have you worked in your job?": "How many years have you worked in your job?"
+  };
+  return map[q] || null;
+}
+
+/* "I don't understand" e variações = pedido de ajuda, NÃO é resposta.
+   Devolve o tipo do pedido ou null. Só dispara quando o pedido é a
+   frase inteira (ou quase), para não engolir uma resposta de verdade. */
+function helpRequestKind(raw){
+  if(!raw) return null;
+  var t = " " + raw.toLowerCase()
+    .replace(/[áàâã]/g,"a").replace(/[éê]/g,"e").replace(/[í]/g,"i")
+    .replace(/[óôõ]/g,"o").replace(/[ú]/g,"u").replace(/ç/g,"c")
+    .replace(/[^a-z0-9'\s]/g," ").replace(/\s+/g," ").trim() + " ";
+  var words = t.trim().split(/\s+/).filter(Boolean);
+  if(words.length > 9) return null;
+  /* português */
+  if(/\b(nao entendi|nao entendo|nao compreendi|como assim|repete|repita|fala de novo|de novo por favor|nao sei responder|nao sei)\b/.test(t))
+    return "pt";
+  /* não entendi (com erros típicos de transcrição) */
+  if(/\b(i )?(don'?t|do not|didn'?t|did not|can'?t|cannot|no|not) (understand|get it)\b/.test(t) ||
+     /\bunderstand (please|again)\b/.test(t) ||
+     /^ (sorry |please )?i (don'?t|do not) understand( the question| that| it)? (please )?$$/.test(t))
+    return "understand";
+  /* não sei */
+  if(/\b(i )?(don'?t|do not) know( the answer| how to say( it)?)?\b/.test(t))
+    return "dontknow";
+  /* repete, por favor */
+  if(/\b(can you |could you |please )?(repeat|say it again|say that again)( please| the question| that| it)?\b/.test(t) ||
+     /\b(again|one more time)( please)?\b/.test(t) && words.length <= 4)
+    return "repeat";
+  /* "What?" sozinho / pardon */
+  if(/^\s*(sorry |excuse me )?(what|pardon|huh)\s*$/.test(t.trim()))
+    return "repeat";
+  return null;
+}
+
+/* ===== Link individual do aluno =====
+   O professor gera um link com o perfil configurado (nome, usuário,
+   nível, gramática, temas, velocidade da voz) no fragmento (#aluno=…).
+   A senha NUNCA vai no link: vai só o hash SHA-256 dela, para conferir
+   a senha que o professor manda separadamente na mensagem. */
+function sha256Hex(input){
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function rr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  var bytes = unescape(encodeURIComponent(String(input)));
+  var bitLen = bytes.length * 8;
+  var words = [];
+  for(var i=0;i<bytes.length;i++)
+    words[i>>2] = (words[i>>2]||0) | (bytes.charCodeAt(i) << (24-(i%4)*8));
+  words[bytes.length>>2] = (words[bytes.length>>2]||0) | (0x80 << (24-(bytes.length%4)*8));
+  var totalWords = (((bytes.length+9+63)>>6)<<4);
+  words[totalWords-1] = bitLen >>> 0;
+  words[totalWords-2] = Math.floor(bitLen/4294967296);
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var w = new Array(64);
+  for(var block=0; block<totalWords; block+=16){
+    for(var t=0;t<16;t++) w[t] = words[block+t]|0;
+    for(t=16;t<64;t++){
+      var s0 = rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3);
+      var s1 = rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10);
+      w[t] = (w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1 = rr(e,6)^rr(e,11)^rr(e,25);
+      var ch = (e&f)^(~e&g);
+      var temp1 = (h+S1+ch+K[t]+w[t])|0;
+      var S0 = rr(a,2)^rr(a,13)^rr(a,22);
+      var maj = (a&b)^(a&c)^(b&c);
+      var temp2 = (S0+maj)|0;
+      h=g; g=f; f=e; e=(d+temp1)|0; d=c; c=b; b=a; a=(temp1+temp2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){
+    var s = (x>>>0).toString(16);
+    return ("00000000"+s).slice(-8);
+  }).join("");
+}
+/* SHA-256 iterado (10 mil voltas): mesmo se o link vazar, testar
+   senhas contra o hash fica bem mais lento para quem tentar. */
+function pwHash256(pw){
+  var h = sha256Hex("englishflow::"+pw);
+  for(var i=1;i<10000;i++) h = sha256Hex(h+"::englishflow");
+  return h;
+}
+function linkHashFromLegacy(passHash){
+  var h = sha256Hex("englishflow-link::"+(passHash||""));
+  for(var i=1;i<10000;i++) h = sha256Hex(h+"::englishflow-link");
+  return h;
+}
+function b64urlEncode(str){
+  return btoa(unescape(encodeURIComponent(str)))
+    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(str){
+  var b64 = String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  return decodeURIComponent(escape(atob(b64)));
+}
+function studentLinkPayload(s){
+  var h, hm;
+  if(s.passHash256 && /^[0-9a-f]{64}$/.test(s.passHash256)){ h = s.passHash256; hm = "s"; }
+  else { h = linkHashFromLegacy(s.passHash); hm = "d"; }
+  return { v:1, n:s.name, e:s.email, l:s.level,
+           g:(s.grammar||[]).slice(), t:(s.themes||[]).slice(),
+           r:(s.voiceRate===undefined ? null : s.voiceRate), h:h, hm:hm };
+}
+function encodeStudentLink(s){
+  return "#aluno=" + b64urlEncode(JSON.stringify(studentLinkPayload(s)));
+}
+/* Valida/sanitiza tudo que vem do link: link adulterado não quebra o
+   site nem injeta nada — campo inválido é descartado ou rejeita tudo. */
+function sanitizeLinkPayload(raw){
+  if(!raw || typeof raw !== "object" || raw.v !== 1) return null;
+  var name = typeof raw.n === "string" ? raw.n.slice(0,120).trim() : "";
+  var email = typeof raw.e === "string" ? raw.e.slice(0,200).trim().toLowerCase() : "";
+  if(name.length < 2) return null;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return null;
+  if(typeof raw.h !== "string" || !/^[0-9a-f]{64}$/.test(raw.h)) return null;
+  if(raw.hm !== "s" && raw.hm !== "d") return null;
+  var grammarKeys = GRAMMAR.map(function(g){ return g[0]; });
+  var themeKeys = THEMES.map(function(t){ return t[0]; });
+  var grammar = (Array.isArray(raw.g) ? raw.g : [])
+    .filter(function(g){ return grammarKeys.indexOf(g) >= 0; }).slice(0, grammarKeys.length);
+  var themes = (Array.isArray(raw.t) ? raw.t : [])
+    .filter(function(t){ return themeKeys.indexOf(t) >= 0; }).slice(0, themeKeys.length);
+  var rate = Number(raw.r);
+  return {
+    name: name, email: email,
+    level: LEVELS.indexOf(raw.l) >= 0 ? raw.l : "A2",
+    grammar: grammar,
+    themes: themes.length ? themes : themeKeys.slice(),
+    voiceRate: (raw.r !== null && isFinite(rate) && rate >= 0.55 && rate <= 1.2) ? rate : null,
+    linkPassHash: raw.h, linkPassMode: raw.hm
+  };
+}
+function decodeStudentLink(hash){
+  var m = String(hash||"").match(/#aluno=([A-Za-z0-9_-]+)/);
+  if(!m) return null;
+  try{ return sanitizeLinkPayload(JSON.parse(b64urlDecode(m[1]))); }
+  catch(e){ return null; }
 }
 
 function analyzeAnswer(raw, student, prompt){
@@ -1683,6 +2045,282 @@ function analyzeAnswer(raw, student, prompt){
   }
   var PERSON_AFTER_LIKE = ["me","you","him","her","us","them","my","your","his","their","our"];
 
+  /* ===== Validação da frase INTEIRA: artigo e preposição em qualquer
+     estrutura (não só there is/are). Regra de ouro: singular contável
+     sem a/an/the, lugar sem preposição e dois substantivos soltos
+     nunca são marcados como certos. ===== */
+  var COUNT_NOUNS = "dog|cat|pet|animal|elephant|lion|tiger|horse|cow|pig|chicken|duck|bird|monkey|bear|snake|rabbit|mouse|book|pen|pencil|notebook|bag|phone|computer|car|bike|bicycle|bus|train|plane|boat|house|apartment|room|kitchen|bathroom|bedroom|garden|door|window|table|chair|bed|key|watch|clock|picture|photo|song|movie|game|ball|toy|shirt|dress|shoe|hat|coat|umbrella|apple|orange|banana|egg|sandwich|cake|cookie|bottle|glass|cup|plate|box|letter|shower|bath|man|woman|boy|girl|baby|child|person|friend|brother|sister|mother|father|son|daughter|husband|wife|beach|park|school|restaurant|hospital|supermarket|store|shop|city|town|country|office|library|museum|cinema|theater|bank|hotel|station|airport|street|road|bridge|mountain|river|lake|island|farm|zoo|gym|pool|church|market|bakery|pharmacy|job|problem|question|idea|thing|day|week|month|year|hour|minute|name|word|language|class|lesson|party|trip|vacation|dream|plan|story|example|answer|mistake|guitar|piano|violin|computer|television|radio|camera|ticket|passport|wallet|umbrella|tree|flower|star|sun|moon|sea|ocean|forest|village|castle|tower|building|company|team|group|family|student|teacher|doctor|nurse|driver|singer|player|worker|writer|cook|farmer|lawyer|pilot|dentist|mechanic|designer|manager|programmer|engineer|artist|architect|electrician|actor|actress|author|officer|baker|plumber|photographer|journalist|psychologist|firefighter";
+  var UNCOUNT = "water|food|money|time|music|information|homework|furniture|advice|equipment|rice|bread|milk|sugar|salt|love|happiness|weather|traffic|knowledge|progress|research|evidence|news|work|help|fun|energy|air|rain|snow|ice|oil|paper|wood|glass|plastic|gold|silver|cheese|butter|meat|fish|fruit|vegetables|clothes|people|children|men|women";
+  var THE_PLACES = "beach|park|restaurant|hospital|supermarket|store|shop|library|museum|cinema|theater|bank|hotel|station|airport|office|city|town|house|apartment|room|kitchen|bathroom|bedroom|garden|table|chair|door|window|street|road|bridge|mountain|river|lake|island|farm|zoo|gym|pool|market|bakery|pharmacy|sea|ocean|forest|village|castle|tower|building|company|floor|wall|roof|corner|center|middle|top|bottom|front|back|side|left|right|sun|moon|sky|ground|world|country|state|neighborhood|classroom|desk|sofa|television|radio|phone|computer|internet|bus|train|plane|car";
+  function articleFor(w){
+    w = w.toLowerCase();
+    if(/^(university|user|one|once|european|uniform|unit|united|useful|usual|hour|honest|heir|honor)/.test(w))
+      return /^h/.test(w) ? "an" : "a";
+    return /^[aeiou]/.test(w) ? "an" : "a";
+  }
+  var PLURAL_IRREG = {child:"children",man:"men",woman:"women",person:"people",mouse:"mice",
+    tooth:"teeth",foot:"feet",fish:"fish",sheep:"sheep",city:"cities",baby:"babies",
+    family:"families",story:"stories",party:"parties",country:"countries",company:"companies",
+    class:"classes",bus:"buses",box:"boxes",watch:"watches",dish:"dishes",beach:"beaches",
+    sandwich:"sandwiches",glass:"glasses",wife:"wives",life:"lives",leaf:"leaves",
+    potato:"potatoes",tomato:"tomatoes",photo:"photos",piano:"pianos",radio:"radios"};
+  function pluralOf(w){
+    w = w.toLowerCase();
+    if(PLURAL_IRREG[w]) return PLURAL_IRREG[w];
+    if(/(s|x|z|ch|sh)$/.test(w)) return w+"es";
+    if(/[^aeiou]y$/.test(w)) return w.slice(0,-1)+"ies";
+    return w+"s";
+  }
+  var SINGULAR_OF = {};
+  COUNT_NOUNS.split("|").forEach(function(n){ SINGULAR_OF[pluralOf(n)] = n; });
+  Object.keys(PLURAL_IRREG).forEach(function(k){ SINGULAR_OF[PLURAL_IRREG[k]] = k; });
+  var PLURAL_NOUNS = Object.keys(SINGULAR_OF).join("|");
+
+  /* --- there is / there are: estrutura inteira --- */
+  apply(/\bthere is (two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|many|few|several)\b/gi,
+    function(m,q){ return "there are "+q.toLowerCase(); },
+    "subjectVerb","Plural pede <b>there are</b>: <b>there are two beaches</b>.");
+  apply(/\bthere is ([2-9]|\d{2,})\b/g, function(m,n){ return "there are "+n; },
+    "subjectVerb","Plural pede <b>there are</b>: <b>there are 2 beaches</b>.");
+  apply(new RegExp("\\bthere is ("+PLURAL_NOUNS+")\\b","gi"),
+    function(m,n){ return "there are "+n.toLowerCase(); },
+    "subjectVerb","Plural pede <b>there are</b>: <b>there are dogs</b>.");
+  apply(/\bthere are (a|an) (?!lot\b)(\w+)\b/gi, function(m,art,n){
+      return "there is "+art.toLowerCase()+" "+n.toLowerCase();
+    },"subjectVerb","Singular pede <b>there is a…</b>: <b>there is a park</b>.");
+  apply(new RegExp("\\bthere are ("+UNCOUNT+")\\b","gi"), function(m,n){
+      return "there is "+n.toLowerCase();
+    },"subjectVerb","Incontável pede <b>there is</b>: <b>there is water</b>.");
+  apply(new RegExp("\\bthere are ("+COUNT_NOUNS+")\\b","gi"), function(m,n){
+      var w = n.toLowerCase();
+      return "there is "+articleFor(w)+" "+w;
+    },"subjectVerb","Singular pede <b>there is a…</b>: <b>there is a park near my house</b>.");
+  apply(new RegExp("\\bthere (is|are) (a|an) ("+UNCOUNT+")\\b","gi"), function(m,be,art,n){
+      return "there is "+n.toLowerCase();
+    },"article","Incontável não usa <b>a/an</b>: <b>there is water in the bottle</b>.");
+  /* there is + substantivo singular SEM artigo (inclusive palavra que o
+     microfone transcreveu estranha, ex.: "there is beat my city"):
+     insere a/an preservando a palavra do aluno. */
+  apply(/\bthere is (\w+)\b/gi, function(m,w){
+      var x = w.toLowerCase();
+      if(/^(a|an|the|this|that|no|some|any|much|many|one|two|three|four|five|six|seven|eight|nine|ten|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there)$/.test(x)) return m;
+      if(new RegExp("^("+UNCOUNT+")$").test(x)) return m;
+      if(new RegExp("^("+ADJ+")$").test(x)) return m;
+      if(SINGULAR_OF[x]) return m; /* plural já tratado acima */
+      if(BASE_VERBS.indexOf(x) >= 0) return m;
+      return "there is "+articleFor(x)+" "+x;
+    },"article","Faltou o <b>a/an</b> antes do substantivo singular: <b>there is a beach</b> (uma praia).");
+  apply(/\bthere are (\w+)\b/gi, function(m,w){
+      var x = w.toLowerCase();
+      if(/^(a|an|the|these|those|no|some|any|much|many|two|three|four|five|six|seven|eight|nine|ten|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there|people|children|men|women)$/.test(x)) return m;
+      if(SINGULAR_OF[x]) return m;
+      if(/s$/.test(x) && !/(ss|us|is)$/.test(x)) return m;
+      if(new RegExp("^("+UNCOUNT+")$").test(x)) return m;
+      return "there is "+articleFor(x)+" "+x;
+    },"subjectVerb","Singular pede <b>there is a…</b>: <b>there is a park</b>. Plural seria <b>there are parks</b>.");
+
+  /* --- artigo faltando depois do verbo to be --- */
+  apply(new RegExp("\\b(I|you|he|she|it|we|they) (am|is|are|was|were) (school|work|church|bed)\\b","gi"),
+    function(m,subj,be,place){ return subj+" "+be.toLowerCase()+" at "+place.toLowerCase(); },
+    "preposition","Lugar pede preposição: <b>I am at school / at work</b>.");
+  apply(new RegExp("\\b(I|you|he|she|we|they) (am|is|are|was|were) ("+THE_PLACES+")\\b","gi"),
+    function(m,subj,be,place){
+      var p = place.toLowerCase();
+      var prep = /^(kitchen|bathroom|bedroom|room|house|apartment|city|town|country|garden|building|company|forest|village|neighborhood|classroom|world|state)$/.test(p) ? "in" : "at";
+      return subj+" "+be.toLowerCase()+" "+prep+" the "+p;
+    },"preposition","Lugar pede preposição + <b>the</b>: <b>I am at the beach</b>.");
+  apply(new RegExp("\\b(am|is|are|was|were) (good|great|new|big|small|beautiful|young|old|nice|happy|busy|famous|important|excellent|wonderful) ("+COUNT_NOUNS+")\\b","gi"),
+    function(m,be,adj,noun){
+      return be+" "+articleFor(adj)+" "+adj.toLowerCase()+" "+noun.toLowerCase();
+    },"article","Substantivo singular pede artigo: <b>she is a good teacher</b>.");
+  apply(new RegExp("\\b(am|is|are|was|were) ("+COUNT_NOUNS+")\\b","gi"), function(m,be,noun){
+      var n = noun.toLowerCase();
+      if(precededBy(arguments, ["what","where","when","why","how","who"])) return m;
+      return be+" "+articleFor(n)+" "+n;
+    },"article","Substantivo singular pede <b>a/an</b>: <b>I am a student</b>, <b>she is a teacher</b>.");
+  apply(/\b(am|is|are|was|were) (most|best|worst|biggest|smallest|tallest|shortest|fastest|easiest|happiest|cheapest|oldest|youngest|strongest|longest|prettiest|funniest)\b/gi,
+    function(m,be,sup){ return be+" the "+sup.toLowerCase(); },
+    "article","Superlativo pede <b>the</b>: <b>she is the best</b>.");
+
+  /* --- artigo faltando depois de verbo de ação --- */
+  var OBJ_VERBS = "have|has|had|want|wants|need|needs|see|saw|buy|bought|get|got|find|found|make|made|eat|ate|read|write|wrote|watch|watched|visit|visited|choose|chose|bring|brought|take|took|give|gave|show|showed|open|opened|close|closed|use|used|wear|wore|drive|drove|ride|rode|play|played|draw|drew|paint|painted|build|built|fix|fixed|clean|cleaned|wash|washed|break|broke|lose|lost|win|won|keep|kept|send|sent|meet|met|call|called|help|helped|teach|taught|learn|learned";
+  apply(new RegExp("\\b("+OBJ_VERBS+") (good|great|new|big|small|beautiful|young|old|nice|red|blue|green|black|white|yellow|long|short|happy|famous|important) ("+COUNT_NOUNS+")\\b","gi"),
+    function(m,verb,adj,noun){
+      if(/^(learn|learned|teach|taught|help|helped|call|called|meet|met)$/i.test(verb) &&
+         /^(language|word|name|song|lesson|class|story|example|question|answer|idea|problem|thing|day|week|month|year|hour|minute|job|plan|dream|trip|vacation|party|game|movie|book|letter)$/i.test(noun) &&
+         /^(help|helped|call|called|meet|met)$/i.test(verb)) return m;
+      return verb+" "+articleFor(adj)+" "+adj.toLowerCase()+" "+noun.toLowerCase();
+    },"article","Substantivo singular pede artigo: <b>I have a new car</b>.");
+  apply(new RegExp("\\b("+OBJ_VERBS+") ("+COUNT_NOUNS+")\\b","gi"), function(m,verb,noun){
+      var v = verb.toLowerCase(), n = noun.toLowerCase();
+      /* colocações sem artigo / sentido genérico */
+      if(/^(have|has|had)$/.test(v) && /^(time|fun|work|school|class|lesson|breakfast)$/.test(n)) return m;
+      if(/^(play|played)$/.test(v) && /^(guitar|piano|violin)$/.test(n))
+        return verb+" the "+n;
+      if(/^(learn|learned|study|teach|taught)$/.test(v) && /^(language|music)$/.test(n)) return m;
+      if(/^(help|helped|call|called|meet|met)$/.test(v) &&
+         !/^(man|woman|boy|girl|baby|child|person|friend|brother|sister|mother|father|son|daughter|husband|wife|teacher|student|doctor|nurse|driver|singer|player|worker|writer|cook|farmer|lawyer|pilot|dentist|mechanic|designer|manager|programmer|engineer|artist|architect|electrician|actor|actress|author|officer|baker|plumber|photographer|journalist|psychologist|firefighter|dog|cat|pet|animal)$/.test(n)) return m;
+      if(/^(make|made)$/.test(v) && /^(mistake|plan|dream|cake|sandwich)$/.test(n))
+        return verb+" "+articleFor(n)+" "+n;
+      return verb+" "+articleFor(n)+" "+n;
+    },"article","Substantivo singular pede <b>a/an</b>: <b>I have a dog</b>, <b>I saw an elephant</b>.");
+  apply(/\b(play|played) (guitar|piano|violin)\b/gi, function(m,v,inst){
+      return v+" the "+inst.toLowerCase();
+    },"article","Instrumento musical pede <b>the</b>: <b>I play the guitar</b>.");
+
+  /* a/an + plural ou incontável */
+  apply(new RegExp("\\b(a|an) ("+PLURAL_NOUNS+")\\b","gi"), function(m,art,n){
+      var sing = SINGULAR_OF[n.toLowerCase()];
+      return articleFor(sing)+" "+sing;
+    },"article","Com <b>a/an</b> o substantivo fica no singular: <b>a dog</b> (não “a dogs”).");
+  apply(new RegExp("\\b(a|an) ("+UNCOUNT+")\\b","gi"), function(m,art,n){
+      if(/^(work|help|fun)$/i.test(n)) return m;
+      return n.toLowerCase();
+    },"article","Incontável não usa <b>a/an</b>: <b>water, information, music</b>.");
+  apply(new RegExp("\\bmuch ("+PLURAL_NOUNS+")\\b","gi"), function(m,n){
+      return "many "+n.toLowerCase();
+    },"uncountable","Contável plural usa <b>many</b>: <b>many dogs</b>.");
+  apply(new RegExp("\\b(many|few|several|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+) ("+COUNT_NOUNS+")\\b","gi"),
+    function(m,q,noun){
+      if(/^(one|1)$/.test(q)) return m;
+      return q+" "+pluralOf(noun);
+    },"plural","Depois de quantidade, o substantivo vai para o plural: <b>two brothers, many friends</b>.");
+  apply(new RegExp("\\ba lot of ("+COUNT_NOUNS+")\\b","gi"), function(m,noun){
+      return "a lot of "+pluralOf(noun);
+    },"plural","Depois de <b>a lot of</b>, contável vai para o plural: <b>a lot of dogs</b>.");
+  apply(new RegExp("\\bone ("+PLURAL_NOUNS+")\\b","gi"), function(m,n){
+      return "one "+SINGULAR_OF[n.toLowerCase()];
+    },"plural","Com <b>one</b>, o substantivo fica no singular: <b>one brother</b>.");
+
+  /* --- preposição faltando: lugar depois de verbo --- */
+  apply(/\b(go|goes|going|went|come|comes|came|travel|travels|traveled|move|moved|return|returned) (school|work|church|bed)\b/gi,
+    function(m,verb,place){ return verb+" to "+place.toLowerCase(); },
+    "preposition","Faltou o <b>to</b>: <b>I go to school / to work</b>.");
+  apply(new RegExp("\\b(go|goes|going|went|come|comes|came|travel|travels|traveled|move|moved|return|returned) ("+THE_PLACES+")\\b","gi"),
+    function(m,verb,place){ return verb+" to the "+place.toLowerCase(); },
+    "preposition","Faltou <b>to the</b>: <b>I go to the beach</b>.");
+  apply(/\b(go|goes|going|went|come|comes|came|travel|travels|traveled|move|moved) (my|your|his|her|our|their) (house|home|school|city|town|room|apartment|office|classroom)\b/gi,
+    function(m,verb,poss,place){ return verb+" to "+poss.toLowerCase()+" "+place.toLowerCase(); },
+    "preposition","Faltou o <b>to</b>: <b>I go to my school</b>.");
+  apply(/\b(go|goes|going|went|come|comes|came|travel|travels|traveled|move|moved) ([A-ZÀ-Þ][a-zà-ÿ]+)\b/g,
+    function(m,verb,place){
+      if(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|English|Portuguese|Spanish)$/.test(place)) return m;
+      return verb+" to "+place;
+    },"preposition","Faltou o <b>to</b> antes do lugar: <b>I go to Santos</b>.");
+  apply(/\b(live|lives|lived|stay|stays|stayed) (my|your|his|her|our|their) (house|home|city|town|room|apartment|country|neighborhood)\b/gi,
+    function(m,verb,poss,place){ return verb+" in "+poss.toLowerCase()+" "+place.toLowerCase(); },
+    "preposition","Faltou o <b>in</b>: <b>I live in my house / in my city</b>.");
+  apply(/\b(live|lives|lived) home\b/gi, function(m,verb){ return verb+" at home"; },
+    "preposition","Em casa é <b>at home</b>: <b>I live at home</b>.");
+  apply(/\b(live|lives|lived|stay|stays|stayed) ([a-zà-ÿ]+)\b/gi, function(m,verb,word){
+      var w = word.toLowerCase();
+      if(/^(in|at|on|near|with|by|for|here|there|home|alone|together|now|today|tomorrow|yesterday|and|but|very|really|always|usually|often|sometimes|never|every|close|far|downtown|upstairs|downstairs|outside|inside|abroad|happily|well|better|long|anymore)$/.test(w)) return m;
+      if(BASE_VERBS.indexOf(w) >= 0) return m;
+      if(new RegExp("^("+ADJ+")$").test(w)) return m;
+      return verb+" in "+capFirst(w);
+    },"preposition","Cidade/lugar usa <b>in</b>: <b>I live in Santos</b>.");
+  apply(/\b(am|is|are|was|were) (my|your|his|her|our|their) (house|home|room|apartment|city|town|school|office|classroom|garden)\b/gi,
+    function(m,be,poss,place){
+      var p = place.toLowerCase();
+      var prep = /^(room|apartment|city|town|garden)$/.test(p) ? "in" : "at";
+      return be+" "+prep+" "+poss.toLowerCase()+" "+p;
+    },"preposition","Faltou a preposição: <b>I am at my house / in my room</b>.");
+  apply(/\b(arrive|arrives|arrived) to (school|work|the beach|the park|the office|the station|the airport|the hotel|the hospital|the supermarket)\b/gi,
+    function(m,verb,place){ return verb+" at "+place.toLowerCase(); },
+    "preposition","<b>Arrive at</b> um lugar específico: <b>arrive at school</b>.");
+  apply(/\b(arrive|arrives|arrived) to ([A-ZÀ-Þ][a-zà-ÿ]+)\b/g, function(m,verb,place){
+      return verb+" in "+place;
+    },"preposition","<b>Arrive in</b> uma cidade: <b>arrive in Santos</b>.");
+  apply(/\blisten (me|you|him|her|them|us)\b/gi, function(m,who){
+      return "listen to "+who.toLowerCase();
+    },"preposition","<b>Listen to</b> alguém: <b>listen to me</b>.");
+  apply(/\blook (the|this|that|my|your|his|her|our|their)\b/gi, function(m,det){
+      return "look at "+det.toLowerCase();
+    },"preposition","<b>Look at</b> algo: <b>look at the picture</b>.");
+
+  /* substantivo + lugar com possessivo, sem preposição:
+     "a beach my city", "a park my house", "a dog my room" */
+  apply(/\b(\w+) (my|your|his|her|our|their) (city|town|country|house|home|room|apartment|school|office|garden|street|neighborhood|classroom)\b/gi,
+    function(m,prev,poss,place){
+      var p = prev.toLowerCase(), pl = place.toLowerCase();
+      if(/^(in|on|at|near|to|from|with|for|by|of|about|behind|beside|inside|outside|under|over|is|are|was|were|am|be|been|the|a|an|this|that|these|those|my|your|his|her|our|their|love|loves|like|likes|know|knows|visit|visits|visited|see|saw|miss|misses|remember|remembers|leave|leaves|left|enter|entered|reach|reached|prefer|prefers|hate|hates|enjoy|enjoys|want|wants|need|needs|have|has|had|go|goes|going|went|come|comes|came|live|lives|lived|stay|stays|stayed|work|works|worked|study|studies|studied|play|plays|played|travel|travels|traveled|arrive|arrives|arrived|return|returned|move|moved|walk|walks|walked|run|runs|ran|drive|drives|drove|sit|sits|sat|sleep|sleeps|slept|eat|eats|ate|drink|drinks|drank|read|reads|watch|watches|watched|buy|buys|bought|sell|sells|sold|make|makes|made|take|takes|took|give|gives|gave|find|finds|found|keep|keeps|kept|show|shows|showed|call|calls|called|help|helps|helped|meet|meets|met|teach|teaches|taught|learn|learns|learned|change|changes|changed|clean|cleans|cleaned|open|opens|opened|close|closes|closed|build|builds|built|fix|fixes|fixed|paint|paints|painted|draw|draws|drew|write|writes|wrote|sing|sings|sang|dance|dances|danced|cook|cooks|cooked|swim|swims|swam|wait|waits|waited|look|looks|looked|listen|listens|listened|talk|talks|talked|speak|speaks|spoke|think|thinks|thought|feel|feels|felt|hope|hopes|hoped|believe|believes|believed|understand|understands|understood|forget|forgets|forgot|choose|chooses|chose|spend|spends|spent|pay|pays|paid|bring|brings|brought|wear|wears|wore|throw|throws|threw|catch|catches|caught|break|breaks|broke|lose|loses|lost|win|wins|won|send|sends|sent|grow|grows|grew|fall|falls|fell|become|becomes|became|begin|begins|began|fly|flies|flew|ride|rides|rode|happen|happens|happened|seem|seems|seemed|belong|belongs|belonged|cost|costs|mean|means|meant|matter|matters|mattered|rain|rains|rained|snow|snows|snowed|depend|depends|depended|wish|wishes|wished|try|tries|tried|use|uses|used|practice|practices|practiced|exercise|exercises|exercised|rest|rests|rested|relax|relaxes|relaxed|smile|smiles|smiled|laugh|laughs|laughed|cry|cries|cried|brush|brushes|brushed|wash|washes|washed|wake|wakes|woke|get|gets|got|start|starts|started|finish|finishes|finished|answer|answers|answered|ask|asks|asked|stand|stands|stood|set|sets|cut|cuts|put|puts|show|shows|hear|hears|heard)$/.test(p)) return m;
+      if(new RegExp("^("+ADJ+")$").test(p)) return m; /* gate abaixo */
+      var prep;
+      if(pl === "street") prep = "on";
+      else if((pl === "house" || pl === "home" || pl === "school" || pl === "office") &&
+              /^(park|restaurant|school|supermarket|hospital|store|shop|beach|library|museum|cinema|bank|hotel|station|airport|gym|pool|market|bakery|pharmacy|church)$/.test(p)) prep = "near";
+      else if(pl === "school" || pl === "office" || pl === "classroom") prep = "at";
+      else prep = "in";
+      return prev+" "+prep+" "+poss.toLowerCase()+" "+pl;
+    },"preposition","Faltou a preposição antes do lugar: <b>a beach in my city</b>, <b>a park near my house</b>.");
+
+  /* preposição + lugar singular sem the: "at beach", "near park", "in morning" */
+  apply(new RegExp("\\b(in|on|at|near|to|from|behind|beside|inside|outside|under|over) ("+THE_PLACES+")\\b","gi"),
+    function(m,prep,place){
+      var p = prep.toLowerCase(), pl = place.toLowerCase();
+      if(p === "to" && /^(school|work|home|church|bed)$/.test(pl)) return m;
+      if(/^(home|work|school|church|bed|night|school)$/.test(pl)) return m;
+      if(p === "in" && /^(bed|school|church|prison|hospital)$/.test(pl)) return m;
+      return p+" the "+pl;
+    },"article","Lugar específico pede <b>the</b>: <b>at the beach, near the park, in the city</b>.");
+  apply(/\b(in|on|at) (morning|afternoon|evening)\b/gi, function(m,prep,part){
+      return "in the "+part.toLowerCase();
+    },"preposition","Parte do dia: <b>in the morning / afternoon / evening</b>.");
+  apply(/\b(in|on) night\b/gi, function(){ return "at night"; },
+    "preposition","À noite é <b>at night</b>.");
+  apply(/\b(work|works|worked|study|studies|studied|play|plays|played|cook|cooks|cooked|watch|watches|watched|read|reads|exercise|exercises|exercised|practice|practices|practiced) (morning|afternoon|evening|night)\b/gi,
+    function(m,verb,part){
+      var p = part.toLowerCase();
+      return verb+" "+(p === "night" ? "at night" : "in the "+p);
+    },"preposition","Parte do dia pede preposição: <b>I study at night / in the morning</b>.");
+
+  /* tempo: horário e dia sem preposição */
+  apply(/\b(work|school|home|up|bed|there|here) (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) o'clock\b/gi,
+    function(m,place,time){ return place+" at "+time+" o'clock"; },
+    "preposition","Horário usa <b>at</b>: <b>at seven o'clock</b>.");
+  apply(/\b(work|school|home|up|bed) (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*$/gi,
+    function(m,place,time){ return place+" at "+time+" "; },
+    "preposition","Horário usa <b>at</b>: <b>I start work at seven</b>.");
+  apply(/\bon (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) o'clock\b/gi,
+    function(m,time){ return "at "+time+" o'clock"; },
+    "preposition","Horário usa <b>at</b>: <b>at seven o'clock</b>.");
+  apply(/\b(\w+) (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g, function(m,prev,day){
+      var p = prev.toLowerCase();
+      if(/^(on|last|next|every|this|that|is|was|am|are|be|like|likes|love|loves|hate|hates|prefer|prefers|since|until|before|after|good|happy)$/.test(p)) return m;
+      if(precededBy(arguments, [])) return m;
+      return prev+" on "+day;
+    },"preposition","Dia da semana usa <b>on</b>: <b>I work on Monday</b>.");
+  apply(/\b(travel|travels|traveled|go|goes|going|went|visit|visits|visited|work|works|worked|study|studies|studied|start|starts|started|finish|finishes|finished) (January|February|March|April|May|June|July|August|September|October|November|December)\b/g,
+    function(m,verb,month){ return verb+" in "+month; },
+    "preposition","Mês usa <b>in</b>: <b>I travel in January</b>.");
+
+  /* concordância pronome + be / pronome + verbo com -s */
+  apply(/\b(I|you|he|she|it|we|they) (am|is|are)\b/gi, function(m,subj,be){
+      var right = beFor(subj);
+      if(be.toLowerCase() === right) return m;
+      if(precededBy(arguments, ["what","where","when","why","how","who"])) return m;
+      return subj+" "+right;
+    },"subjectVerb","Concordância do <b>to be</b>: <b>I am, she is, they are</b>.");
+  apply(/\b(I|you|we|they) (\w+)\b/gi, function(m,subj,verb){
+      var v = verb.toLowerCase();
+      if(!THIRD_TO_BASE[v] || v === "has" || v === "does") return m;
+      if(precededBy(arguments, AUX_BEFORE.concat(["to","what","where","when","why","how","who"]))) return m;
+      return subj+" "+THIRD_TO_BASE[v];
+    },"subjectVerb","Com <b>I/you/we/they</b> o verbo não ganha <b>-s</b>: <b>they go, I like</b>.");
+  apply(/\b(don't|doesn't|didn't) have nothing\b/gi, function(m,aux){
+      return aux+" have anything";
+    },"uncountable","Duas negações não: <b>I don't have anything</b>.");
+  apply(/\b(taller|better|worse|bigger|smaller|faster|slower|easier|happier|cheaper|older|younger|stronger|longer|shorter|prettier|funniest|more \w+) that\b/gi,
+    function(m,comp){ return comp.toLowerCase()+" than"; },
+    "comparative","Comparativo usa <b>than</b>: <b>taller than me</b>.");
+  /* adjetivo depois do substantivo: "a car red" */
+  apply(new RegExp("\\b(a|an|the|my|your|his|her|our|their|this|that) ("+COUNT_NOUNS+") ("+ADJ+")\\b","gi"),
+    function(m,det,noun,adj){
+      if(/^(school|bus|coffee|birthday|english|portuguese|soccer|football)$/i.test(noun)) return m;
+      if(/^(near|far|open|closed|full|empty|ready|sure|certain|glad|sorry|proud|afraid|married|single|free|right|wrong)$/i.test(adj)) return m;
+      return det+" "+adj.toLowerCase()+" "+noun.toLowerCase();
+    },"wordOrder","Em inglês o adjetivo vem <b>antes</b> do substantivo: <b>a red car</b>.");
+
   /* pronome objeto como sujeito: "Me like pizza" */
   apply(/^\s*me\s+(\w+)\b/gi, function(m,v){
       var w=v.toLowerCase();
@@ -1951,12 +2589,19 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\b(my favorite \w+)\s+(\w+)\b/gi, function(m,subj,word){
       var w = word.toLowerCase();
       if(["is","was"].indexOf(w)>=0 || BASE_VERBS.indexOf(w)>=0) return m;
+      /* "my favorite weekend activity is…" — o is já vem depois */
+      var after = nextWord(arguments, m);
+      if(after === "is" || after === "was") return m;
       return subj+" is "+word;
     },"missingVerb","Falta o verbo <b>is</b>: <b>My favorite food is pizza</b>.");
-  apply(/\bthere\s+(a|an)\b/gi, function(m,art){ return "there is "+art.toLowerCase(); },
+  apply(/\bthere\s+(a|an)\b/gi, function(m,art){
+      if(precededBy(arguments, ["is","are","was","were","isn't","aren't"])) return m;
+      return "there is "+art.toLowerCase(); },
     "missingVerb","Falta o <b>is</b>: <b>There is a park near my house</b>.");
   apply(/\bthere\s+(many|two|three|four|five|six|seven|eight|nine|ten)\b/gi,
-    function(m,q){ return "there are "+q.toLowerCase(); },
+    function(m,q){
+      if(precededBy(arguments, ["is","are","was","were","isn't","aren't"])) return m;
+      return "there are "+q.toLowerCase(); },
     "missingVerb","Falta o <b>are</b>: <b>There are many people</b>.");
   apply(/\bmy name\s+(\w+)\b/gi, function(m,name){
       if(/^(is|isn't|was)$/i.test(name)) return m;
@@ -2078,6 +2723,59 @@ function analyzeAnswer(raw, student, prompt){
     }
   }
 
+  /* ===== Porta de confiança: se ainda sobrou um padrão que não dá
+     para validar (dois substantivos soltos, frase cortada, palavra
+     repetida, there is + adjetivo/verbo), NÃO marca como certo.
+     Corrige inserindo o que falta ou mostra a frase-modelo. ===== */
+  (function confidenceGate(){
+    var gateErrors = [];
+    function gateFix(re, fn, cat, explain){
+      var before = text;
+      text = text.replace(re, function(){
+        var args = Array.prototype.slice.call(arguments);
+        var out = fn.apply(null, args);
+        return (out === null || out === undefined) ? args[0] : out;
+      });
+      if(text !== before && !gateErrors.some(function(e){return e.explain===explain;}))
+        gateErrors.push({cat:cat, explain:explain});
+    }
+    /* palavra repetida: "the the beach", "I I like" */
+    gateFix(/\b(\w+) \1\b/gi, function(m,w){
+        if(/^(very|had|that|no|yes|ha|bye)$/i.test(w)) return m;
+        return w;
+      },"wordOrder","Palavra repetida: uma vez só já basta.");
+    /* dois substantivos de lugar soltos: "beach city", "park house" */
+    gateFix(new RegExp("\\b("+COUNT_NOUNS+") (city|town|house|home|room|apartment|country|neighborhood)\\b","gi"),
+      function(m,noun,place){
+        if(/^(school|bus|coffee|birthday|english|dog|cat|tree|beach|mountain|river|lake|island|farm|garden|street|road|bridge|village|castle|tower|building|company|family|team|group)$/i.test(noun) &&
+           /^(house|home)$/i.test(place) && /^(dog|cat|tree|beach|mountain|river|lake|island|farm|garden|street|road|bridge|village|castle|tower|building|company|family|team|group|school|bus|coffee|birthday|english)$/i.test(noun))
+          return m; /* compostos conhecidos: dog house, tree house… */
+        if(/^(school|bus|coffee|birthday)$/i.test(noun)) return m;
+        return noun.toLowerCase()+" in the "+place.toLowerCase();
+      },"preposition","Dois substantivos soltos não formam frase: falta a preposição — <b>a beach in the city</b>.");
+    /* adjetivo + lugar com possessivo sem preposição: "a big my house" */
+    var suspicious = null;
+    if(new RegExp("\\b("+(ADJ.replace("far|near|",""))+") (my|your|his|her|our|their) (city|town|country|house|home|room|apartment|school|office|garden|street|neighborhood|classroom)\\b","i").test(text))
+      suspicious = "Faltou ligar as partes da frase com preposição: <b>a beach in my city</b>, <b>a park near my house</b>.";
+    else if(/\bthere (is|are) (happy|tired|hungry|sad|ready|busy|sick|angry|afraid|beautiful|important|difficult|easy|fun|go|like|live|work|play|study|eat|drink|watch|travel|visit|buy|see|speak|read|write|run|walk|sleep|cook|dance|sing|teach|learn|help|want|need|love|hate|drive|come|listen|talk|look|feel|think|know)\b/i.test(text))
+      suspicious = "Depois de <b>there is</b> vem um substantivo com artigo: <b>there is a beach in my city</b>.";
+    else if(/\s(a|an|the|to|in|on|at|with|for|from|of|my|your|his|her|our|their|and|but|because)\s*$/i.test(text.trim()) &&
+            text.trim().split(/\s+/).length >= 3)
+      suspicious = "A frase ficou cortada no final — completa com o lugar/coisa: <b>there is a beach in my city</b>.";
+    else if(/\b(am|is|are|was|were) (very|really|so|too) (student|teacher|doctor|dog|cat|car|house|book|beach|park|school|city|friend|brother|sister|man|woman|boy|girl|child|person|job|problem|question|idea|thing)\b/i.test(text))
+      suspicious = "Aqui falta o artigo: <b>I am a student</b> (não “very student”).";
+    if(suspicious){
+      var model = prompt ? modelFromHint(prompt.hint) : null;
+      gateErrors.push({cat:"wordOrder", explain:suspicious +
+        (model ? " Olha a frase-modelo e repete com as suas palavras." : "")});
+      if(model) text = " " + model.replace(/[.]+$/,"") + " ";
+    }
+    gateErrors.forEach(function(e){
+      if(!errors.some(function(x){return x.cat===e.cat && x.explain===e.explain;}))
+        errors.push(e);
+    });
+  })();
+
   /* ===== Sem verbo = não dá para validar como certa ===== */
   if(errors.length===0){
     var tokens = text.toLowerCase().replace(/[^a-z0-9'\s]/g," ").split(/\s+/).filter(Boolean);
@@ -2100,7 +2798,7 @@ function analyzeAnswer(raw, student, prompt){
       return false;
     });
     var joined = tokens.join(" ");
-    var okFragment = /^(yes|no|me too|of course|thank you.*|thanks.*|good morning|good afternoon|good evening|every day|a little|very much|i think so|i hope so|congratulations.*|happy birthday.*|good luck.*|good job|great job|well done)$/.test(joined) ||
+    var okFragment = /^(yes|no|me too|of course|thank you.*|thanks.*|good morning|good afternoon|good evening|good night|every day|a little|very much|i think so|i hope so|congratulations.*|happy birthday.*|good luck.*|good job|great job|well done)$/.test(joined) ||
       (tokens.length<=3 && /^(at|in|on|with|for|to|from)$/.test(tokens[0]||""));
     if(!hasVerb && !okFragment && (tokens.length>=2 ||
         (tokens.length===1 && prompt && /how old|your name|favorite|where do you live|where are you from|what do you do|your job|how many|what time/i.test(prompt.q||"")))){
@@ -2235,7 +2933,8 @@ function sanitizeStudent(raw){
           ? {said: str(c.said, 500), corrected: str(c.corrected, 500)} : null;
       }).filter(Boolean),
       help: {listening:num(help.listening), revealed:num(help.revealed),
-             translated:num(help.translated), replays:num(help.replays)}
+             translated:num(help.translated), replays:num(help.replays),
+             helpRequests:num(help.helpRequests)}
     };
   }).filter(Boolean);
   var errorCounts = {};
@@ -2252,6 +2951,9 @@ function sanitizeStudent(raw){
     id: str(raw.id, 80) || uid(),
     name: name, email: email,
     passHash: str(raw.passHash, 200),
+    passHash256: /^[0-9a-f]{64}$/.test(raw.passHash256||"") ? raw.passHash256 : "",
+    linkPassHash: /^[0-9a-f]{64}$/.test(raw.linkPassHash||"") ? raw.linkPassHash : "",
+    linkPassMode: (raw.linkPassMode==="s"||raw.linkPassMode==="d") ? raw.linkPassMode : "",
     level: LEVELS.indexOf(raw.level) >= 0 ? raw.level : "A2",
     grammar: (Array.isArray(raw.grammar) ? raw.grammar : [])
       .filter(function(g){ return grammarKeys.indexOf(g) >= 0; }),
@@ -2261,7 +2963,8 @@ function sanitizeStudent(raw){
     xp: num(raw.xp), totalAnswers: num(raw.totalAnswers), totalCorrect: num(raw.totalCorrect),
     correctionsRepeated: num(raw.correctionsRepeated),
     helpStats: {listening:num(hs.listening), revealed:num(hs.revealed),
-                translated:num(hs.translated), replays:num(hs.replays)},
+                translated:num(hs.translated), replays:num(hs.replays),
+                helpRequests:num(hs.helpRequests)},
     errorCounts: errorCounts, history: history,
     practiceDates: (Array.isArray(raw.practiceDates) ? raw.practiceDates : [])
       .filter(function(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-400),
@@ -2272,9 +2975,13 @@ function sanitizeStudent(raw){
     lastPractice: num(raw.lastPractice) || null
   };
 }
+/* Persistência: tudo mora em localStorage sob a chave estável
+   "englishflow_v1" (nunca muda entre versões do site). A migração é o
+   sanitizeStudent: campo novo ganha padrão, campo antigo é preservado. */
 function loadDB(){
+  var raw = null;
   try{
-    var raw = storageOK ? localStorage.getItem(STORE_KEY) : memoryStore;
+    raw = storageOK ? localStorage.getItem(STORE_KEY) : memoryStore;
     if(raw){
       var db = JSON.parse(raw);
       if(db && Array.isArray(db.students)){
@@ -2283,17 +2990,41 @@ function loadDB(){
         if(typeof db.teacherPassHash !== "string") db.teacherPassHash = null;
         return db;
       }
+      throw new Error("formato inesperado");
     }
-  }catch(e){}
+  }catch(e){
+    /* nunca apaga o que estava salvo: guarda uma cópia de emergência */
+    if(raw && storageOK){
+      try{ localStorage.setItem(STORE_KEY+"_backup", raw); }catch(e2){}
+    }
+  }
   return { students:[], session:null, teacherPassHash:null };
 }
 var DB = loadDB();
-function saveDB(){
-  try{
-    var raw = JSON.stringify(DB);
-    if(storageOK) localStorage.setItem(STORE_KEY, raw); else memoryStore = raw;
-  }catch(e){ /* aparelho sem espaço: segue em memória */ }
+var storageWarned = false;
+function showStorageWarning(){
+  var w = document.getElementById("storage-warning");
+  if(w) w.classList.remove("hidden");
 }
+function saveDB(){
+  var raw = JSON.stringify(DB);
+  if(!storageOK){ memoryStore = raw; showStorageWarning(); return; }
+  try{
+    localStorage.setItem(STORE_KEY, raw);
+  }catch(e){
+    /* sem espaço ou bloqueado: segue em memória, mas avisa na tela */
+    storageOK = false;
+    memoryStore = raw;
+    showStorageWarning();
+    if(!storageWarned){
+      storageWarned = true;
+      setTimeout(function(){
+        toast("Não consegui salvar neste navegador — o progresso pode sumir ao fechar. Veja o aviso no topo da página.");
+      }, 60);
+    }
+  }
+}
+if(!storageOK) showStorageWarning();
 var guestStudent = null;      /* prática sem conta (não salva) */
 var previewStudentId = null;  /* professor testando como aluno */
 var editingId = null;
@@ -2304,12 +3035,14 @@ function newStudent(data){
     id: uid(),
     name: data.name, email: data.email.toLowerCase(),
     passHash: hashPw(data.password),
+    passHash256: pwHash256(data.password),
+    linkPassHash: "", linkPassMode: "",
     level: data.level || "A2",
     grammar: (PRESETS[data.level||"A2"]||[]).slice(),
     themes: THEMES.map(function(t){return t[0];}),
     voiceRate: null, soundOn: true,
     xp:0, totalAnswers:0, totalCorrect:0, correctionsRepeated:0,
-    helpStats:{listening:0, revealed:0, translated:0, replays:0},
+    helpStats:{listening:0, revealed:0, translated:0, replays:0, helpRequests:0},
     errorCounts:{}, history:[], practiceDates:[], achievements:[],
     flags:{}, createdAt:Date.now(), lastPractice:null
   };
@@ -2404,7 +3137,10 @@ $("logout-btn").addEventListener("click", function(){
 document.querySelectorAll("[data-back-home]").forEach(function(b){
   b.addEventListener("click", function(){ show("home"); });
 });
-$("go-student").addEventListener("click", function(){ show("student-auth"); });
+$("go-student").addEventListener("click", function(){
+  $("link-notice").classList.add("hidden");
+  show("student-auth");
+});
 $("go-teacher").addEventListener("click", function(){ renderTeacherAuth(); show("teacher-auth"); });
 function renderTeacherAuth(){
   var first = !DB.teacherPassHash;
@@ -2474,13 +3210,86 @@ $("student-login-form").addEventListener("submit", function(ev){
   ev.preventDefault();
   var s = studentByEmail($("login-email").value);
   if(!s) return authError("student-auth-error","Não achei esse e-mail neste aparelho. Confira ou crie seu perfil.");
-  if(s.passHash !== hashPw($("login-pass").value))
-    return authError("student-auth-error","Senha incorreta. Tente de novo com calma.");
+  var entered = $("login-pass").value;
+  var ok = false;
+  /* senha conferida pelo hash SHA-256 que veio no link do aluno */
+  if(s.linkPassHash){
+    var cand = s.linkPassMode === "d"
+      ? linkHashFromLegacy(hashPw(entered))
+      : pwHash256(entered);
+    if(cand === s.linkPassHash) ok = true;
+  }
+  if(!ok){
+    ok = (s.passHash256 && pwHash256(entered) === s.passHash256) ||
+         s.passHash === hashPw(entered);
+  }
+  if(!ok)
+    return authError("student-auth-error","Senha incorreta. Confira a senha que o Teacher Pedro te mandou e tente de novo com calma.");
+  /* sincroniza a senha deste aparelho e limpa o hash pendente do link */
+  s.passHash = hashPw(entered);
+  s.passHash256 = pwHash256(entered);
+  s.linkPassHash = ""; s.linkPassMode = "";
   DB.session = {role:"student", id:s.id};
   guestStudent = null; saveDB();
+  $("link-notice").classList.add("hidden");
   renderStudentHome(); show("student-home");
   toast("Que bom te ver de novo, "+s.name.split(" ")[0]+"!");
 });
+
+/* Abriu o link individual do aluno: cria o perfil neste aparelho já
+   configurado (ou atualiza nível/gramática/temas/voz sem apagar XP,
+   sequência, histórico e conquistas) e pede só a senha. */
+function applyStudentLink(data){
+  if(!data) return false;
+  var existing = studentByEmail(data.email);
+  var s;
+  if(existing){
+    s = existing;
+    s.name = data.name;
+    s.level = data.level;
+    s.grammar = data.grammar.slice();
+    s.themes = data.themes.slice();
+    s.voiceRate = data.voiceRate;
+  } else {
+    s = newStudent({name:data.name, email:data.email,
+                    password:"link-pendente-"+Math.random().toString(36).slice(2),
+                    level:data.level});
+    s.grammar = data.grammar.slice();
+    s.themes = data.themes.slice();
+    s.voiceRate = data.voiceRate;
+    s.passHash = "link-pendente";
+    s.passHash256 = "";
+    DB.students.push(s);
+  }
+  s.linkPassHash = data.linkPassHash;
+  s.linkPassMode = data.linkPassMode;
+  DB.session = null;
+  guestStudent = null; previewStudentId = null;
+  saveDB();
+  setAuthTab(true);
+  $("login-email").value = s.email;
+  $("login-pass").value = "";
+  var notice = $("link-notice");
+  notice.innerHTML = icon("i-check") + "<div>Olá, <b>"+esc(s.name.split(" ")[0])+"</b>! "+
+    "Seu perfil já está pronto neste aparelho, no nível <b>"+esc(s.level)+"</b> e com a gramática "+
+    "que o Teacher Pedro liberou para você. É só digitar a <b>senha que ele te mandou</b> para entrar.</div>";
+  notice.classList.remove("hidden");
+  show("student-auth");
+  setTimeout(function(){ $("login-pass").focus(); }, 80);
+  return true;
+}
+function handleStudentLinkHash(){
+  if(!/#aluno=/.test(window.location.hash || "")) return false;
+  var data = decodeStudentLink(window.location.hash);
+  /* limpa o fragmento: recarregar não reaplica e o link não fica na barra */
+  try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
+  if(!data){
+    toast("Esse link do aluno parece incompleto. Peça um link novo para o Teacher Pedro.");
+    return false;
+  }
+  return applyStudentLink(data);
+}
+window.addEventListener("hashchange", handleStudentLinkHash);
 
 /* ================= Auth do professor ================= */
 $("teacher-login-form").addEventListener("submit", function(ev){
@@ -2604,7 +3413,7 @@ $("edit-profile-btn").addEventListener("click", function(){
     var name = $("m-name").value.trim();
     if(name.length >= 2) s.name = name;
     var pass = $("m-pass").value;
-    if(pass){ if(pass.length < 4){ toast("A senha precisa de pelo menos 4 caracteres."); return; } s.passHash = hashPw(pass); }
+    if(pass){ if(pass.length < 4){ toast("A senha precisa de pelo menos 4 caracteres."); return; } s.passHash = hashPw(pass); s.passHash256 = pwHash256(pass); s.linkPassHash = ""; s.linkPassMode = ""; }
     saveDB(); closeModal(); renderStudentHome(); renderHeader(); toast("Perfil atualizado!");
   });
 });
@@ -2679,6 +3488,7 @@ function renderTeacherList(){
       '<div class="st-actions">'+
         '<button class="btn btn-ghost btn-sm" data-act="report" data-id="'+s.id+'">'+icon("i-chart","sm")+' Relatório</button>'+
         '<button class="btn btn-ghost btn-sm" data-act="preview" data-id="'+s.id+'">'+icon("i-eye","sm")+' Testar conversa</button>'+
+        '<button class="btn btn-ghost btn-sm" data-act="link" data-id="'+s.id+'">'+icon("i-copy","sm")+' Link do aluno</button>'+
         '<button class="btn btn-primary btn-sm" data-act="edit" data-id="'+s.id+'">'+icon("i-edit","sm")+' Editar</button>'+
       '</div></div>';
   }).join("");
@@ -2688,6 +3498,7 @@ function renderTeacherList(){
       var act = b.getAttribute("data-act");
       if(act==="edit") openEdit(s.id);
       if(act==="report") openReport(s);
+      if(act==="link") openStudentLink(s);
       if(act==="preview"){
         previewStudentId = s.id;
         renderStudentHome(); show("student-home");
@@ -2698,6 +3509,49 @@ function renderTeacherList(){
 }
 $("teacher-search").addEventListener("input", renderTeacherList);
 $("teacher-new-student").addEventListener("click", function(){ openEdit(null); });
+
+/* Link individual do aluno: leva o perfil configurado no fragmento,
+   sem a senha (só o hash SHA-256). Funciona no endereço atual do site. */
+function openStudentLink(s){
+  var link = window.location.href.split("#")[0] + encodeStudentLink(s);
+  openModal(
+    '<h3>Link do aluno — '+esc(s.name)+'</h3>'+
+    '<p class="empty" style="margin-bottom:14px">Mande este link para <b>'+esc(s.name.split(" ")[0])+'</b> '+
+    'abrir no celular dela: o perfil já nasce pronto lá, no nível <b>'+esc(s.level)+'</b> e com as '+
+    s.grammar.length+' caixinhas de gramática que você marcou. Ela só digita a senha que você mandar '+
+    'separadamente na mensagem — <b>a senha não vai dentro do link</b>.</p>'+
+    '<div class="field"><label for="student-link-input">Link individual</label>'+
+    '<input class="input" id="student-link-input" type="text" readonly aria-label="Link individual do aluno" value="'+esc(link)+'"></div>'+
+    '<p class="empty" id="student-link-status" style="margin-bottom:6px">Se você mudar nível ou gramática depois, '+
+    'gere o link de novo e mande outra vez: atualiza no aparelho dela sem apagar XP nem histórico.</p>'+
+    '<div class="m-actions">'+
+      '<button class="btn btn-green" id="student-link-copy">'+icon("i-copy","sm")+' Copiar link</button>'+
+      '<a class="btn btn-ghost" id="student-link-open" href="'+esc(link)+'">Abrir aqui para testar</a>'+
+      '<button class="btn btn-ghost" data-close-modal>Fechar</button>'+
+    '</div>');
+  var input = $("student-link-input");
+  input.addEventListener("click", function(){ input.select(); });
+  $("student-link-open").addEventListener("click", function(){ closeModal(); });
+  $("student-link-copy").addEventListener("click", function(){
+    var btn = this;
+    function done(){
+      btn.innerHTML = icon("i-check","sm") + " Link copiado!";
+      $("student-link-status").innerHTML = "<b>Link copiado!</b> Agora é só colar na mensagem para "+
+        esc(s.name.split(" ")[0])+" junto com o usuário e a senha.";
+      toast("Link de "+s.name.split(" ")[0]+" copiado!");
+    }
+    function fallback(){
+      input.focus(); input.select();
+      try{
+        if(document.execCommand("copy")){ done(); return; }
+      }catch(e){}
+      toast("Selecione o link e copie manualmente.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done, fallback);
+    } else fallback();
+  });
+}
 
 function openReport(s){
   var acc = accuracy(s);
@@ -2722,7 +3576,8 @@ function openReport(s){
         '<span class="chip">'+icon("i-volume","sm")+' '+s.helpStats.listening+' só no listening</span>'+
         '<span class="chip">'+icon("i-eye","sm")+' '+s.helpStats.revealed+' revelando o texto</span>'+
         '<span class="chip">'+icon("i-lang","sm")+' '+s.helpStats.translated+' com tradução</span>'+
-        '<span class="chip">'+icon("i-refresh","sm")+' ouviu de novo '+(s.helpStats.replays||0)+'×</span></div>'
+        '<span class="chip">'+icon("i-refresh","sm")+' ouviu de novo '+(s.helpStats.replays||0)+'×</span>'+
+        (s.helpStats.helpRequests ? '<span class="chip">'+icon("i-hand","sm")+' pediu ajuda (“I don\'t understand”) '+s.helpStats.helpRequests+'×</span>' : "")+'</div>'
       : '<p class="empty" style="margin-bottom:16px">Ainda sem respostas registradas neste formato.</p>')+
     '<h3 style="font-size:1.1rem">Erros mais frequentes</h3>'+
     (cats.length ? cats.map(function(c){
@@ -2766,9 +3621,9 @@ $("teacher-pass-btn").addEventListener("click", function(){
   });
 });
 
-/* Exportar / importar perfis (JSON) */
-$("export-btn").addEventListener("click", function(){
-  if(!DB.students.length){ toast("Nenhum aluno para exportar neste aparelho."); return; }
+/* Exportar / importar perfis (JSON) — backup visível nos dois painéis */
+function exportProfiles(){
+  if(!DB.students.length){ toast("Nenhum perfil para exportar neste aparelho."); return; }
   var blob = new Blob([JSON.stringify({app:"english-flow", exportedAt:new Date().toISOString(), students:DB.students}, null, 2)],
     {type:"application/json"});
   var a = document.createElement("a");
@@ -2776,8 +3631,10 @@ $("export-btn").addEventListener("click", function(){
   a.download = "english-flow-alunos.json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  toast("Perfis exportados! Guarde o arquivo como backup.");
-});
+  toast("Backup baixado! Guarde o arquivo — ele tem perfis, XP e histórico.");
+}
+$("export-btn").addEventListener("click", exportProfiles);
+$("student-export-btn").addEventListener("click", exportProfiles);
 $("import-btn").addEventListener("click", function(){ $("import-file").click(); });
 $("import-file").addEventListener("change", function(ev){
   var file = ev.target.files[0]; ev.target.value = "";
@@ -2921,7 +3778,7 @@ $("edit-form").addEventListener("submit", function(ev){
     var s = studentById(editingId);
     s.name = name; s.email = email; s.level = editLevel;
     s.grammar = grammar; s.themes = themes; s.voiceRate = voiceRate;
-    if(pass) s.passHash = hashPw(pass);
+    if(pass){ s.passHash = hashPw(pass); s.passHash256 = pwHash256(pass); s.linkPassHash = ""; s.linkPassMode = ""; }
     saveDB(); renderTeacher(); show("teacher-home");
     toast("Aluno atualizado: "+name+" ("+editLevel+", "+grammar.length+" tópicos liberados).");
   } else {
@@ -2959,6 +3816,23 @@ function tutorRate(student){
   if(student && student.voiceRate) return student.voiceRate;
   return LEVEL_RATE[student ? student.level : "A2"] || 0.85;
 }
+/* iPhone/Safari: a voz só destrava com gesto do usuário. No primeiro
+   toque, preparamos a síntese de voz para a pergunta poder tocar. */
+var voicePrimed = false;
+function primeVoice(){
+  if(voicePrimed || !("speechSynthesis" in window)) return;
+  voicePrimed = true;
+  try{
+    window.speechSynthesis.resume();
+    if(!window.speechSynthesis.speaking){
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0; u.lang = "en-US";
+      window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+document.addEventListener("pointerdown", primeVoice, {once:true});
+document.addEventListener("touchend", primeVoice, {once:true});
 function speakText(text, rate, force, onEnd){
   if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return; }
   var s = currentStudent();
@@ -3459,7 +4333,8 @@ function startConversation(themeId){
     expandedFor: -1, finished: false, startedAt: Date.now(),
     newAchievements: [],
     help: {replays:0, revealed:false, translated:false, hint:false},
-    helpStats: {listening:0, revealed:0, translated:0, replays:0},
+    helpStats: {listening:0, revealed:0, translated:0, replays:0, helpRequests:0},
+    helpRequestsThisQuestion: 0, lastHelpSpoken: null,
     questionReady: false, answeredCurrent: false
   };
   $("conv-title").textContent = THEME_LABEL[themeId] || "Conversa";
@@ -3554,6 +4429,8 @@ function updateConvTools(){
   var hint = $("hint-btn");
   hint.disabled = done || !help.translated || help.hint;
   hint.innerHTML = icon("i-bulb","sm") + (help.hint ? " Dica visível" : " Dica");
+  var helpBtn = $("help-phrase-btn");
+  if(helpBtn) helpBtn.disabled = done && !session.awaitingRepeat;
 }
 function askCurrent(first){
   var p = currentPrompt();
@@ -3561,6 +4438,8 @@ function askCurrent(first){
   var s = currentStudent();
   session.awaitingRepeat = null;
   session.repeatTries = 0;
+  session.helpRequestsThisQuestion = 0;
+  session.lastHelpSpoken = null;
   session.help = {replays:0, revealed:false, translated:false, hint:false};
   session.questionReady = false;
   session.answeredCurrent = false;
@@ -3624,6 +4503,13 @@ $("type-form").addEventListener("submit", function(ev){
   $("type-input").value = "";
   submitAnswer(text);
 });
+/* teclado do celular não pode cobrir o campo de resposta */
+$("type-input").addEventListener("focus", function(){
+  var form = $("type-form");
+  setTimeout(function(){
+    try{ form.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
+  }, 320);
+});
 $("end-session").addEventListener("click", function(){
   if(!session) { goHome(); return; }
   if(session.answers > 0) finishSession(true);
@@ -3633,6 +4519,113 @@ $("end-session").addEventListener("click", function(){
 function feedbackHTML(kind, title, bodyHTML){
   return '<div class="feedback '+kind+'"><h3>'+title+'</h3>'+bodyHTML+'</div>';
 }
+
+/* "I don't understand" = pedido de ajuda, não é resposta: sem XP, sem
+   erro no relatório, sem avançar a pergunta. Ajuda progressiva:
+   1ª vez repete devagar (texto continua escondido); 2ª vez em diante
+   revela pergunta + tradução e dá um exemplo de estrutura. */
+function handleHelpRequest(kind){
+  var s = currentStudent(); if(!s || !session || session.finished) return;
+  var p = currentPrompt();
+  session.helpRequestsThisQuestion = (session.helpRequestsThisQuestion || 0) + 1;
+  var n = session.helpRequestsThisQuestion;
+  if(!session.helpStats) session.helpStats = {listening:0, revealed:0, translated:0, replays:0, helpRequests:0};
+  session.helpStats.helpRequests = (session.helpStats.helpRequests || 0) + 1;
+  if(!isPreview()){
+    if(!s.helpStats) s.helpStats = {listening:0, revealed:0, translated:0, replays:0, helpRequests:0};
+    s.helpStats.helpRequests = (s.helpStats.helpRequests || 0) + 1;
+    persistStudent();
+  }
+  var slowRate = Math.max(0.5, tutorRate(s) * 0.75);
+  function wireHelpListen(){
+    var b = $("fb-help-listen");
+    if(b) b.addEventListener("click", function(){
+      if(session && session.lastHelpSpoken)
+        speakText(session.lastHelpSpoken, slowRate, true);
+    });
+  }
+  var listenBtn = '<div class="feedback-actions">'+
+    '<button class="btn btn-primary btn-sm" id="fb-help-listen">'+icon("i-volume","sm")+
+    ' Ouvir devagar de novo</button></div>';
+
+  /* pedindo ajuda enquanto repete a frase corrigida */
+  if(session.awaitingRepeat){
+    var target = session.awaitingRepeat.corrected;
+    session.lastHelpSpoken = "No problem! Listen and repeat: " + target;
+    $("feedback-zone").innerHTML = feedbackHTML("try",
+      icon("i-hand")+" No problem! Vamos devagar",
+      '<p class="explain">Sem problema nenhum! Ouça a frase certa bem devagar e repita comigo:</p>'+
+      '<p class="said-line"><span class="right">'+esc(target)+'</span></p>'+listenBtn);
+    wireHelpListen();
+    $("tutor-text").textContent = "No problem! Listen and repeat: " + target;
+    speakText(session.lastHelpSpoken, slowRate);
+    setMicUI("idle","Repita a frase certa falando","Aperte o microfone e diga: "+target);
+    return;
+  }
+  if(!p) return;
+  var example = exampleFromHint(p.hint);
+
+  if(n === 1){
+    var simple = simplifyQuestion(p.q);
+    var spokenQ = simple || p.q;
+    var intro = kind === "dontknow"
+      ? "That's okay! Let's think together. Listen again, slowly. "
+      : "No problem! Listen again, slowly. ";
+    session.lastHelpSpoken = intro + spokenQ + " Now you try. Answer me.";
+    $("feedback-zone").innerHTML = feedbackHTML("try",
+      icon("i-hand")+" No problem! Ouça de novo, devagar",
+      '<p class="explain">Sem problema nenhum — pedir ajuda em inglês é ótimo: '+
+      '<b>“I don\'t understand”</b>. Ouça a pergunta de novo, bem devagar'+
+      (simple ? " (numa versão mais simples)" : "")+
+      ', e tente responder. O texto continua escondido para você treinar o listening.</p>'+
+      listenBtn+
+      '<p class="explain">Se ainda não entender, diga de novo <b>“I don\'t understand”</b> '+
+      'que eu mostro a pergunta escrita, a tradução e um exemplo.</p>');
+    wireHelpListen();
+    $("tutor-text").textContent = "No problem! Listen again, slowly. Now you try.";
+    speakText(session.lastHelpSpoken, slowRate);
+    setMicUI("idle","Agora tente responder",
+      "Fale em inglês, com calma. Se não entender, diga: I don't understand.");
+    return;
+  }
+
+  /* 2ª vez em diante: revela + tradução + exemplo de estrutura */
+  session.help.revealed = true;
+  session.help.translated = true;
+  session.help.hint = true;
+  renderTutorBubble();
+  renderRevealBox();
+  updateConvTools();
+  session.lastHelpSpoken = "No problem! Listen: " + p.q +
+    (example ? " For example: " + example : "") + " And you? Now you try. Answer me.";
+  $("feedback-zone").innerHTML = feedbackHTML("try",
+    icon("i-hand")+(n >= 3 ? " Sem bronca — vamos juntos de novo" : " Vamos juntos, sem pressa"),
+    '<p class="said-line"><span class="tag tag-right">Pergunta</span>'+esc(p.q)+'</p>'+
+    '<p class="explain">'+icon("i-lang","sm")+' <b>Tradução:</b> '+esc(p.pt)+'</p>'+
+    (example
+      ? '<p class="explain">'+icon("i-bulb","sm")+' <b>Exemplo de resposta:</b> “'+esc(example)+'” '+
+        '— é só um modelo de estrutura, responda com a <b>sua</b> informação.</p>'
+      : "")+
+    '<p class="explain"><b>Agora você:</b> comece assim — <b>'+esc(p.hint)+'</b> — e complete do seu jeito.</p>'+
+    listenBtn);
+  wireHelpListen();
+  speakText(session.lastHelpSpoken, slowRate);
+  setMicUI("idle","Agora tente responder",
+    "Use o exemplo como modelo e responda com a sua informação.");
+}
+$("help-phrase-btn").addEventListener("click", function(){
+  if(!session || session.finished) return;
+  if(session.answeredCurrent && !session.awaitingRepeat) return;
+  if(!session.awaitingRepeat && !session.questionReady){
+    toast("Ouça a pergunta primeiro — já já você pede ajuda se precisar.");
+    return;
+  }
+  stopListening();
+  $("transcript").textContent = "“I don't understand”";
+  hideMicHelp();
+  clearConvTimers();
+  handleHelpRequest("understand");
+});
 function submitAnswer(rawText){
   if(!session || session.finished) return;
   var s = currentStudent(); if(!s) return;
@@ -3646,6 +4639,10 @@ function submitAnswer(rawText){
   $("transcript").textContent = "“" + text + "”";
   hideMicHelp();
   clearConvTimers();
+
+  /* --- "I don't understand" é pedido de ajuda, não é resposta --- */
+  var helpKind = helpRequestKind(text);
+  if(helpKind){ handleHelpRequest(helpKind); return; }
 
   /* --- repetindo a frase corrigida --- */
   if(session.awaitingRepeat){
@@ -3725,7 +4722,7 @@ function submitAnswer(rawText){
   if(!isPreview()){
     s.totalAnswers++;
     s.lastPractice = Date.now();
-    if(!s.helpStats) s.helpStats = {listening:0, revealed:0, translated:0, replays:0};
+    if(!s.helpStats) s.helpStats = {listening:0, revealed:0, translated:0, replays:0, helpRequests:0};
     s.helpStats[helpCat] = (s.helpStats[helpCat]||0) + 1;
     s.helpStats.replays = (s.helpStats.replays||0) + session.help.replays;
   }
@@ -3844,7 +4841,8 @@ function finishSession(early){
       answers: session.answers, correct: session.correct,
       corrected: session.corrected.slice(),
       help: {listening:session.helpStats.listening, revealed:session.helpStats.revealed,
-             translated:session.helpStats.translated, replays:session.helpStats.replays}
+             translated:session.helpStats.translated, replays:session.helpStats.replays,
+             helpRequests:session.helpStats.helpRequests||0}
     });
     newly = checkAchievements(s);
     persistStudent();
@@ -3867,6 +4865,7 @@ function finishSession(early){
       '<span class="chip">'+icon("i-eye","sm")+' '+hs.revealed+' revelando o texto</span>'+
       '<span class="chip">'+icon("i-lang","sm")+' '+hs.translated+' com tradução</span>'+
       (hs.replays ? '<span class="chip">'+icon("i-refresh","sm")+' ouviu de novo '+hs.replays+'×</span>' : "")+
+      (hs.helpRequests ? '<span class="chip">'+icon("i-hand","sm")+' pediu ajuda '+hs.helpRequests+'×</span>' : "")+
     "</div>" : "") +
     (newly.length
     ? '<h3 style="margin-bottom:11px">'+icon("i-trophy")+' Conquista desbloqueada!</h3>'+
@@ -3903,7 +4902,9 @@ $("summary-home").addEventListener("click", function(){
 
 /* ================= Início ================= */
 (function init(){
-  if(DB.session && DB.session.role === "teacher"){
+  if(handleStudentLinkHash()){
+    /* link do aluno: perfil criado/atualizado, aguardando a senha */
+  } else if(DB.session && DB.session.role === "teacher"){
     renderTeacher(); show("teacher-home");
   } else if(DB.session && DB.session.role === "student" && studentById(DB.session.id)){
     renderStudentHome(); show("student-home");
