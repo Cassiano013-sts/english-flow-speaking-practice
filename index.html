@@ -1273,7 +1273,7 @@ var ERROR_CATEGORIES = {
   article:"Artigos (a/an/the)", preposition:"Preposições", plural:"Plural irregular",
   comparative:"Comparativos", wordOrder:"Ordem das palavras", question:"Formação de perguntas",
   falseFriend:"Falsos cognatos", vocabulary:"Vocabulário / expressão", missingVerb:"Verbo faltando",
-  uncountable:"Incontáveis (much/many)", other:"Outros"
+  uncountable:"Incontáveis (much/many)", pattern:"Padrão de resposta", other:"Outros"
 };
 
 var ACHIEVEMENTS = [
@@ -1327,7 +1327,7 @@ var BASE_VERBS = ["go","like","work","live","play","watch","study","eat","drink"
   "listen","talk","look","feel","think","know","start","finish","wake","get","take","give",
   "swim","exercise","practice","use","try","call","ask","answer","open","close","sit","stand",
   "depend","happen","seem","belong","cost","mean","matter","rain","snow",
-  "enjoy","prefer","arrive","stay","rest","relax","meet","bring","pay","spend","choose",
+  "enjoy","prefer","arrive","stay","rest","relax","meet","bring","pay","spend","choose","agree","disagree",
   "forget","remember","understand","believe","hope","wish","change","move","brush","wash",
   "clean","fix","build","draw","paint","smile","laugh","cry","wait","miss","lose","win",
   "find","keep","put","cut","set","show","hear","become","leave","grow","fall","send",
@@ -1363,6 +1363,22 @@ function modelFromHint(hint){
   /* completa os blanks da dica com um valor de EXEMPLO (estrutura-modelo,
      nunca a resposta do aluno) */
   var fills = [
+    [/^I would live in… because…\.?$/i, "I would live in Brazil because it is beautiful"],
+    [/^I would study in… because…\.?$/i, "I would study in Brazil because it is beautiful"],
+    [/^I would eat in… because…\.?$/i, "I would eat in Italy because the food is delicious"],
+    [/^I would go to… because…\.?$/i, "I would go to the beach because it is beautiful"],
+    [/^I would… because…\.?$/i, "I would travel because it is beautiful"],
+    [/^The funniest person is…\.?$/i, "The funniest person is my brother"],
+    [/^The most beautiful place is…\.?$/i, "The most beautiful place is the beach"],
+    [/^On my next vacation, I will…\.?$/i, "On my next vacation, I will travel"],
+    [/^Last Sunday morning, I was…\.?$/i, "Last Sunday morning, I was sleeping"],
+    [/^I eat… for breakfast\.?$/i, "I eat bread and fruit for breakfast"],
+    [/^Yes, I have lived in…\.?$/i, "Yes, I have lived in another city"],
+    [/^Yes, I have traveled to…\.?$/i, "Yes, I have traveled to the beach"],
+    [/^On my last trip, I went to…\.?$/i, "On my last trip, I went to the beach"],
+    [/^Yes, I am going to travel to…\.?$/i, "Yes, I am going to travel to the beach"],
+    [/^My mother is a…\.?$/i, "My mother is a teacher"],
+    [/^I drink…\.?$/i, "I drink coffee"],
     [/^I am … years old\.?$/i, "I am 20 years old"],
     [/^I have … brothers and … sisters\.?$/i, "I have one brother and two sisters"],
     [/^There are … people in my family\.?$/i, "There are four people in my family"],
@@ -1630,6 +1646,724 @@ function decodeStudentLink(hash){
   catch(e){ return null; }
 }
 
+/* ===== Padrões de resposta por pergunta (correção ancorada) =====
+   Cada pergunta do banco tem PADRÕES DE RESPOSTA esperados: templates
+   com blanks livres (nome, cidade, comida, número...). A correção é
+   ancorada nesses padrões, nunca genérica no escuro:
+   - bateu com um padrão (blank livre) -> está certa;
+   - está perto de um padrão -> corrige EM DIREÇÃO a ele, preservando
+     o valor do aluno ("My name is Mother Priscilla" na pergunta do
+     nome da mãe vira "My mother's name is Priscilla", com o
+     possessivo 's — nunca "My name is a mother Priscilla");
+   - não bate com padrão nenhum -> mostra o padrão como modelo
+     ("Tenta assim: My mother's name is ___") em vez de inventar
+     uma correção genérica que não responde à pergunta.
+   Perguntas abertas (opinião/relato) aceitam frase livre validada
+   pela gramática; as demais agrupam por tipo de pergunta. */
+var PATTERN_CACHE = {};
+var NUM_WORDS_SRC = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
+var NUM_RE_SRC = "(?:\\d{1,3}|" + NUM_WORDS_SRC + ")(?:-(?:one|two|three|four|five|six|seven|eight|nine))?";
+var TITLE_WORDS = {mother:1,father:1,brother:1,sister:1,friend:1,teacher:1,doctor:1,son:1,daughter:1,husband:1,wife:1,dog:1,cat:1,mom:1,dad:1,grandmother:1,grandfather:1,aunt:1,uncle:1,cousin:1,professor:1,student:1};
+var JOB_WORDS = {student:1,teacher:1,doctor:1,nurse:1,driver:1,singer:1,player:1,worker:1,writer:1,cook:1,farmer:1,lawyer:1,pilot:1,dentist:1,mechanic:1,designer:1,manager:1,programmer:1,hairdresser:1,baker:1,salesperson:1,businessman:1,businesswoman:1,housewife:1,plumber:1,photographer:1,journalist:1,psychologist:1,veterinarian:1,firefighter:1,engineer:1,artist:1,architect:1,electrician:1,actor:1,actress:1,author:1,officer:1,retired:1};
+var ADJ_WORDS = {happy:1,tired:1,hungry:1,thirsty:1,sad:1,ready:1,fine:1,good:1,busy:1,sick:1,angry:1,afraid:1,hot:1,cold:1,late:1,early:1,young:1,old:1,tall:1,short:1,big:1,small:1,beautiful:1,important:1,difficult:1,easy:1,fun:1,popular:1,delicious:1,expensive:1,cheap:1,new:1,married:1,single:1,free:1,right:1,wrong:1,healthy:1,strong:1,weak:1,fast:1,slow:1,far:1,near:1,open:1,closed:1,full:1,empty:1,sure:1,glad:1,sorry:1,proud:1,shy:1,kind:1,nice:1,great:1,wonderful:1,amazing:1,interesting:1,boring:1,exciting:1,calm:1,funny:1,retired:1};
+var SLOT_AUX = {am:1,is:1,are:1,was:1,were:1,do:1,does:1,did:1,have:1,has:1,had:1,can:1,could:1,should:1,must:1,will:1,would:1,"don't":1,"doesn't":1,"didn't":1,"can't":1,"isn't":1,"aren't":1,"haven't":1,"won't":1,"wouldn't":1};
+var NATIONALITY_RE = /^(brazilian|american|english|portuguese|spanish|french|italian|japanese|chinese|german|korean|mexican|argentinian|canadian|australian|indian|russian)$/;
+
+function slotWords(v){
+  return String(v).toLowerCase().replace(/[^a-zà-ÿ0-9'\s-]/g," ").split(/\s+/).filter(Boolean);
+}
+function capName(v){
+  return String(v).trim().split(/\s+/).map(function(w){ return capFirst(w.toLowerCase()); }).join(" ");
+}
+function patternArticle(w){
+  w = String(w).toLowerCase();
+  if(/^(university|user|one|once|european|uniform|unit|united|useful|usual)/.test(w)) return "a";
+  if(/^(hour|honest|heir|honor)/.test(w)) return "an";
+  return /^[aeiou]/.test(w) ? "an" : "a";
+}
+/* blank de nome: 1-3 palavras, sem verbo/artigo/título/profissão —
+   "Mother Priscilla" não é nome (é título + nome, caso de correção
+   em direção ao padrão), "Priscilla" é. */
+function nameSlotValid(v){
+  var w = slotWords(v);
+  if(!w.length || w.length > 3) return false;
+  for(var i=0;i<w.length;i++){
+    var x = w[i];
+    if(SLOT_AUX[x] || TITLE_WORDS[x] || JOB_WORDS[x] || ADJ_WORDS[x]) return false;
+    if(BASE_VERBS.indexOf(x) >= 0) return false;
+    if(/^(i|you|he|she|it|we|they|my|your|his|her|our|their|the|a|an|name|favorite|yes|no|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$/.test(x)) return false;
+    if(NATIONALITY_RE.test(x)) return false;
+    if(/\d/.test(x)) return false;
+  }
+  return true;
+}
+/* resposta curta: 1-4 palavras sem verbo finito ("pizza", "rice and
+   beans", "playing soccer", "my brother", "in Santos") */
+function shortSlotValid(v){
+  var w = slotWords(v);
+  if(!w.length || w.length > 4) return false;
+  for(var i=0;i<w.length;i++){
+    var x = w[i];
+    if(SLOT_AUX[x]) return false;
+    if(/^(i|you|he|she|it|we|they|name|favorite|because|what|where|when|why|how|who|which)$/.test(x)) return false;
+    if(BASE_VERBS.indexOf(x) >= 0) return false;
+  }
+  /* "my mother teacher": título + profissão sem verbo não é
+     resposta curta, é frase faltando o verbo */
+  for(var a=0;a<w.length;a++) for(var b=0;b<w.length;b++)
+    if(a !== b && TITLE_WORDS[w[a]] && JOB_WORDS[w[b]]) return false;
+  return true;
+}
+function blankSlotValid(v){
+  var t = String(v).trim();
+  if(!t) return false;
+  var w = slotWords(t);
+  if(w.length === 1 && (SLOT_AUX[w[0]] ||
+     /^(the|a|an|my|your|his|her|to|in|on|at|with|for|of|and|but|because)$/.test(w[0]))) return false;
+  /* título + nome ("Teacher Pedro", "Mother Priscilla") não é blank:
+     é deformação do padrão de nome, para corrigir em direção a ele */
+  if(/^([Mm]other|[Ff]ather|[Bb]rother|[Ss]ister|[Ff]riend|[Tt]eacher|[Dd]octor|[Ss]on|[Dd]aughter|[Hh]usband|[Ww]ife)\s+[A-ZÀ-Þ]/.test(t)) return false;
+  /* "is a Priscilla": artigo antes de nome próprio não é blank válido */
+  if(/^an?\s+[A-ZÀ-Þ][a-zà-ÿ]+$/.test(t)){
+    var x = w[1];
+    if(!JOB_WORDS[x] && !ADJ_WORDS[x] && !NATIONALITY_RE.test(x)) return false;
+  }
+  return true;
+}
+
+function escapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+var CONTRACTION_FLEX = [
+  [/\bi am\b/gi,"(?:i am|i'm)"],[/\bi have\b/gi,"(?:i have|i've)"],
+  [/\bi will\b/gi,"(?:i will|i'll)"],[/\bi would\b/gi,"(?:i would|i'd)"],
+  [/\bdo not\b/gi,"(?:do not|don't)"],[/\bdoes not\b/gi,"(?:does not|doesn't)"],
+  [/\bdid not\b/gi,"(?:did not|didn't)"],[/\bis not\b/gi,"(?:is not|isn't)"],
+  [/\bare not\b/gi,"(?:are not|aren't)"],[/\bcannot\b/gi,"(?:cannot|can not|can't)"],
+  [/\bcan not\b/gi,"(?:cannot|can not|can't)"],[/\bhave not\b/gi,"(?:have not|haven't)"],
+  [/\bhas not\b/gi,"(?:has not|hasn't)"],[/\bwill not\b/gi,"(?:will not|won't)"],
+  [/\bwould not\b/gi,"(?:would not|wouldn't)"],[/\bthere is\b/gi,"(?:there is|there's)"],
+  [/\bit is\b/gi,"(?:it is|it's)"],[/\bshe is\b/gi,"(?:she is|she's)"],
+  [/\bhe is\b/gi,"(?:he is|he's)"],[/\bthey are\b/gi,"(?:they are|they're)"],
+  [/\bwe are\b/gi,"(?:we are|we're)"],[/\byou are\b/gi,"(?:you are|you're)"],
+  [/\bdon't\b/gi,"(?:don't|do not)"],[/\bdoesn't\b/gi,"(?:doesn't|does not)"],
+  [/\bdidn't\b/gi,"(?:didn't|did not)"],[/\bisn't\b/gi,"(?:isn't|is not)"],
+  [/\baren't\b/gi,"(?:aren't|are not)"],[/\bcan't\b/gi,"(?:can't|cannot|can not)"],
+  [/\bi'm\b/gi,"(?:i'm|i am)"],[/\bthere's\b/gi,"(?:there's|there is)"]
+];
+function literalToRe(lit){
+  var alts = [];
+  function hold(re){ alts.push(re); return "\u0001" + (alts.length-1) + "\u0002"; }
+  var s = lit.replace(/([A-Za-z]+)\/([A-Za-z]+)/g, function(m,a,b){
+    return hold('(?:' + a + '|' + b + ')');
+  });
+  CONTRACTION_FLEX.forEach(function(pair){
+    s = s.replace(pair[0], function(){ return hold(pair[1]); });
+  });
+  s = escapeRe(s);
+  s = s.replace(/,/g, ",?");
+  s = s.replace(/'/g, "['’]");
+  s = s.replace(/-/g, "[- ]");
+  s = s.replace(/\s+/g, "\\s+");
+  /* plural flexível no literal (brothers ~ brother): o padrão só
+     reconhece a estrutura; a regra genérica de plural continua
+     corrigindo a forma quando ela está errada. */
+  s = s.replace(/\b([A-Za-z]{3,}?)s\b/g, function(m, stem){
+    if(/^(thi|alway|sometime|busines|new|clothe)$/i.test(stem)) return m;
+    return stem + "s?";
+  });
+  s = s.replace(/\u0001(\d+)\u0002/g, function(m, n){ return alts[Number(n)] || m; });
+  return s;
+}
+var SLOT_SRC = {
+  blank: "(.+)",
+  name: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2})",
+  num: "(" + NUM_RE_SRC + ")",
+  short: "([A-Za-zÀ-ÿ0-9]+(?: [A-Za-zÀ-ÿ0-9]+){0,3})",
+  place: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,3})",
+  freq: "(every day|every week|every month|always|usually|often|sometimes|never|rarely|twice a week|once a week|three times a week|on weekends|at night|in the morning|in the afternoon|in the evening)"
+};
+function compileTemplate(t){
+  if(t && typeof t === "object" && t.re)
+    return {t:"", slots:[], re:new RegExp(t.re,"i"), reSearch:null, literalWords:99};
+  var slots = [];
+  var parts = String(t).split(/(\{blank\}|\{name\}|\{num\}|\{short\}|\{place\}|\{freq\})/g);
+  var src = "";
+  parts.forEach(function(part){
+    var m = part.match(/^\{(blank|name|num|short|place|freq)\}$/);
+    if(m){ slots.push(m[1]); src += SLOT_SRC[m[1]]; }
+    else src += literalToRe(part);
+  });
+  var startsSlot = /^\{/.test(t);
+  var startsYesNo = /^(yes|no)\b/i.test(t);
+  var prefix = (!startsSlot && !startsYesNo) ? "(?:(?:yes|no),?\\s+)?" : "";
+  var endsSlot = /\}$/.test(t);
+  var endsAux = /\b(do|does|did|am|is|are|can|could|should|must|will|would|have|has)$/i.test(String(t).trim());
+  var bareYesNo = /^(yes|no)$/i.test(String(t).trim());
+  var suffix = (!endsSlot && !endsAux && !startsSlot && !bareYesNo) ? "(?:\\s+.+)?" : "";
+  return {
+    t: t, slots: slots,
+    re: new RegExp("^" + prefix + src + suffix + "$", "i"),
+    reSearch: startsSlot ? null : new RegExp("\\b" + src + suffix + "$", "i"),
+    literalWords: String(t).replace(/\{[^}]+\}/g," ").split(/\s+/).filter(Boolean).length
+  };
+}
+function templateMatch(compiled, text){
+  var m = compiled.re.exec(text);
+  if(!m && compiled.reSearch && compiled.literalWords >= 2)
+    m = compiled.reSearch.exec(text);
+  if(!m) return false;
+  for(var i=0;i<compiled.slots.length;i++){
+    var v = m[i+1] || "", kind = compiled.slots[i];
+    if(kind === "name" && !nameSlotValid(v)) return false;
+    if((kind === "short" || kind === "place") && !shortSlotValid(v)) return false;
+    if(kind === "blank" && !blankSlotValid(v)) return false;
+  }
+  return true;
+}
+function matchPatterns(text, info){
+  if(!info || !text) return false;
+  var t = String(text).trim().replace(/[.?!]+$/,"").trim();
+  if(!t) return false;
+  for(var i=0;i<info.compiled.length;i++)
+    if(templateMatch(info.compiled[i], t)) return true;
+  return false;
+}
+function hintTemplates(hint){
+  if(!hint) return [];
+  return hint.split(" / ").map(function(alt){
+    return alt.trim().replace(/\.+$/,"")
+      .replace(/(\w)…/g,"$1 {blank}").replace(/…(\w)/g,"{blank} $1")
+      .replace(/…/g,"{blank}").replace(/\.\.\./g,"{blank}");
+  }).filter(Boolean);
+}
+function hintFill(prompt){
+  var alts = hintTemplates(prompt.hint);
+  return alts.length ? alts[0].replace(/\{blank\}/g,"{value}") : null;
+}
+function yesNoTemplates(q){
+  var ql = q.toLowerCase();
+  var T = ["Yes","No","{short}",
+    {re:"^(yes|no),? (i|you|he|she|it|we|they) (am|is|are|was|were|do|does|did|have|has|can|could|should|must|will|would)(n't| not)?$"}];
+  var m;
+  if(m = ql.match(/^do you (\w+)/)){
+    T.push("I " + m[1] + " {blank}", "I don't " + m[1] + " {blank}");
+    if(m[1] === "like") T.push("I love {blank}", "I hate {blank}", "I really like {blank}");
+  } else if(m = ql.match(/^did you (\w+)/)){
+    T.push("I " + pastOf(m[1]) + " {blank}", "I didn't " + m[1] + " {blank}", "I did", "I didn't");
+  } else if(m = ql.match(/^can you (\w+)/)){
+    T.push("I can " + m[1] + " {blank}", "I can " + m[1],
+           "I can't " + m[1] + " {blank}", "I can", "I can't");
+  } else if(m = ql.match(/^have you ever (\w+)/)){
+    T.push("I have " + m[1] + " {blank}", "I have never " + m[1] + " {blank}", "I have", "I haven't");
+  } else if(/^are you\b/.test(ql)){
+    T.push("I am {blank}", "I am not {blank}");
+  } else if(m = ql.match(/^should (\w+) (\w+)/)){
+    T.push(capFirst(m[1]) + " should {blank}", capFirst(m[1]) + " should not {blank}");
+  }
+  return T;
+}
+var FAMILY_PT = {mother:"da mãe",father:"do pai",brother:"do irmão",sister:"da irmã",friend:"do(a) amigo(a)",
+  teacher:"do(a) professor(a)",son:"do filho",daughter:"da filha",husband:"do marido",wife:"da esposa"};
+function patternsFor(prompt){
+  if(!prompt || !prompt.q) return null;
+  if(PATTERN_CACHE[prompt.q]) return PATTERN_CACHE[prompt.q];
+  var q = prompt.q, ql = q.toLowerCase();
+  var info = {type:"open", strict:false, yesNo:false, templates:[], compiled:[],
+              display:null, fill:null, explain:null, cat:"pattern",
+              who:null, what:null, verb:null};
+  var T = [], m;
+  if(m = ql.match(/what is your (mother|father|brother|sister|friend|teacher|son|daughter|husband|wife)'s name/)){
+    info.type = "nameOf"; info.strict = true; info.who = m[1];
+    var pron = /^(mother|sister|daughter|wife|friend|teacher)$/.test(m[1]) ? "Her" : "His";
+    T = ["My " + m[1] + "'s name is {name}", pron + " name is {name}",
+         (pron === "Her" ? "His" : "Her") + " name is {name}",
+         "The name of my " + m[1] + " is {name}",
+         "{name} is my " + m[1] + "'s name", "{name}"];
+    info.display = "My " + m[1] + "'s name is ___";
+    info.fill = "My " + m[1] + "'s name is {value}";
+    info.explain = "Para dizer o nome, usa o possessivo <b>'s</b>: <b>My " + m[1] +
+      "'s name is ___</b> (<b>" + m[1] + "'s</b> = " + (FAMILY_PT[m[1]] || m[1]) +
+      "). O nome continua o que você disse — só muda a estrutura.";
+  }
+  else if(/what is your name/.test(ql)){
+    info.type = "ownName"; info.strict = true;
+    T = ["My name is {name}","I am {name}","I am called {name}","{name} is my name","{name}"];
+    info.display = "My name is ___";
+    info.fill = "My name is {value}";
+    info.explain = "O padrão é <b>My name is ___</b> — completa com o seu nome.";
+  }
+  else if(/how old are you/.test(ql)){
+    info.type = "age"; info.strict = true;
+    T = ["I am {num} years old","I am {num} year old","My age is {num}",
+         "I am in my {blank}","{num} years old","{num}"];
+    info.display = "I am ___ years old";
+    info.fill = "I am {value} years old";
+    info.explain = "Idade em inglês usa <b>to be</b>: <b>I am ___ years old</b> (o número é o seu).";
+  }
+  else if(/where are you from/.test(ql)){
+    info.type = "from"; info.strict = true;
+    T = ["I am from {blank}","I come from {blank}","From {place}","{short}",
+         {re:"^i am (brazilian|american|english|portuguese|spanish|french|italian|japanese|chinese|german|korean|mexican|argentinian|canadian|australian|indian|russian)$"}];
+    info.display = "I am from ___";
+    info.fill = "I am from {value}";
+    info.explain = "Origem usa <b>I am from ___</b> — a cidade/país é o seu, só muda a estrutura.";
+  }
+  else if(m = ql.match(/what is your favorite ([a-z ]+?)\?/)){
+    info.type = "favorite"; info.strict = true; info.what = m[1].trim();
+    T = ["My favorite " + info.what + " is {blank}","My favorite is {blank}",
+         "{blank} is my favorite " + info.what,"{blank} is my favorite",
+         "I like {blank}","I love {blank}","I really like {blank}","{short}"];
+    info.display = "My favorite " + info.what + " is ___";
+    info.fill = "My favorite " + info.what + " is {value}";
+    info.explain = "O padrão é <b>My favorite " + info.what + " is ___</b> — completa com a sua resposta.";
+  }
+  else if(/what is your dream job/.test(ql)){
+    info.type = "dreamJob"; info.strict = true;
+    T = ["My dream job is {blank}","I want to be a {blank}","I want to be an {blank}","{short}"];
+    info.display = "My dream job is ___";
+    info.fill = "My dream job is {value}";
+    info.explain = "O padrão é <b>My dream job is ___</b> — completa com o trabalho dos seus sonhos.";
+  }
+  else if(q === "What is your job?" || q === "What do you do?"){
+    info.type = "job";
+    T = ["I am a {blank}","I am an {blank}","I work as a {blank}","I work as an {blank}",
+         "I study {blank}","My job is {blank}","I work {blank}","{short}"];
+    info.display = "I am a ___";
+    info.fill = "I am a {value}";
+    info.explain = "Profissão pede artigo: <b>I am a teacher</b>, <b>I am an engineer</b>.";
+  }
+  else if(/how many (brothers|sisters)/.test(ql)){
+    info.type = "howManyHave"; info.strict = true;
+    T = ["I have {num} brothers and {num} sisters","I have {num} sisters and {num} brothers",
+         "I have {num} brothers","I have {num} sisters","I have {num}",
+         "I don't have any {blank}","I have no {blank}",
+         "{num} brothers and {num} sisters","{num} brothers","{num} sisters","{num}"];
+    info.display = "I have ___ brothers and ___ sisters";
+    info.explain = "O padrão é <b>I have ___ brothers and ___ sisters</b> (os números são os seus).";
+  }
+  else if(/how many people are there/.test(ql)){
+    info.type = "howManyThere"; info.strict = true;
+    T = ["There are {num} people in my family","There are {blank}","{num} people","{num}"];
+    info.display = "There are ___ people in my family";
+    info.fill = "There are {value} people in my family";
+    info.explain = "O padrão é <b>There are ___ people in my family</b>.";
+  }
+  else if(/how much money do you spend/.test(ql)){
+    info.type = "howMuch"; info.strict = true;
+    T = ["I spend {blank} every week","I spend {blank}","{num} reais","{short}"];
+    info.display = "I spend ___ every week";
+    info.explain = "O padrão é <b>I spend ___ every week</b> (o valor é o seu).";
+  }
+  else if(/how much water do you drink/.test(ql)){
+    info.type = "howMuch"; info.strict = true;
+    T = ["I drink {num} glasses of water every day","I drink {blank}",
+         "{num} glasses of water","{num} glasses","{short}"];
+    info.display = "I drink ___ glasses of water every day";
+    info.explain = "O padrão é <b>I drink ___ glasses of water every day</b>.";
+  }
+  else if(m = ql.match(/how often do you (\w+)/)){
+    info.type = "howOften"; info.verb = m[1];
+    T = ["{freq}"];
+  }
+  else if(m = ql.match(/what time do you (get up|start work|\w+)/)){
+    info.type = "whatTime"; info.strict = true; info.verb = m[1];
+    T = ["At {blank}","{num} o'clock","At {num} o'clock","{num}"];
+    info.explain = "Horário usa <b>at</b>: <b>at seven o'clock</b> (a hora é a sua).";
+  }
+  else if(m = ql.match(/how long have you (\w+)/)){
+    info.type = "howLong"; info.strict = true; info.verb = m[1];
+    T = ["For {num} years","For {num} year","Since {blank}","{num} years","For {blank}"];
+    info.explain = "Duração usa <b>have + particípio + for</b>: <b>I have " + m[1] + " here for ___ years</b>.";
+  }
+  else if(m = ql.match(/is there an? (\w+) (near|in) your (house|city)/)){
+    info.type = "thereIs"; info.strict = true; info.what = m[1];
+    var placePhrase = m[2] + " my " + m[3];
+    T = ["Yes, there is a {blank}","Yes, there is an {blank}","Yes, there is",
+         "No, there isn't a {blank}","No, there is not a {blank}","No, there isn't",
+         "There is a {blank}","There is an {blank}","There isn't a {blank}","Yes","No"];
+    info.display = "Yes, there is a " + m[1] + " " + placePhrase;
+    info.fill = "Yes, there is a {value} " + placePhrase;
+    info.explain = "Existência usa <b>there is a ___</b>: <b>Yes, there is a " + m[1] + " " + placePhrase + "</b>.";
+  }
+  else if(/what does your mother do/.test(ql)){
+    info.type = "motherJob";
+    T = ["My mother is a {blank}","My mother is an {blank}","My mother works {blank}",
+         "She is a {blank}","She is an {blank}","She works {blank}","{short}"];
+    info.display = "My mother is a ___";
+    info.fill = "My mother is a {value}";
+    info.explain = "Profissão pede artigo: <b>My mother is a teacher</b>.";
+  }
+  else if(m = ql.match(/who is the (\w+) person/)){
+    info.type = "whoSuper"; info.what = m[1];
+    T = ["The " + m[1] + " person is {blank}","The " + m[1] + " is {blank}",
+         "My {blank} is the " + m[1],"{short}"];
+    info.display = "The " + m[1] + " person is ___";
+  }
+  else if(/which (is|do you like)/.test(ql)){
+    info.type = "whichChoice";
+    T = ["{short}"];
+  }
+  else if(/ or /.test(ql) && /^(do|does|did|is|are|am|can)\b/.test(ql)){
+    info.type = "choice";
+    T = ["{short}"];
+  }
+  else if(/where are you now/.test(ql)){
+    info.type = "whereNow";
+    T = ["I am {blank}","At {blank}","In {blank}","{short}"];
+    info.display = "I am at ___ now";
+  }
+  else if(/who do you spend time with/.test(ql)){
+    info.type = "spendWith";
+    T = ["With {blank}","{short}"];
+    info.display = "I spend time with ___";
+  }
+  else if(/^(do|does|did|is|are|am|can|could|should|will|would|have|has|was|were)\b/.test(ql)){
+    info.type = "yesNo"; info.yesNo = true;
+    T = yesNoTemplates(q);
+  }
+  else {
+    info.type = "open";
+    T = ["{short}"];
+  }
+  var hints = hintTemplates(prompt.hint);
+  info.templates = T.concat(hints);
+  var seen = {};
+  info.templates = info.templates.filter(function(t){
+    var k = (t && typeof t === "object") ? "re:" + t.re : t;
+    if(seen[k]) return false;
+    seen[k] = true;
+    return true;
+  });
+  info.compiled = info.templates.map(compileTemplate);
+  if(!info.display)
+    info.display = (hints[0] || info.templates[0] || "").replace(/\{[^}]+\}/g,"___");
+  if(!info.fill) info.fill = hintFill(prompt);
+  if(!info.explain)
+    info.explain = "Tenta responder com este padrão: <b>" + info.display + "</b> — completa com a sua informação.";
+  PATTERN_CACHE[prompt.q] = info;
+  return info;
+}
+
+/* A frase fala do assunto da pergunta? (palavras de conteúdo da
+   pergunta ou sinônimos próximos) — usado para não aceitar como
+   certa uma frase gramatical que não responde ao que foi perguntado,
+   e para não punir uma resposta válida fora do template. */
+var Q_STOP = {what:1,where:1,when:1,why:1,how:1,who:1,which:1,do:1,does:1,did:1,is:1,are:1,am:1,was:1,were:1,can:1,could:1,should:1,must:1,will:1,would:1,have:1,has:1,you:1,your:1,there:1,the:1,a:1,an:1,in:1,on:1,at:1,to:1,of:1,for:1,with:1,or:1,and:1,ever:1,now:1,today:1,tomorrow:1,yesterday:1,last:1,next:1,this:1,that:1,it:1,me:1,my:1,anywhere:1,any:1};
+var Q_SYN = {like:["love","hate","enjoy","prefer"],live:["house","apartment","home"],
+  work:["job","office"],study:["school","learn"],speak:["english","talk"],
+  eat:["food","breakfast"],drink:["water","coffee","tea"],travel:["trip","vacation"],
+  visit:["family","friends"],play:["soccer","game"],watch:["tv","movie","movies"],
+  buy:["shopping","clothes","store"],exercise:["run","gym","sport","sports"],
+  sleep:["tired","bed","night"],cook:["food","kitchen"],swim:["pool","beach"],
+  sing:["music","song"],read:["book"],write:["book"],listen:["music"],dance:["music"],
+  happy:["good","great","fine"],tired:["sleep","rest"],hungry:["eat","food"],
+  busy:["work","school"],difficult:["hard","easy"],expensive:["cheap","money"],
+  big:["small","large"],fun:["good","great"],good:["great","fine","well"],well:["good"]};
+function answersQuestion(text, prompt, info){
+  var t = " " + String(text).toLowerCase().replace(/[^a-zà-ÿ0-9'\s]/g," ") + " ";
+  if(info && info.yesNo && /^\s*(yes|no)\b/i.test(text)) return true;
+  var words = prompt.q.toLowerCase().replace(/[^a-z'\s]/g," ").split(/\s+/).filter(Boolean);
+  for(var i=0;i<words.length;i++){
+    var w = words[i];
+    if(Q_STOP[w]) continue;
+    var stem = w.replace(/s$/,"");
+    if(t.indexOf(" " + w + " ") >= 0 || t.indexOf(" " + stem + " ") >= 0 ||
+       t.indexOf(" " + stem + "s ") >= 0) return true;
+    var syn = Q_SYN[w] || Q_SYN[stem] || [];
+    for(var j=0;j<syn.length;j++)
+      if(t.indexOf(" " + syn[j] + " ") >= 0) return true;
+  }
+  return false;
+}
+function typeRelevant(orig, info){
+  var w = slotWords(orig);
+  if(info.type === "job" || info.type === "motherJob")
+    return w.some(function(x){
+      return JOB_WORDS[x] || /^(work|works|study|studies|teach|teaches|retired|home|housewife)$/.test(x);
+    });
+  if(info.type === "whoSuper"){
+    var stem = (info.what || "").replace(/iest$/,"y").replace(/est$/,"");
+    return w.some(function(x){ return TITLE_WORDS[x] || x === info.what || x === stem; });
+  }
+  if(info.type === "howOften")
+    return w.some(function(x){
+      return x === info.verb || /^(always|usually|often|sometimes|never|every|twice|once)$/.test(x);
+    });
+  return false;
+}
+
+/* Extrai o VALOR do aluno (nome, número, comida...) para montar a
+   frase do padrão com a informação dele — nunca um valor-modelo. */
+function extractNameValue(orig){
+  var seqs = orig.match(/[A-ZÀ-Þ][a-zà-ÿ]+(?: [A-ZÀ-Þ][a-zà-ÿ]+){0,2}/g) || [];
+  for(var i=seqs.length-1;i>=0;i--){
+    var words = seqs[i].split(/\s+/);
+    while(words.length && TITLE_WORDS[words[0].toLowerCase()]) words.shift();
+    if(words.length && nameSlotValid(words.join(" "))) return capName(words.join(" "));
+  }
+  var w = slotWords(orig);
+  for(var j=w.length-1;j>=0;j--){
+    if(nameSlotValid(w[j]) && !/^(yes|no)$/.test(w[j])) return capName(w[j]);
+  }
+  return null;
+}
+function extractPatternValue(orig, info){
+  var t = String(orig).trim().replace(/[.?!]+$/,"");
+  var w = slotWords(t), m, i;
+  if(info.type === "nameOf" || info.type === "ownName"){
+    if(!/\b(name|mother|father|brother|sister|friend|teacher|son|daughter|husband|wife|is|am)\b/i.test(t) && w.length > 3) return null;
+    if(/\b(like|love|live|work|study|eat|drink|play|watch|travel|want|need)\b/i.test(t) && !/\bname\b/i.test(t)) return null;
+    return extractNameValue(t);
+  }
+  if(info.type === "favorite" || info.type === "dreamJob"){
+    if(m = t.match(/\b(?:like|love|prefer)\s+(.+)$/i)){
+      var v = m[1].trim();
+      return slotWords(v).length <= 5 ? v : null;
+    }
+    if(/\bfavorite\b/i.test(t) || w.length <= 4){
+      var whatWords = (info.what || "").split(/\s+/);
+      var rest = w.filter(function(x){
+        return !/^(my|favorite|is|are|was|the|a|an|i|like|love|really|very|much|job|dream)$/.test(x) &&
+               whatWords.indexOf(x) < 0;
+      });
+      if(rest.length && rest.length <= 4 && shortSlotValid(rest.join(" "))){
+        var val = rest.join(" ");
+        if(info.what && /city|store|song|subject/.test(info.what)) val = capName(val);
+        return val;
+      }
+    }
+    return null;
+  }
+  if(info.type === "from"){
+    if(/\b(from|am|come|live)\b/i.test(t) || w.length <= 4){
+      var name = extractNameValue(t);
+      if(name) return name;
+      var rest2 = w.filter(function(x){
+        return !/^(i|am|is|are|from|come|live|in|the|a|an|yes|no)$/.test(x);
+      });
+      if(rest2.length && rest2.length <= 3) return capName(rest2.join(" "));
+    }
+    return null;
+  }
+  if(info.type === "job" || info.type === "motherJob"){
+    for(i=0;i<w.length;i++)
+      if(JOB_WORDS[w[i]] && w[i] !== "retired") return w[i];
+    return null;
+  }
+  if(info.type === "thereIs"){
+    if(m = t.match(/\b(?:there is|there's|have|has)\s+an?\s+(\w+)/i)) return m[1].toLowerCase();
+    return null;
+  }
+  if(info.type === "age" || info.type === "howManyHave" || info.type === "howManyThere" ||
+     info.type === "howMuch" || info.type === "whatTime" || info.type === "howLong"){
+    m = t.match(new RegExp("\\b(" + NUM_RE_SRC + ")\\b","i"));
+    return m ? m[1] : null;
+  }
+  return null;
+}
+function fillPattern(info, value, orig){
+  if(info.type === "howManyHave"){
+    var b = orig.match(new RegExp("(" + NUM_RE_SRC + ")\\s+brothers?","i"));
+    var s = orig.match(new RegExp("(" + NUM_RE_SRC + ")\\s+sisters?","i"));
+    if(b && s) return "I have " + b[1] + " brothers and " + s[1] + " sisters";
+    if(b) return "I have " + b[1] + " brothers";
+    if(s) return "I have " + s[1] + " sisters";
+    return "I have " + value + " brothers and sisters";
+  }
+  if(info.type === "age" && (value === "1" || /^one$/i.test(value)))
+    return "I am " + value + " year old";
+  if(!info.fill) return null;
+  var filled = info.fill.replace(/\{value\}/g, value);
+  /* artigo certo antes do valor: a engineer -> an engineer */
+  filled = filled.replace(/\b(a|an) ([A-Za-zÀ-ÿ]+)$/, function(m, art, word){
+    return patternArticle(word) + " " + word;
+  });
+  return filled;
+}
+function articleBeforeProper(s){
+  if(/\b(?:a|an)\s+(mother|father|brother|sister|teacher|doctor|friend|son|daughter|husband|wife)\s+[A-ZÀ-Þ]/i.test(s))
+    return true;
+  var m = String(s).match(/\b(?:a|an)\s+([A-ZÀ-Þ][a-zà-ÿ]+)\b/);
+  if(m && !JOB_WORDS[m[1].toLowerCase()] && !ADJ_WORDS[m[1].toLowerCase()] &&
+     !NATIONALITY_RE.test(m[1].toLowerCase())) return true;
+  return false;
+}
+
+/* Perto do padrão: deformações conhecidas corrigidas em direção ao
+   padrão da pergunta, preservando o valor do aluno. Roda ANTES das
+   regras genéricas, para elas nunca transformarem a frase em outra
+   coisa ("My name is Mother Priscilla" -> padrão da mãe, não artigo). */
+function patternNearMiss(cleaned, prompt, info){
+  if(!prompt || !info) return null;
+  var t = String(cleaned).trim(), m;
+  function done(text, explain, cat){ return {text:text, explain:explain, cat:cat || "pattern"}; }
+
+  if(info.type === "nameOf"){
+    var who = info.who;
+    var pron = /^(mother|sister|daughter|wife|friend|teacher)$/.test(who) ? "Her" : "His";
+    if(m = t.match(new RegExp("^my name is (?:my )?" + who + "(?:'s|s)?\\s+(.+)$","i")))
+      return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
+    if(m = t.match(new RegExp("^(?:my )?" + who + "s name is\\s+(.+)$","i")))
+      return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
+    if(m = t.match(new RegExp("^" + who + " name is\\s+(.+)$","i")))
+      return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(new RegExp("^my " + who + " name\\s+(.+)$","i"))) && !/^is\b/i.test(m[1]))
+      return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(/^she name is\s+(.+)$/i)) && pron === "Her")
+      return done("Her name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(/^he name is\s+(.+)$/i)) && pron === "His")
+      return done("His name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(/^(?:her|she) name\s+(.+)$/i)) && pron === "Her" && !/^is\b/i.test(m[1]))
+      return done("Her name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(/^(?:his|he) name\s+(.+)$/i)) && pron === "His" && !/^is\b/i.test(m[1]))
+      return done("His name is " + capName(m[1].trim()), info.explain);
+    if((m = t.match(new RegExp("^the name of my " + who + "\\s+(.+)$","i"))) && !/^is\b/i.test(m[1]))
+      return done("The name of my " + who + " is " + capName(m[1].trim()), info.explain);
+    if(m = t.match(new RegExp("^name of my " + who + " is\\s+(.+)$","i")))
+      return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
+    if(m = t.match(new RegExp("^my " + who + " is\\s+(.+)$","i"))){
+      var v = m[1].trim();
+      if(nameSlotValid(v)) return done("My " + who + "'s name is " + capName(v), info.explain);
+    }
+    if(m = t.match(new RegExp("^(?:[Mm]y )?[" + who.charAt(0).toUpperCase() + who.charAt(0) + "]" + who.slice(1) + "\\s+([A-ZÀ-Þ][a-zà-ÿ]+(?: [A-ZÀ-Þ][a-zà-ÿ]+)?)$")))
+      return done("My " + who + "'s name is " + capName(m[1]), info.explain);
+  }
+  if(info.type === "ownName"){
+    if(m = t.match(/^i name is\s+(.+)$/i))
+      return done("My name is " + capName(m[1].trim()), info.explain);
+  }
+  if(info.type === "age"){
+    if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ")$","i")))
+      return done("I am " + m[1] + " years old", info.explain, "missingVerb");
+    if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ") years$","i")))
+      return done("I am " + m[1] + " years old", info.explain);
+    if(m = t.match(new RegExp("^my age (" + NUM_RE_SRC + ")$","i")))
+      return done("I am " + m[1] + " years old", info.explain);
+  }
+  if(info.type === "favorite"){
+    if(m = t.match(/^my (\w+) favorite is\s+(.+)$/i))
+      return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "wordOrder");
+    if(m = t.match(/^favorite (\w+(?: \w+)?) is\s+(.+)$/i))
+      return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "missingVerb");
+  }
+  if(info.type === "from"){
+    if(m = t.match(/^i am ([A-ZÀ-Þ][a-zà-ÿ]+(?: [A-ZÀ-Þ][a-zà-ÿ]+){0,2})$/)){
+      var place = m[1], low = place.toLowerCase();
+      if(!ADJ_WORDS[low] && !JOB_WORDS[low] && !NATIONALITY_RE.test(low))
+        return done("I am from " + capName(place), info.explain, "preposition");
+    }
+  }
+  if(info.type === "job"){
+    if((m = t.match(/^my job is an?\s+(\w+)$/i)) && JOB_WORDS[m[1].toLowerCase()])
+      return done("I am " + patternArticle(m[1]) + " " + m[1].toLowerCase(), info.explain, "article");
+    if((m = t.match(/^i work (\w+)$/i)) && JOB_WORDS[m[1].toLowerCase()])
+      return done("I work as " + patternArticle(m[1]) + " " + m[1].toLowerCase(), info.explain, "preposition");
+  }
+  if(info.type === "thereIs"){
+    if(m = t.match(/^(?:yes,?\s+)?(?:have|has) an?\s+(.+)$/i))
+      return done("Yes, there is a " + m[1].trim(), info.explain);
+    if(m = t.match(/^there (?:have|has) an?\s+(.+)$/i))
+      return done("There is a " + m[1].trim(), info.explain);
+    if(/^(?:yes,?\s+)?have$/i.test(t)) return done("Yes, there is", info.explain);
+    if(/^(?:no,?\s+)?(?:don't|doesn't) have$/i.test(t)) return done("No, there isn't", info.explain);
+  }
+  if(info.type === "howManyHave"){
+    if(m = t.match(new RegExp("^have (" + NUM_RE_SRC + ")\\s+(.+)$","i")))
+      return done("I have " + m[1] + " " + m[2].trim(), info.explain, "missingVerb");
+  }
+  if(info.type === "howLong"){
+    var part = info.verb;
+    var base = part === "lived" ? "live" : part === "worked" ? "work" : null;
+    if(base){
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?) for (" + NUM_RE_SRC + ") years?$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + " years", info.explain, "verbTense");
+      var ing = base === "live" ? "living" : "working";
+      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for (" + NUM_RE_SRC + ") years?$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + " years", info.explain, "verbTense");
+    }
+  }
+  if(info.type === "howOften"){
+    if(m = t.match(/^i (every day|every week) (\w+)(.*)$/i))
+      return done("I " + m[2].toLowerCase() + (m[3] || "") + " " + m[1].toLowerCase(),
+        "A frequência <b>" + m[1].toLowerCase() + "</b> vai no final: <b>I " + info.verb + " " + m[1].toLowerCase() + "</b>.",
+        "wordOrder");
+  }
+  if(info.yesNo){
+    /* "Yes, I like" -> completa com o objeto da pergunta */
+    var qm = prompt.q.toLowerCase().match(/^do you (\w+) (.+?)\?$/);
+    if(qm){
+      var verb = qm[1];
+      var obj = qm[2].replace(/\s+(every day|every week|in the morning|in the afternoon|in the evening|at night|on saturdays|on sundays|on the weekend|near your house|near your city)$/,"").trim();
+      var am = t.match(new RegExp("^(yes,?\\s+|no,?\\s+)?i (don't )?" + verb + "$","i"));
+      if(am && obj && !/^(or|in|on|at|with)\b/.test(obj) && obj.split(/\s+/).length <= 4){
+        var prefix = am[1] ? (capFirst(am[1].trim().replace(/,$/,"")) + ", ") : "";
+        var neg = am[2] ? "don't " : "";
+        return done(prefix + "I " + neg + verb + " " + obj,
+          "Completa a frase com o objeto da pergunta: <b>I " + neg + verb + " " + obj + "</b>.",
+          "missingVerb");
+      }
+    }
+  }
+  /* fragmento -ing em pergunta de ação em andamento: completa com o
+     verbo do aluno ("Working" -> "I am working now") */
+  if(/what (are you|are your parents) doing/i.test(prompt.q) || /what were you doing/i.test(prompt.q)){
+    if(m = t.match(/^(\w+ing)( .*)?$/i)){
+      var subj = /parents/i.test(prompt.q) ? "They are" :
+                 /were/i.test(prompt.q) ? "I was" : "I am";
+      var tail = /this weekend/i.test(prompt.q) ? " this weekend" :
+                 /next month/i.test(prompt.q) ? " next month" :
+                 /today/i.test(prompt.q) ? " today" :
+                 /now/i.test(prompt.q) ? " now" : "";
+      var rest = (m[2] || "").trim();
+      return done(subj + " " + m[1].toLowerCase() + (rest ? " " + rest : "") + tail,
+        "Frase completa com <b>" + subj + " + verbo-ing</b>: <b>" + subj + " " + m[1].toLowerCase() + "</b>.",
+        "missingVerb");
+    }
+  }
+  return null;
+}
+
+/* Trava anti-nada-a-ver: depois das regras genéricas, a frase final
+   tem que ser uma resposta válida para a pergunta feita. Se não bate
+   com padrão nenhum, monta a frase do padrão com o valor do aluno;
+   sem valor aproveitável, mostra o padrão como modelo. */
+function patternPostCheck(orig, corrected, errors, prompt, info){
+  if(!info || info.type === "open") return {corrected:corrected, errors:errors};
+  if(matchPatterns(corrected, info)) return {corrected:corrected, errors:errors};
+  if(matchPatterns(orig, info)){
+    /* a resposta já batia no padrão: só desfaz artigo inserido antes
+       de nome próprio/título; outros erros genéricos ficam */
+    if(errors.length && errors.every(function(e){ return e.cat === "article"; }) &&
+       articleBeforeProper(corrected) && !articleBeforeProper(orig))
+      return {corrected:prettySentence(orig), errors:[]};
+    return {corrected:corrected, errors:errors};
+  }
+  var value = extractPatternValue(orig, info);
+  if(info.strict){
+    if(value){
+      var filled = fillPattern(info, value, orig);
+      if(filled) return {corrected:prettySentence(filled),
+        errors:[{cat:info.cat || "pattern", explain:info.explain}]};
+    }
+    return {corrected:modelFromHint(prompt.hint),
+      errors:[{cat:"pattern",
+        explain:"Essa frase não responde à pergunta com o padrão esperado. Tenta assim: <b>" +
+          info.display + "</b> — completa com a sua informação e repete comigo."}]};
+  }
+  if(value && slotWords(orig).length <= 6){
+    var filled2 = fillPattern(info, value, orig);
+    if(filled2 && filled2.toLowerCase() !== corrected.toLowerCase().replace(/[.]+$/,""))
+      return {corrected:prettySentence(filled2),
+        errors:[{cat:info.cat || "pattern", explain:info.explain}]};
+  }
+  if(!answersQuestion(orig, prompt, info) && !typeRelevant(orig, info)){
+    return {corrected:modelFromHint(prompt.hint),
+      errors:[{cat:"pattern",
+        explain:"Essa frase não responde à pergunta. Tenta com este padrão: <b>" +
+          info.display + "</b> — completa com a sua informação e repete comigo."}]};
+  }
+  return {corrected:corrected, errors:errors};
+}
+
 function analyzeAnswer(raw, student, prompt){
   var cleaned = raw.replace(/\s+/g," ").trim().replace(/[.]+$/,"")
     .replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't")
@@ -1638,7 +2372,7 @@ function analyzeAnswer(raw, student, prompt){
     .replace(/\bthats\b/gi,"that's").replace(/\bwhats\b/gi,"what's");
   /* Informação pessoal é blank livre: nome/cidade/dia/mês ganham
      maiúscula na exibição, sem virar "erro" por vocabulário pessoal. */
-  cleaned = cleaned.replace(/\b(my name is|i live in|i am from) ([a-zà-ÿ]+)/gi,
+  cleaned = cleaned.replace(/\b(my name is|mother's name is|father's name is|her name is|his name is|favorite city is|i live in|i am from) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
       if(/^(the|a|an|my|your|his|her|our|their|this|that)$/i.test(word)) return m;
       return prefix + " " + capFirst(word);
@@ -1650,8 +2384,16 @@ function analyzeAnswer(raw, student, prompt){
     });
   cleaned = cleaned.replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/gi,
     function(m){ return capFirst(m.toLowerCase()); });
+  /* Correção ancorada no padrão da pergunta: deformação perto do
+     padrão é corrigida em direção a ele antes das regras genéricas,
+     para elas nunca transformarem a frase em outra coisa. */
+  var originalCleaned = cleaned;
+  var patternInfo = prompt ? patternsFor(prompt) : null;
+  var nearMiss = patternInfo ? patternNearMiss(cleaned, prompt, patternInfo) : null;
+  if(nearMiss) cleaned = nearMiss.text;
   var text = " " + cleaned + " ";
   var errors = [];
+  if(nearMiss) errors.push({cat:nearMiss.cat, explain:nearMiss.explain});
   function apply(re, fn, cat, explain){
     var matched = false;
     text = text.replace(re, function(){
@@ -1666,6 +2408,22 @@ function analyzeAnswer(raw, student, prompt){
     if(matched && !errors.some(function(e){return e.cat===cat && e.explain===explain;})){
       errors.push({cat:cat, explain:explain});
     }
+  }
+  function nextWordRaw(args, m){
+    var offset = args[args.length-2], str = args[args.length-1];
+    if(typeof offset !== "number" || typeof str !== "string") return "";
+    return (str.slice(offset + m.length).trim().split(/\s+/)[0] || "").replace(/[^A-Za-zÀ-ÿ'-]/g,"");
+  }
+  /* Trava anti-nada-a-ver: título/família + nome próprio ("Teacher
+     Pedro", "mother Priscilla") nunca ganha a/an no meio, e nome
+     próprio nunca ganha artigo antes. */
+  function articleWouldHitProperName(args, m, word){
+    var next = nextWordRaw(args, m);
+    if(!/^[A-ZÀ-Þ]/.test(next)) return false;
+    var nextLow = next.toLowerCase();
+    if(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|english|portuguese|spanish)$/.test(nextLow)) return false;
+    return /^[A-ZÀ-Þ]/.test(word) ||
+      /^(mother|father|brother|sister|friend|teacher|doctor|son|daughter|husband|wife|dog|cat|student|professor)$/i.test(word);
   }
   function precededBy(args, words){
     var offset = args[args.length-2], str = args[args.length-1];
@@ -1727,6 +2485,23 @@ function analyzeAnswer(raw, student, prompt){
     "missingVerb","Falta o sujeito: <b>I wake up at…</b>");
   apply(/\bme name is\b/gi, function(){return "my name is";},
     "wordOrder","O certo é <b>My name is…</b>");
+  apply(/\b(name is) (a|an) ([A-ZÀ-Þ][a-zà-ÿ]+)/g, function(m,prefix,art,name){
+      return prefix+" "+name;
+    },"article","Nome próprio não usa <b>a/an</b>: <b>My mother's name is Priscilla</b> (sem artigo antes do nome).");
+  apply(/\b(mother|father|brother|sister|friend|teacher|son|daughter|husband|wife)s name is\b/gi,
+    function(m,who){return who.toLowerCase()+"'s name is";},
+    "pattern","Falta o apóstrofo do possessivo: <b>My mother's name is…</b> (<b>mother's</b> = da mãe).");
+  apply(/\bfrom the ([A-ZÀ-Þ][a-zà-ÿ]+)/g, function(m,place){
+      if(/^(United|Netherlands|Philippines|Bahamas|Maldives)$/.test(place)) return m;
+      return "from "+place;
+    },"article","País/cidade não usa <b>the</b>: <b>I am from Brazil</b>.");
+  apply(/\bmore (old|young|tall|fast|big|small|cheap|strong|long|short)(?=\s*(?:\.|,|$|and\b|but\b))/gi,
+    function(m,adj){
+      var a=adj.toLowerCase();
+      return a==="big" ? "bigger" : a+"er";
+    },"comparative","Comparativo de adjetivo curto usa <b>-er</b>: <b>older</b> (não “more old”).");
+  apply(/\bin the night(?=\s*(?:\.|,|$|and\b|but\b|because\b))/gi, function(){return "at night";},
+    "preposition","À noite é <b>at night</b>.");
   apply(/\bmy name is called\b/gi, function(){return "my name is";},
     "vocabulary","Basta <b>My name is…</b> (sem “called”).");
   apply(/^\s*name is ([A-ZÀ-Þ][a-zà-ÿ]+)\b/g, function(m,name){return " My name is "+name;},
@@ -1853,7 +2628,9 @@ function analyzeAnswer(raw, student, prompt){
 
   /* artigo a/an + profissão */
   var JOBS = "student|teacher|doctor|nurse|driver|singer|player|worker|writer|cook|farmer|lawyer|pilot|dentist|mechanic|designer|manager|programmer|hairdresser|baker|salesperson|businessman|businesswoman|housewife|plumber|photographer|journalist|psychologist|veterinarian|firefighter|police officer|engineer|artist|architect|electrician|actor|actress|author";
-  apply(new RegExp("\\b(am|is|are) ("+JOBS+")\\b","gi"), function(m,be,job){return be+" a "+job.toLowerCase();},
+  apply(new RegExp("\\b(am|is|are) ("+JOBS+")\\b","gi"), function(m,be,job){
+      if(articleWouldHitProperName(arguments,m,job)) return m;
+      return be+" a "+job.toLowerCase();},
     "article","Profissão pede artigo: <b>I am a student / a teacher</b>.");
   apply(/\b(am|is|are) (engineer|artist|architect|electrician|officer|actor|actress|author)\b/gi,
     function(m,be,job){return be+" an "+job.toLowerCase();},
@@ -2126,6 +2903,7 @@ function analyzeAnswer(raw, student, prompt){
       if(new RegExp("^("+ADJ+")$").test(x)) return m;
       if(SINGULAR_OF[x]) return m; /* plural já tratado acima */
       if(BASE_VERBS.indexOf(x) >= 0) return m;
+      if(/^[A-ZÀ-Þ]/.test(w) && !new RegExp("^("+COUNT_NOUNS+")$").test(x)) return m; /* nome próprio */
       return "there is "+articleFor(x)+" "+x;
     },"article","Faltou o <b>a/an</b> antes do substantivo singular: <b>there is a beach</b> (uma praia).");
   apply(/\bthere are (\w+)\b/gi, function(m,w){
@@ -2149,11 +2927,13 @@ function analyzeAnswer(raw, student, prompt){
     },"preposition","Lugar pede preposição + <b>the</b>: <b>I am at the beach</b>.");
   apply(new RegExp("\\b(am|is|are|was|were) (good|great|new|big|small|beautiful|young|old|nice|happy|busy|famous|important|excellent|wonderful) ("+COUNT_NOUNS+")\\b","gi"),
     function(m,be,adj,noun){
+      if(articleWouldHitProperName(arguments,m,noun)) return m;
       return be+" "+articleFor(adj)+" "+adj.toLowerCase()+" "+noun.toLowerCase();
     },"article","Substantivo singular pede artigo: <b>she is a good teacher</b>.");
   apply(new RegExp("\\b(am|is|are|was|were) ("+COUNT_NOUNS+")\\b","gi"), function(m,be,noun){
       var n = noun.toLowerCase();
       if(precededBy(arguments, ["what","where","when","why","how","who"])) return m;
+      if(articleWouldHitProperName(arguments,m,noun)) return m;
       return be+" "+articleFor(n)+" "+n;
     },"article","Substantivo singular pede <b>a/an</b>: <b>I am a student</b>, <b>she is a teacher</b>.");
   apply(/\b(am|is|are|was|were) (most|best|worst|biggest|smallest|tallest|shortest|fastest|easiest|happiest|cheapest|oldest|youngest|strongest|longest|prettiest|funniest)\b/gi,
@@ -2164,6 +2944,7 @@ function analyzeAnswer(raw, student, prompt){
   var OBJ_VERBS = "have|has|had|want|wants|need|needs|see|saw|buy|bought|get|got|find|found|make|made|eat|ate|read|write|wrote|watch|watched|visit|visited|choose|chose|bring|brought|take|took|give|gave|show|showed|open|opened|close|closed|use|used|wear|wore|drive|drove|ride|rode|play|played|draw|drew|paint|painted|build|built|fix|fixed|clean|cleaned|wash|washed|break|broke|lose|lost|win|won|keep|kept|send|sent|meet|met|call|called|help|helped|teach|taught|learn|learned";
   apply(new RegExp("\\b("+OBJ_VERBS+") (good|great|new|big|small|beautiful|young|old|nice|red|blue|green|black|white|yellow|long|short|happy|famous|important) ("+COUNT_NOUNS+")\\b","gi"),
     function(m,verb,adj,noun){
+      if(articleWouldHitProperName(arguments,m,noun)) return m;
       if(/^(learn|learned|teach|taught|help|helped|call|called|meet|met)$/i.test(verb) &&
          /^(language|word|name|song|lesson|class|story|example|question|answer|idea|problem|thing|day|week|month|year|hour|minute|job|plan|dream|trip|vacation|party|game|movie|book|letter)$/i.test(noun) &&
          /^(help|helped|call|called|meet|met)$/i.test(verb)) return m;
@@ -2171,6 +2952,7 @@ function analyzeAnswer(raw, student, prompt){
     },"article","Substantivo singular pede artigo: <b>I have a new car</b>.");
   apply(new RegExp("\\b("+OBJ_VERBS+") ("+COUNT_NOUNS+")\\b","gi"), function(m,verb,noun){
       var v = verb.toLowerCase(), n = noun.toLowerCase();
+      if(articleWouldHitProperName(arguments,m,noun)) return m;
       /* colocações sem artigo / sentido genérico */
       if(/^(have|has|had)$/.test(v) && /^(time|fun|work|school|class|lesson|breakfast)$/.test(n)) return m;
       if(/^(play|played)$/.test(v) && /^(guitar|piano|violin)$/.test(n))
@@ -2336,8 +3118,14 @@ function analyzeAnswer(raw, student, prompt){
     function(m,det,noun,adj){
       if(/^(school|bus|coffee|birthday|english|portuguese|soccer|football)$/i.test(noun)) return m;
       if(/^(near|far|open|closed|full|empty|ready|sure|certain|glad|sorry|proud|afraid|married|single|free|right|wrong)$/i.test(adj)) return m;
+      /* começo de frase sem verbo ("My family big"): o que falta é o
+         is, não trocar a ordem — "My family is big" */
+      var offset = arguments[arguments.length-2];
+      if(typeof offset === "number" && offset <= 2 &&
+         /^(my|your|his|her|our|their|the|this|that)$/i.test(det))
+        return det+" "+noun.toLowerCase()+" is "+adj.toLowerCase();
       return det+" "+adj.toLowerCase()+" "+noun.toLowerCase();
-    },"wordOrder","Em inglês o adjetivo vem <b>antes</b> do substantivo: <b>a red car</b>.");
+    },"missingVerb","Falta o verbo <b>is</b>: <b>My family is big</b>. (Adjetivo antes do substantivo é em <b>a red car</b>.)");
 
   /* pronome objeto como sujeito: "Me like pizza" */
   apply(/^\s*me\s+(\w+)\b/gi, function(m,v){
@@ -2395,7 +3183,9 @@ function analyzeAnswer(raw, student, prompt){
       var form = /^(he|she|it)$/.test(subj) ? thirdPerson(base) : base;
       return subj+" "+form;
     },"verbTense","Aqui não vai <b>am/is/are</b>: <b>I like pizza</b> (não “I am like pizza”).");
-  apply(new RegExp("\\b(i'm|she's|he's) ("+JOBS+")\\b","gi"), function(m,c,job){ return c+" a "+job.toLowerCase(); },
+  apply(new RegExp("\\b(i'm|she's|he's) ("+JOBS+")\\b","gi"), function(m,c,job){
+      if(articleWouldHitProperName(arguments,m,job)) return m;
+      return c+" a "+job.toLowerCase(); },
     "article","Profissão pede artigo: <b>I'm a student</b>.");
   /* be + passado irregular (não particípio): "I am went" */
   apply(/\b(I|you|he|she|it|we|they)\s+(am|is|are)\s+(went|came|ate|saw|took|spoke|wrote|ran|drank|did|gave|fell|forgot|knew|began|sang|flew|swam|rode|grew|wore|broke|chose|drove|drew)\b/gi,
@@ -2794,8 +3584,11 @@ function analyzeAnswer(raw, student, prompt){
     });
   })();
 
-  /* ===== Sem verbo = não dá para validar como certa ===== */
-  if(errors.length===0){
+  /* ===== Sem verbo = não dá para validar como certa =====
+     (resposta curta que bate com o padrão da pergunta — "Priscilla",
+     "20", "Pizza" — está certa como resposta curta; a tela pede a
+     frase completa em seguida) */
+  if(errors.length===0 && !(patternInfo && matchPatterns(originalCleaned, patternInfo))){
     var tokens = text.toLowerCase().replace(/[^a-z0-9'\s]/g," ").split(/\s+/).filter(Boolean);
     var VERB_TOKENS = {};
     ["am","is","are","was","were","be","been","being","do","does","did","done","have","has","had",
@@ -2870,6 +3663,11 @@ function analyzeAnswer(raw, student, prompt){
   var corrected = prettySentence(text);
   if(/^(what|where|when|why|how|who)\b/i.test(corrected))
     corrected = corrected.replace(/\.$/, "?");
+  if(patternInfo){
+    var anchored = patternPostCheck(originalCleaned, corrected, errors, prompt, patternInfo);
+    corrected = anchored.corrected;
+    errors = anchored.errors;
+  }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
   return { said:said, corrected:corrected, errors:errors, isCorrect:isCorrect };
@@ -4115,13 +4913,9 @@ function readCloudCache(){
 
 /* ---------- Link do aluno (convite na nuvem) ---------- */
 function inviteLinkBase(){
-  /* dentro de janelas embutidas (ex.: Muse) o endereço da página é
-     interno; o link do aluno deve apontar para o site público, onde
-     o microfone funciona */
-  if(/\.github\.io$/.test(window.location.hostname) ||
-     window.location.hostname === "localhost" ||
-     window.location.hostname === "127.0.0.1")
-    return window.location.href.split("#")[0];
+  /* o link do aluno sempre aponta para o site público oficial, onde o
+     microfone e a nuvem funcionam — nunca para o endereço da janela
+     atual (que pode ser interno, ex.: Muse, ou de teste) */
   return "https://cassiano013-sts.github.io/english-flow-speaking-practice/";
 }
 function encodeInviteLink(s){
@@ -4988,7 +5782,7 @@ function openStudentLink(s){
     openStudentLinkCloud(s);
     return;
   }
-  var link = window.location.href.split("#")[0] + encodeStudentLink(s);
+  var link = inviteLinkBase() + encodeStudentLink(s);
   openModal(
     '<h3>Link do aluno — '+esc(s.name)+'</h3>'+
     '<p class="empty" style="margin-bottom:14px">Mande este link para <b>'+esc(s.name.split(" ")[0])+'</b> '+
@@ -5452,7 +6246,7 @@ function hideMicHelp(){ var h = $("mic-help"); if(h) h.classList.add("hidden"); 
    página principal tira o aluno do quadro do link de compartilhamento,
    que não delega permissão de microfone — recarregar o link público
    voltaria para o mesmo quadro. */
-function directPageUrl(){ return window.location.href; }
+function directPageUrl(){ return inviteLinkBase(); }
 function openOutsideWindow(){
   var url = directPageUrl();
   var win = null;
