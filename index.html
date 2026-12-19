@@ -477,6 +477,18 @@ footer.site a{color:var(--blue);font-weight:900}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   html{scroll-behavior:auto}
 }
+
+/* ---------- indicador de sincronização ---------- */
+.sync-chip{position:fixed;left:max(14px,env(safe-area-inset-left,0px));
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:60;pointer-events:none;font-size:.8rem;font-weight:900;
+  padding:7px 13px;border-radius:999px;border:2px solid var(--line);
+  background:var(--card);color:var(--muted);box-shadow:var(--shadow)}
+.sync-chip.sync-saved{color:var(--green-dark);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.sync-chip.sync-saving,.sync-chip.sync-loading{color:var(--blue)}
+.sync-chip.sync-offline,.sync-chip.sync-pending{color:#b45309;border-color:#f5d48a}
+.badge.wait{background:#fef3c7;color:#92400e}
+@media (prefers-color-scheme: dark){ .badge.wait{background:#3a2c07;color:#fcd34d} }
 </style>
 </head>
 <body>
@@ -565,6 +577,7 @@ footer.site a{color:var(--blue);font-weight:900}
     Você pode praticar agora, mas ao fechar a página o perfil e o XP somem.
     Para guardar seu progresso, abra o site numa aba normal do Chrome.</div>
   </div>
+  <div class="notice hidden" id="cloud-notice" role="status" style="margin-top:18px"></div>
 
   <!-- ================= HOME ================= -->
   <section id="screen-home">
@@ -646,7 +659,7 @@ footer.site a{color:var(--blue);font-weight:900}
       <button class="back-link" data-back-home><svg class="ic sm"><use href="#i-back"/></svg> Voltar</button>
       <div class="card auth-card">
         <h2>Olá, aluno! 👋</h2>
-        <p class="auth-sub">Seu perfil, XP e progresso ficam salvos neste aparelho. Entre para continuar de onde parou.</p>
+        <p class="auth-sub" id="student-auth-sub">Seu perfil, XP e progresso ficam salvos na nuvem — entre de qualquer aparelho e continue de onde parou.</p>
         <div class="tabs" role="tablist">
           <button class="tab active" id="tab-login" role="tab">Entrar</button>
           <button class="tab" id="tab-register" role="tab">Criar perfil</button>
@@ -659,7 +672,7 @@ footer.site a{color:var(--blue);font-weight:900}
             <input class="input" id="login-email" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
           <div class="field"><label for="login-pass">Senha</label>
             <input class="input" id="login-pass" type="password" autocomplete="current-password" required placeholder="Sua senha"></div>
-          <button class="btn btn-green" type="submit" style="width:100%">Entrar e praticar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-green" type="submit" style="width:100%" id="student-login-btn">Entrar e praticar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
         </form>
 
         <form id="student-register-form" class="hidden">
@@ -668,12 +681,12 @@ footer.site a{color:var(--blue);font-weight:900}
           <div class="field"><label for="reg-email">E-mail</label>
             <input class="input" id="reg-email" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
           <div class="field"><label for="reg-pass">Crie uma senha</label>
-            <input class="input" id="reg-pass" type="password" autocomplete="new-password" required minlength="4" placeholder="Mínimo 4 caracteres"></div>
+            <input class="input" id="reg-pass" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo 6 caracteres"></div>
           <div class="field"><label>Seu nível de inglês hoje</label>
             <div class="level-pick" id="reg-level-pick"></div>
             <p class="hint-text" id="reg-level-desc"></p>
           </div>
-          <button class="btn btn-green" type="submit" style="width:100%">Criar perfil e começar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-green" type="submit" style="width:100%" id="student-register-btn">Criar perfil e começar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
           <p class="hint-text" style="margin-top:13px;text-align:center">Não sabe seu nível? Comece pelo A2 — seu professor pode ajustar depois.</p>
         </form>
       </div>
@@ -733,7 +746,7 @@ footer.site a{color:var(--blue);font-weight:900}
 
     <div class="card panel" style="margin-top:16px">
       <h3><svg class="ic" style="color:var(--blue)"><use href="#i-download"/></svg> Backup do seu progresso</h3>
-      <p class="empty" style="margin-bottom:14px">Seu perfil, XP e histórico ficam salvos <b>neste navegador e neste endereço</b>.
+      <p class="empty" style="margin-bottom:14px" id="student-backup-text">Seu perfil, XP e histórico ficam salvos <b>neste navegador e neste endereço</b>.
       Entrar por outro endereço, outro navegador ou aba anônima mostra um site “zerado”, porque é outro armazenamento.
       Baixe o backup de vez em quando para não perder nada.</p>
       <button class="btn btn-ghost btn-sm" id="student-export-btn"><svg class="ic sm"><use href="#i-download"/></svg> Baixar backup (exportar perfis)</button>
@@ -751,7 +764,7 @@ footer.site a{color:var(--blue);font-weight:900}
     </div>
     <div class="notice">
       <svg class="ic"><use href="#i-info"/></svg>
-      <div><b>Como os perfis funcionam nesta versão:</b> cada perfil fica salvo no navegador do aparelho onde foi criado,
+      <div id="teacher-notice-text"><b>Como os perfis funcionam nesta versão:</b> cada perfil fica salvo no navegador do aparelho onde foi criado,
       <b>naquele endereço do site</b>. Este painel mostra os alunos salvos <b>neste aparelho e neste endereço</b> —
       abrir outro endereço ou outro navegador mostra um site “zerado”, porque é outro armazenamento.
       Use <b>Exportar perfis</b> para backup e o <b>Link do aluno</b> para mandar o perfil pronto para o celular de cada aluno.</div>
@@ -765,6 +778,8 @@ footer.site a{color:var(--blue);font-weight:900}
       <button class="btn btn-ghost btn-sm" id="teacher-pass-btn"><svg class="ic sm"><use href="#i-lock"/></svg> Senha do painel</button>
       <button class="btn btn-ghost btn-sm" id="import-btn"><svg class="ic sm"><use href="#i-upload"/></svg> Importar</button>
       <input type="file" id="import-file" accept="application/json,.json" class="hidden" aria-label="Arquivo de perfis">
+      <button class="btn btn-primary btn-sm hidden" id="migrate-btn"><svg class="ic sm"><use href="#i-upload"/></svg> Enviar perfis deste aparelho para a nuvem</button>
+      <button class="btn btn-ghost btn-sm hidden" id="teacher-refresh-btn"><svg class="ic sm"><use href="#i-refresh"/></svg> Atualizar</button>
     </div>
     <div class="student-list" id="teacher-student-list"></div>
   </section>
@@ -787,7 +802,7 @@ footer.site a{color:var(--blue);font-weight:900}
             <input class="input" id="edit-name" type="text" required placeholder="Nome do aluno"></div>
           <div class="field"><label for="edit-email">E-mail (login do aluno)</label>
             <input class="input" id="edit-email" type="email" required placeholder="aluno@email.com"></div>
-          <div class="field"><label for="edit-pass" id="edit-pass-label">Senha</label>
+          <div class="field" id="edit-pass-field"><label for="edit-pass" id="edit-pass-label">Senha</label>
             <input class="input" id="edit-pass" type="text" autocomplete="off" placeholder="Senha do aluno">
             <p class="hint-text" id="edit-pass-hint"></p></div>
           <div class="field"><label>Nível do aluno</label>
@@ -965,12 +980,15 @@ footer.site a{color:var(--blue);font-weight:900}
 
 <div id="modal-root"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="sync-chip hidden" id="sync-chip" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* ============================================================
    English Flow — Speaking Practice
    Conversa por voz guiada: a tutora só usa a gramática marcada
-   no perfil do aluno. Perfis salvos neste aparelho (localStorage).
+   no perfil do aluno. Perfis sincronizados na nuvem (Supabase),
+   com cópia de reserva neste aparelho e modo local sem rede.
    ============================================================ */
 var TEACHER_EMAIL = "pedrohsc2003@gmail.com";
 var STORE_KEY = "englishflow_v1";
@@ -2972,7 +2990,16 @@ function sanitizeStudent(raw){
       .filter(function(a){ return achIds.indexOf(a) >= 0; }),
     flags: {perfectSession: !!(raw.flags && raw.flags.perfectSession)},
     createdAt: num(raw.createdAt) || Date.now(),
-    lastPractice: num(raw.lastPractice) || null
+    lastPractice: num(raw.lastPractice) || null,
+    cloudId: str(raw.cloudId, 80) || null,
+    inviteId: str(raw.inviteId, 80) || null,
+    teacherId: str(raw.teacherId, 80) || null,
+    claimed: !!raw.claimed,
+    correctedRecent: (Array.isArray(raw.correctedRecent) ? raw.correctedRecent : [])
+      .slice(-30).map(function(c){
+        return (c && typeof c === "object")
+          ? {said: str(c.said, 500), corrected: str(c.corrected, 500)} : null;
+      }).filter(Boolean)
   };
 }
 /* Persistência: tudo mora em localStorage sob a chave estável
@@ -3008,9 +3035,14 @@ function showStorageWarning(){
 }
 function saveDB(){
   var raw = JSON.stringify(DB);
+  /* dados da nuvem vão para um cache separado: nunca sobrescrevem
+     os perfis locais deste aparelho (fonte da migração) */
+  var key = (typeof dbIsCloud !== "undefined" && dbIsCloud) ? CLOUD_CACHE_KEY : STORE_KEY;
   if(!storageOK){ memoryStore = raw; showStorageWarning(); return; }
   try{
-    localStorage.setItem(STORE_KEY, raw);
+    localStorage.setItem(key, raw);
+    if(key === STORE_KEY && typeof writeLocalMirror === "function")
+      writeLocalMirror(DB.students);
   }catch(e){
     /* sem espaço ou bloqueado: segue em memória, mas avisa na tela */
     storageOK = false;
@@ -3044,7 +3076,8 @@ function newStudent(data){
     xp:0, totalAnswers:0, totalCorrect:0, correctionsRepeated:0,
     helpStats:{listening:0, revealed:0, translated:0, replays:0, helpRequests:0},
     errorCounts:{}, history:[], practiceDates:[], achievements:[],
-    flags:{}, createdAt:Date.now(), lastPractice:null
+    flags:{}, createdAt:Date.now(), lastPractice:null,
+    cloudId:null, inviteId:null, teacherId:null, claimed:false, correctedRecent:[]
   };
 }
 function studentById(id){ return DB.students.find(function(s){return s.id===id;}) || null; }
@@ -3061,7 +3094,10 @@ function currentStudent(){
 function isPreview(){ return !!previewStudentId; }
 function isGuest(){ return !!guestStudent && !previewStudentId; }
 function persistStudent(){
-  if(!isGuest() && !isPreview()) saveDB();
+  if(!isGuest() && !isPreview()){
+    saveDB();
+    if(typeof schedulePushProgress === "function") schedulePushProgress();
+  }
 }
 function todayStr(d){
   d = d || new Date();
@@ -3123,7 +3159,11 @@ function renderHeader(){
 function goHome(){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(previewStudentId){ previewStudentId = null; renderTeacher(); show("teacher-home"); return; }
-  if(DB.session && DB.session.role==="teacher"){ renderTeacher(); show("teacher-home"); return; }
+  if(DB.session && DB.session.role==="teacher"){
+    renderTeacher(); show("teacher-home");
+    if(typeof isCloudTeacher === "function" && isCloudTeacher()) refreshTeacherCloud(false);
+    return;
+  }
   var s = currentStudent();
   if(s){ renderStudentHome(); show("student-home"); return; }
   show("home");
@@ -3131,18 +3171,46 @@ function goHome(){
 $("brand-btn").addEventListener("click", goHome);
 $("logout-btn").addEventListener("click", function(){
   stopListening(); stopSpeaking(); clearConvTimers();
-  DB.session = null; guestStudent = null; previewStudentId = null;
-  saveDB(); show("home"); toast("Você saiu. Até logo!");
+  var wasCloud = typeof isCloudSession === "function" && isCloudSession();
+  function finishLogout(){
+    guestStudent = null; previewStudentId = null;
+    if(wasCloud){
+      /* sair limpa a sessão, nunca apaga dados do banco */
+      dbIsCloud = false; cloudUser = null; cloudRole = null;
+      DB = loadDB(); DB.session = null; saveDB();
+      try{ localStorage.removeItem(CLOUD_CACHE_KEY); }catch(e){}
+    } else {
+      DB.session = null; saveDB();
+    }
+    setSyncState(null);
+    show("home"); toast("Você saiu. Até logo!");
+  }
+  if(cloudApi && cloudUser){
+    cloudApi.signOut().then(finishLogout, finishLogout);
+  } else finishLogout();
 });
 document.querySelectorAll("[data-back-home]").forEach(function(b){
   b.addEventListener("click", function(){ show("home"); });
 });
 $("go-student").addEventListener("click", function(){
+  var inv = typeof readPendingInvite === "function" ? readPendingInvite() : null;
+  if(inv){ showInviteAuth(inv); return; }
   $("link-notice").classList.add("hidden");
   show("student-auth");
 });
 $("go-teacher").addEventListener("click", function(){ renderTeacherAuth(); show("teacher-auth"); });
 function renderTeacherAuth(){
+  if(cloudReady){
+    $("teacher-auth-sub").textContent =
+      "Entre com seu e-mail e senha de qualquer aparelho — alunos, progresso e relatórios ficam na nuvem. " +
+      "Primeiro acesso? Crie sua senha aqui: ela vira a senha da sua conta.";
+    $("teacher-pass-label").textContent = "Senha";
+    $("teacher-pass").placeholder = "Sua senha (mínimo 6 caracteres)";
+    $("teacher-email").value = TEACHER_EMAIL;
+    $("teacher-login-btn").innerHTML = 'Entrar no painel ' + icon("i-arrow","sm");
+    $("teacher-auth-error").classList.add("hidden");
+    return;
+  }
   var first = !DB.teacherPassHash;
   $("teacher-auth-sub").textContent = first
     ? "Primeiro acesso neste aparelho: confirme seu e-mail e crie a senha do painel. Ela fica só neste aparelho — nenhuma senha vai no código do site."
@@ -3194,23 +3262,69 @@ buildLevelPick("reg-level-pick","reg-level-desc",regLevel,function(lv){ regLevel
 function authError(id,msg){
   var e = $(id); e.textContent = msg; e.classList.remove("hidden");
 }
+function localStudentLogin(email, pass){
+  /* reserva local: sem rede, entra no perfil deste aparelho se a senha bater */
+  var list = typeof readLocalMirror === "function" ? readLocalMirror() : DB.students;
+  var found = null;
+  list.forEach(function(s){ if(s.email === EFCloud.cleanEmail(email)) found = s; });
+  if(!found) return false;
+  var ok = (found.passHash256 && pwHash256(pass) === found.passHash256) ||
+           found.passHash === hashPw(pass);
+  if(!ok) return false;
+  DB = loadDB(); dbIsCloud = false; cloudUser = null; cloudRole = null;
+  var existing = studentByEmail(found.email);
+  if(!existing){ DB.students.push(found); existing = found; }
+  DB.session = {role:"student", id:existing.id};
+  guestStudent = null; saveDB();
+  showCloudNotice("<b>Modo local:</b> sem conexão com a nuvem agora, você entrou no perfil " +
+    "deste aparelho. Quando a internet voltar, saia e entre de novo para sincronizar.");
+  setSyncState("local");
+  renderStudentHome(); show("student-home");
+  toast("Que bom te ver de novo, " + existing.name.split(" ")[0] + "!");
+  return true;
+}
 $("student-register-form").addEventListener("submit", function(ev){
   ev.preventDefault();
   var name = $("reg-name").value.trim(), email = $("reg-email").value.trim(), pass = $("reg-pass").value;
   if(name.length < 2) return authError("student-auth-error","Me conta seu nome para a Flow te chamar direitinho.");
+  if(pass.length < 6) return authError("student-auth-error","Crie uma senha com pelo menos 6 caracteres.");
+  if(cloudReady){
+    var btn = $("student-register-btn");
+    setBtnBusy(btn, true, "Criando seu perfil na nuvem…");
+    cloudStudentRegisterSubmit(name, email, pass, regLevel)
+      .then(function(){ setBtnBusy(btn, false); })
+      .catch(function(err){
+        setBtnBusy(btn, false);
+        authError("student-auth-error", EFCloud.translateError(err));
+      });
+    return;
+  }
   if(studentByEmail(email)) return authError("student-auth-error","Já existe um perfil com esse e-mail neste aparelho. Tente entrar.");
   var s = newStudent({name:name, email:email, password:pass, level:regLevel});
   DB.students.push(s);
   DB.session = {role:"student", id:s.id};
   guestStudent = null; saveDB();
+  setSyncState("local");
   renderStudentHome(); show("student-home");
   toast("Perfil criado! Bem-vindo(a), "+name.split(" ")[0]+"!");
 });
 $("student-login-form").addEventListener("submit", function(ev){
   ev.preventDefault();
-  var s = studentByEmail($("login-email").value);
+  var email = $("login-email").value, entered = $("login-pass").value;
+  if(cloudReady){
+    var btn = $("student-login-btn");
+    setBtnBusy(btn, true, "Entrando…");
+    cloudStudentLoginSubmit(email, entered)
+      .then(function(){ setBtnBusy(btn, false); })
+      .catch(function(err){
+        setBtnBusy(btn, false);
+        if(EFCloud.isNetworkError(err) && localStudentLogin(email, entered)) return;
+        authError("student-auth-error", EFCloud.translateError(err));
+      });
+    return;
+  }
+  var s = studentByEmail(email);
   if(!s) return authError("student-auth-error","Não achei esse e-mail neste aparelho. Confira ou crie seu perfil.");
-  var entered = $("login-pass").value;
   var ok = false;
   /* senha conferida pelo hash SHA-256 que veio no link do aluno */
   if(s.linkPassHash){
@@ -3231,6 +3345,7 @@ $("student-login-form").addEventListener("submit", function(ev){
   s.linkPassHash = ""; s.linkPassMode = "";
   DB.session = {role:"student", id:s.id};
   guestStudent = null; saveDB();
+  setSyncState("local");
   $("link-notice").classList.add("hidden");
   renderStudentHome(); show("student-home");
   toast("Que bom te ver de novo, "+s.name.split(" ")[0]+"!");
@@ -3241,6 +3356,9 @@ $("student-login-form").addEventListener("submit", function(ev){
    sequência, histórico e conquistas) e pede só a senha. */
 function applyStudentLink(data){
   if(!data) return false;
+  if(typeof dbIsCloud !== "undefined" && dbIsCloud){
+    DB = loadDB(); dbIsCloud = false; cloudUser = null; cloudRole = null;
+  }
   var existing = studentByEmail(data.email);
   var s;
   if(existing){
@@ -3298,6 +3416,30 @@ $("teacher-login-form").addEventListener("submit", function(ev){
   var pass = $("teacher-pass").value;
   if(email !== TEACHER_EMAIL)
     return authError("teacher-auth-error","Este painel é do Teacher Pedro — confira o e-mail.");
+  if(cloudReady){
+    var btn = $("teacher-login-btn");
+    setBtnBusy(btn, true, "Entrando no painel…");
+    cloudTeacherSubmit(email, pass)
+      .then(function(){ setBtnBusy(btn, false); })
+      .catch(function(err){
+        setBtnBusy(btn, false);
+        if(EFCloud.isNetworkError(err)){
+          var local = loadDB();
+          if(local.teacherPassHash && local.teacherPassHash === hashPw(pass)){
+            DB = local; dbIsCloud = false;
+            DB.session = {role:"teacher"}; saveDB();
+            showCloudNotice("<b>Modo local:</b> sem conexão com a nuvem agora, você entrou no painel " +
+              "deste aparelho. Quando a internet voltar, saia e entre de novo para sincronizar.");
+            setSyncState("local");
+            renderTeacher(); show("teacher-home");
+            toast("Bem-vindo, Teacher Pedro! (modo local)");
+            return;
+          }
+        }
+        authError("teacher-auth-error", EFCloud.translateError(err));
+      });
+    return;
+  }
   if(!DB.teacherPassHash){
     if(pass.length < 6)
       return authError("teacher-auth-error","Crie uma senha com pelo menos 6 caracteres para o painel.");
@@ -3307,9 +3449,1313 @@ $("teacher-login-form").addEventListener("submit", function(ev){
   }
   DB.session = {role:"teacher"};
   guestStudent = null; previewStudentId = null; saveDB();
+  setSyncState("local");
   renderTeacher(); show("teacher-home");
   toast("Bem-vindo, Teacher Pedro!");
 });
+</script>
+<script>
+/* ================= Camada de nuvem (Supabase) =================
+   O banco é a fonte da verdade; o aparelho guarda cópia de reserva.
+   Sem rede/CDN, o site segue no modo local como antes.
+   A publishable key é pública por design: quem protege os dados
+   são as regras RLS do banco (cada um só vê o que é seu). */
+/* EF-CLOUD-CORE-START */
+var SUPABASE_URL = "https://bpiubwhykglbfldvkncl.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ddDSVm9XqkvpTHQI_F1rqA_XYD53uPK";
+
+var EFCloud = (function(){
+  "use strict";
+
+  function isEmail(v){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||"").trim()); }
+  function cleanEmail(v){ return String(v||"").trim().toLowerCase(); }
+  function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+  function arr(v){ return Array.isArray(v) ? v : []; }
+  function obj(v){ return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+
+  /* Erros do Supabase/rede traduzidos para português claro */
+  function translateError(err){
+    var msg = String((err && (err.message || err.error_description || err.msg)) || err || "");
+    var low = msg.toLowerCase();
+    if(/invalid login credentials/.test(low))
+      return "E-mail ou senha incorretos. Confira com calma e tente de novo.";
+    if(/user already registered|already been registered|already exists/.test(low))
+      return "Já existe uma conta com esse e-mail. Entre com a sua senha — ou peça uma nova para o Teacher Pedro.";
+    if(/password should be at least|password is too short|weak password/.test(low))
+      return "A senha precisa de pelo menos 6 caracteres.";
+    if(/unable to validate email|invalid email|email address.*invalid/.test(low))
+      return "Esse e-mail não parece válido. Confira e tente de novo.";
+    if(/email not confirmed/.test(low))
+      return "Falta confirmar o e-mail. Abra a mensagem que chegou na sua caixa de entrada e depois entre aqui.";
+    if(/rate limit|too many requests/.test(low))
+      return "Muitas tentativas seguidas. Espere um minutinho e tente de novo.";
+    if(/email mismatch/.test(low))
+      return "Este link foi feito para outro e-mail. Entre com o e-mail que o Teacher Pedro te mandou.";
+    if(/invite not found/.test(low))
+      return "Esse link do aluno não foi encontrado. Peça um link novo para o Teacher Pedro.";
+    if(/not authenticated|jwt|session.*expired|refresh token/.test(low))
+      return "Sua sessão expirou. Entre de novo para continuar.";
+    if(/failed to fetch|network|load failed|fetch failed|timeout|offline/.test(low))
+      return "Sem conexão com a nuvem agora. Confira sua internet e tente de novo — seu progresso neste aparelho está guardado.";
+    if(/duplicate key|unique constraint/.test(low))
+      return "Já existe um aluno com esse e-mail. Edite o aluno existente em vez de criar outro.";
+    if(/row-level security|permission denied|not authorized/.test(low))
+      return "Você não tem permissão para isso nesta conta. Confira se entrou com o e-mail certo.";
+    return msg ? ("Algo não deu certo: " + msg) : "Algo não deu certo. Tente de novo em instantes.";
+  }
+  function isNetworkError(err){
+    var low = String((err && err.message) || err || "").toLowerCase();
+    return /failed to fetch|network|load failed|fetch failed|timeout/.test(low);
+  }
+
+  /* ---- conversões perfil do banco <-> aluno do site ---- */
+  function statsFromStudent(s){
+    return {
+      totalAnswers: num(s.totalAnswers), totalCorrect: num(s.totalCorrect),
+      correctionsRepeated: num(s.correctionsRepeated),
+      helpStats: obj(s.helpStats), errorCounts: obj(s.errorCounts),
+      practiceDates: arr(s.practiceDates).slice(-400),
+      flags: obj(s.flags), soundOn: s.soundOn !== false,
+      createdAt: num(s.createdAt) || Date.now(),
+      lastPracticeMs: num(s.lastPractice) || null
+    };
+  }
+  function sessionToHistory(row){
+    var help = obj(row.help_stats);
+    return {
+      date: Date.parse(row.created_at) || 0,
+      theme: row.topic || "introductions",
+      xp: num(row.xp_earned), answers: num(row.answers), correct: num(row.correct),
+      corrected: [],
+      help: { listening:num(help.listening), revealed:num(help.revealed),
+              translated:num(help.translated), replays:num(help.replays),
+              helpRequests:num(help.helpRequests) }
+    };
+  }
+  function profileToStudent(row, sessions, errors){
+    var stats = obj(row.stats);
+    var history = arr(sessions).map(sessionToHistory)
+      .sort(function(a,b){ return a.date - b.date; }).slice(-200);
+    var correctedRecent = arr(errors).slice()
+      .sort(function(a,b){ return Date.parse(a.created_at) - Date.parse(b.created_at); })
+      .slice(-30).map(function(e){ return { said:e.said||"", corrected:e.corrected||"" }; });
+    var errorCounts = obj(stats.errorCounts);
+    if(!Object.keys(errorCounts).length && arr(errors).length){
+      errorCounts = {};
+      arr(errors).forEach(function(e){
+        if(e.category) errorCounts[e.category] = (errorCounts[e.category]||0) + 1;
+      });
+    }
+    var raw = {
+      id: row.id, name: row.name || "", email: row.email || "",
+      level: row.level, grammar: arr(row.grammar), themes: arr(row.topics),
+      voiceRate: (row.voice_rate === null || row.voice_rate === undefined)
+        ? null : Number(row.voice_rate),
+      soundOn: stats.soundOn !== false,
+      xp: num(row.xp),
+      totalAnswers: num(stats.totalAnswers), totalCorrect: num(stats.totalCorrect),
+      correctionsRepeated: num(stats.correctionsRepeated),
+      helpStats: obj(stats.helpStats), errorCounts: errorCounts,
+      history: history, practiceDates: arr(stats.practiceDates),
+      achievements: arr(row.achievements), flags: obj(stats.flags),
+      createdAt: num(stats.createdAt) || Date.parse(row.created_at) || Date.now(),
+      lastPractice: num(stats.lastPracticeMs) ||
+        (row.last_practice ? Date.parse(row.last_practice + "T12:00:00") : null)
+    };
+    var s = (typeof sanitizeStudent === "function") ? sanitizeStudent(raw) : raw;
+    if(!s) s = raw;
+    s.cloudId = row.id;
+    s.teacherId = row.teacher_id || null;
+    s.claimed = true;
+    s.inviteId = null;
+    s.correctedRecent = correctedRecent;
+    return s;
+  }
+  function inviteToStudent(row){
+    var raw = {
+      id: row.id, name: row.name || "", email: row.email || "",
+      level: row.level, grammar: arr(row.grammar), themes: arr(row.topics),
+      voiceRate: (row.voice_rate === null || row.voice_rate === undefined)
+        ? null : Number(row.voice_rate),
+      xp: 0, totalAnswers: 0, totalCorrect: 0, correctionsRepeated: 0,
+      helpStats: {}, errorCounts: {}, history: [], practiceDates: [],
+      achievements: [], flags: {},
+      createdAt: Date.parse(row.created_at) || Date.now(), lastPractice: null
+    };
+    var s = (typeof sanitizeStudent === "function") ? sanitizeStudent(raw) : raw;
+    if(!s) s = raw;
+    s.cloudId = null;
+    s.teacherId = row.teacher_id || null;
+    s.claimed = !!row.claimed_by;
+    s.inviteId = row.id;
+    s.correctedRecent = [];
+    return s;
+  }
+  function inviteRowFromStudent(s, teacherId){
+    return {
+      teacher_id: teacherId,
+      name: String(s.name || "").slice(0,120),
+      email: cleanEmail(s.email),
+      level: LEVELS.indexOf(s.level) >= 0 ? s.level : "A2",
+      grammar: arr(s.grammar), topics: arr(s.themes),
+      voice_rate: (s.voiceRate === null || s.voiceRate === undefined) ? null : s.voiceRate,
+      updated_at: new Date().toISOString()
+    };
+  }
+  function configPatchFromStudent(s){
+    return {
+      name: String(s.name || "").slice(0,120),
+      level: LEVELS.indexOf(s.level) >= 0 ? s.level : "A2",
+      grammar: arr(s.grammar), topics: arr(s.themes),
+      voice_rate: (s.voiceRate === null || s.voiceRate === undefined) ? null : s.voiceRate,
+      updated_at: new Date().toISOString()
+    };
+  }
+  function progressPatchFromStudent(s){
+    var streak = (typeof computeStreak === "function") ? computeStreak(s) : 0;
+    var dates = arr(s.practiceDates);
+    return {
+      name: String(s.name || "").slice(0,120),
+      xp: num(s.xp), streak: streak,
+      last_practice: dates.length ? dates[dates.length-1] : null,
+      achievements: arr(s.achievements),
+      stats: statsFromStudent(s),
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  /* ---- fila de sincronização (reserva offline) ---- */
+  var QUEUE_KEY = "englishflow_sync_queue_v1";
+  function readQueue(){
+    try{
+      var raw = localStorage.getItem(QUEUE_KEY);
+      var q = raw ? JSON.parse(raw) : null;
+      if(q && typeof q === "object")
+        return { uid:q.uid||null, profilePatch:q.profilePatch||null,
+                 sessions:arr(q.sessions), errors:arr(q.errors) };
+    }catch(e){}
+    return { uid:null, profilePatch:null, sessions:[], errors:[] };
+  }
+  function writeQueue(q){
+    try{
+      if(!q.profilePatch && !q.sessions.length && !q.errors.length)
+        localStorage.removeItem(QUEUE_KEY);
+      else localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    }catch(e){}
+  }
+  function queueHasWork(q){ return !!(q.profilePatch || q.sessions.length || q.errors.length); }
+
+  function create(sb){
+    function throwIf(res){ if(res && res.error) throw res.error; return res ? res.data : null; }
+
+    var api = {
+      sb: sb,
+
+      getSession: function(){
+        return sb.auth.getSession().then(function(res){
+          throwIf(res);
+          return res.data && res.data.session ? res.data.session : null;
+        });
+      },
+      signOut: function(){ return sb.auth.signOut(); },
+      updatePassword: function(pw){
+        return sb.auth.updateUser({ password: pw }).then(throwIf);
+      },
+
+      fetchProfile: function(uid){
+        return sb.from("profiles").select("*").eq("id", uid).maybeSingle()
+          .then(throwIf);
+      },
+      ensureProfile: function(user, role, name, level){
+        var self = this;
+        return this.fetchProfile(user.id).then(function(prof){
+          if(prof) return prof;
+          var row = {
+            id: user.id, role: role, name: name || "",
+            email: cleanEmail(user.email),
+            level: LEVELS.indexOf(level) >= 0 ? level : "A2",
+            grammar: role === "student" ? arr(PRESETS[level] || PRESETS.A2) : [],
+            topics: role === "student" ? THEMES.map(function(t){ return t[0]; }) : []
+          };
+          return sb.from("profiles").insert(row).select().single()
+            .then(throwIf)
+            .catch(function(err){
+              /* corrida: perfil criado em outra aba — busca de novo */
+              return self.fetchProfile(user.id).then(function(p2){
+                if(p2) return p2;
+                throw err;
+              });
+            });
+        });
+      },
+
+      /* Professor: entra; se a conta ainda não existe, cria no 1º acesso.
+         Senha errada numa conta existente NÃO cria conta nova. */
+      teacherAuth: function(email, password){
+        var self = this;
+        email = cleanEmail(email);
+        return sb.auth.signInWithPassword({ email:email, password:password })
+          .then(function(res){
+            if(!res.error && res.data && res.data.user)
+              return { user:res.data.user, created:false };
+            var msg = String((res.error && res.error.message) || "").toLowerCase();
+            if(isNetworkError(res.error)) throw res.error;
+            if(!/invalid login credentials/.test(msg)) throw res.error;
+            return sb.auth.signUp({ email:email, password:password })
+              .then(function(up){
+                if(up.error) throw up.error;
+                var user = up.data && up.data.user;
+                var identities = user && user.identities;
+                if(!user || (Array.isArray(identities) && identities.length === 0)){
+                  var e = new Error("Invalid login credentials");
+                  throw e;
+                }
+                if(!up.data.session){
+                  var e2 = new Error("Email not confirmed");
+                  throw e2;
+                }
+                return { user:user, created:true };
+              });
+          })
+          .then(function(out){
+            return self.ensureProfile(out.user, "teacher", "Pedro Cassiano")
+              .then(function(prof){
+                if(prof.role !== "teacher"){
+                  var e = new Error("row-level security: conta não é de professor");
+                  throw e;
+                }
+                return { user:out.user, profile:prof, created:out.created };
+              });
+          });
+      },
+
+      /* Aluno pelo link: entra se já tem conta; se não tem, cria a conta
+         com a senha que o professor mandou e reivindica o convite. */
+      studentAuthWithInvite: function(email, password, inviteId){
+        var self = this;
+        email = cleanEmail(email);
+        function claim(user){
+          return sb.rpc("claim_invite", { invite_id: inviteId })
+            .then(function(res){
+              throwIf(res);
+              var prof = Array.isArray(res.data) ? res.data[0] : res.data;
+              return { user:user, profile:prof };
+            });
+        }
+        return sb.auth.signInWithPassword({ email:email, password:password })
+          .then(function(res){
+            if(!res.error && res.data && res.data.user) return claim(res.data.user);
+            var msg = String((res.error && res.error.message) || "").toLowerCase();
+            if(isNetworkError(res.error)) throw res.error;
+            if(!/invalid login credentials/.test(msg)) throw res.error;
+            return sb.auth.signUp({ email:email, password:password })
+              .then(function(up){
+                if(up.error) throw up.error;
+                var user = up.data && up.data.user;
+                var identities = user && user.identities;
+                if(!user || (Array.isArray(identities) && identities.length === 0))
+                  throw new Error("Invalid login credentials");
+                if(!up.data.session) throw new Error("Email not confirmed");
+                return claim(user);
+              });
+          });
+      },
+
+      studentLogin: function(email, password){
+        var self = this;
+        return sb.auth.signInWithPassword({ email:cleanEmail(email), password:password })
+          .then(function(res){
+            throwIf(res);
+            var user = res.data.user;
+            return self.ensureProfile(user, "student",
+              cleanEmail(email).split("@")[0], "A2")
+              .then(function(prof){ return { user:user, profile:prof }; });
+          });
+      },
+      studentRegister: function(name, email, password, level){
+        var self = this;
+        return sb.auth.signUp({ email:cleanEmail(email), password:password })
+          .then(function(up){
+            if(up.error) throw up.error;
+            var user = up.data && up.data.user;
+            var identities = user && user.identities;
+            if(!user || (Array.isArray(identities) && identities.length === 0))
+              throw new Error("User already registered");
+            if(!up.data.session) throw new Error("Email not confirmed");
+            return self.ensureProfile(user, "student", name, level)
+              .then(function(prof){ return { user:user, profile:prof }; });
+          });
+      },
+
+      loadOwnStudent: function(uid){
+        return Promise.all([
+          this.fetchProfile(uid),
+          sb.from("practice_sessions").select("*").eq("student_id", uid)
+            .order("created_at", { ascending:false }).limit(200).then(throwIf),
+          sb.from("practice_errors").select("*").eq("student_id", uid)
+            .order("created_at", { ascending:false }).limit(200).then(throwIf)
+        ]).then(function(parts){
+          if(!parts[0]) return null;
+          return profileToStudent(parts[0], parts[1], parts[2]);
+        });
+      },
+
+      /* Painel do professor: alunos reivindicados + convites pendentes */
+      loadTeacherData: function(teacherId){
+        return Promise.all([
+          sb.from("profiles").select("*").eq("teacher_id", teacherId).then(throwIf),
+          sb.from("student_invites").select("*").eq("teacher_id", teacherId).then(throwIf)
+        ]).then(function(parts){
+          var profiles = arr(parts[0]), invites = arr(parts[1]);
+          var ids = profiles.map(function(p){ return p.id; });
+          var inviteByClaimed = {};
+          invites.forEach(function(inv){
+            if(inv.claimed_by) inviteByClaimed[inv.claimed_by] = inv;
+          });
+          var sessionsP = ids.length
+            ? sb.from("practice_sessions").select("*").in("student_id", ids)
+                .order("created_at", { ascending:false }).limit(2000).then(throwIf)
+            : Promise.resolve([]);
+          var errorsP = ids.length
+            ? sb.from("practice_errors").select("*").in("student_id", ids)
+                .order("created_at", { ascending:false }).limit(2000).then(throwIf)
+            : Promise.resolve([]);
+          return Promise.all([sessionsP, errorsP]).then(function(se){
+            var sessBy = {}, errBy = {};
+            arr(se[0]).forEach(function(r){
+              (sessBy[r.student_id] = sessBy[r.student_id] || []).push(r);
+            });
+            arr(se[1]).forEach(function(r){
+              (errBy[r.student_id] = errBy[r.student_id] || []).push(r);
+            });
+            var students = profiles.map(function(p){
+              var s = profileToStudent(p, sessBy[p.id] || [], errBy[p.id] || []);
+              var inv = inviteByClaimed[p.id];
+              s.inviteId = inv ? inv.id : null;
+              return s;
+            });
+            var pending = invites.filter(function(inv){ return !inv.claimed_by; })
+              .map(inviteToStudent);
+            return { students: students.concat(pending),
+                     claimed: students, pending: pending, invites: invites };
+          });
+        });
+      },
+      fetchReport: function(studentId){
+        return Promise.all([
+          this.fetchProfile(studentId),
+          sb.from("practice_sessions").select("*").eq("student_id", studentId)
+            .order("created_at", { ascending:false }).limit(200).then(throwIf),
+          sb.from("practice_errors").select("*").eq("student_id", studentId)
+            .order("created_at", { ascending:false }).limit(200).then(throwIf)
+        ]).then(function(parts){
+          return parts[0] ? profileToStudent(parts[0], parts[1], parts[2]) : null;
+        });
+      },
+
+      upsertInvite: function(teacherId, studentLike){
+        return sb.from("student_invites")
+          .upsert(inviteRowFromStudent(studentLike, teacherId),
+                  { onConflict: "teacher_id,email" })
+          .select().single().then(throwIf);
+      },
+      updateInvite: function(inviteId, studentLike){
+        var patch = configPatchFromStudent(studentLike);
+        patch.email = cleanEmail(studentLike.email);
+        return sb.from("student_invites").update(patch).eq("id", inviteId)
+          .select().single().then(throwIf);
+      },
+      deleteInvite: function(inviteId){
+        return sb.from("student_invites").delete().eq("id", inviteId).then(throwIf);
+      },
+      updateStudentConfig: function(profileId, studentLike){
+        return sb.from("profiles").update(configPatchFromStudent(studentLike))
+          .eq("id", profileId).select().single().then(throwIf);
+      },
+      unlinkStudent: function(profileId){
+        return sb.from("profiles")
+          .update({ teacher_id:null, updated_at:new Date().toISOString() })
+          .eq("id", profileId).select().single().then(throwIf);
+      },
+
+      pushProgress: function(uid, student){
+        var patch = progressPatchFromStudent(student);
+        return sb.from("profiles").update(patch).eq("id", uid)
+          .then(function(res){
+            if(res.error){
+              var q = readQueue();
+              q.uid = uid; q.profilePatch = patch; writeQueue(q);
+              throw res.error;
+            }
+            var q2 = readQueue();
+            if(q2.uid === uid && q2.profilePatch){ q2.profilePatch = null; writeQueue(q2); }
+            return true;
+          });
+      },
+      insertSession: function(row){
+        return sb.from("practice_sessions").insert(row).then(function(res){
+          if(res.error){
+            var q = readQueue(); q.uid = row.student_id;
+            q.sessions.push(row); writeQueue(q);
+            throw res.error;
+          }
+          return true;
+        });
+      },
+      insertErrors: function(rows){
+        if(!rows.length) return Promise.resolve(true);
+        return sb.from("practice_errors").insert(rows).then(function(res){
+          if(res.error){
+            var q = readQueue(); q.uid = rows[0].student_id;
+            q.errors = q.errors.concat(rows); writeQueue(q);
+            throw res.error;
+          }
+          return true;
+        });
+      },
+      flushQueue: function(uid){
+        var q = readQueue();
+        if(!queueHasWork(q) || (uid && q.uid && q.uid !== uid))
+          return Promise.resolve(false);
+        var jobs = [];
+        if(q.profilePatch)
+          jobs.push(sb.from("profiles").update(q.profilePatch).eq("id", q.uid)
+            .then(function(res){ if(res.error) throw res.error; }));
+        if(q.sessions.length)
+          jobs.push(sb.from("practice_sessions").insert(q.sessions)
+            .then(function(res){ if(res.error) throw res.error; }));
+        if(q.errors.length)
+          jobs.push(sb.from("practice_errors").insert(q.errors)
+            .then(function(res){ if(res.error) throw res.error; }));
+        return Promise.all(jobs).then(function(){
+          writeQueue({ uid:null, profilePatch:null, sessions:[], errors:[] });
+          return true;
+        });
+      },
+
+      /* Migração: perfis locais -> convites na nuvem, sem duplicar.
+         Quem já reivindicou tem a configuração atualizada no perfil. */
+      migrateLocalProfiles: function(teacherId, localStudents, claimedStudents){
+        var self = this;
+        var claimedByEmail = {};
+        arr(claimedStudents).forEach(function(s){
+          if(s.claimed && s.cloudId) claimedByEmail[cleanEmail(s.email)] = s;
+        });
+        var results = [];
+        var chain = Promise.resolve();
+        arr(localStudents).forEach(function(local){
+          chain = chain.then(function(){
+            var email = cleanEmail(local.email);
+            if(!isEmail(email)){
+              results.push({ name:local.name || "(sem nome)", email:local.email || "",
+                             status:"invalid-email" });
+              return null;
+            }
+            var claimed = claimedByEmail[email];
+            if(claimed){
+              return self.updateStudentConfig(claimed.cloudId, local)
+                .then(function(){
+                  results.push({ name:local.name, email:email, status:"updated-claimed",
+                                 inviteId:claimed.inviteId || null });
+                })
+                .catch(function(err){
+                  results.push({ name:local.name, email:email, status:"error",
+                                 error:translateError(err) });
+                });
+            }
+            return self.upsertInvite(teacherId, local)
+              .then(function(inv){
+                results.push({ name:local.name, email:email, status:"invite",
+                               inviteId:inv.id });
+              })
+              .catch(function(err){
+                results.push({ name:local.name, email:email, status:"error",
+                               error:translateError(err) });
+              });
+          });
+        });
+        return chain.then(function(){ return results; });
+      }
+    };
+    return api;
+  }
+
+  return {
+    create: create,
+    translateError: translateError,
+    isNetworkError: isNetworkError,
+    isEmail: isEmail,
+    cleanEmail: cleanEmail,
+    profileToStudent: profileToStudent,
+    inviteToStudent: inviteToStudent,
+    inviteRowFromStudent: inviteRowFromStudent,
+    configPatchFromStudent: configPatchFromStudent,
+    progressPatchFromStudent: progressPatchFromStudent,
+    readQueue: readQueue,
+    queueHasWork: queueHasWork
+  };
+})();
+/* EF-CLOUD-CORE-END */
+</script>
+<script>
+/* ================= Nuvem: ligação com as telas ================= */
+var sbClient = null;        /* cliente Supabase (null = modo local) */
+var cloudApi = null;
+var cloudReady = false;     /* biblioteca carregou e cliente criado */
+var cloudUser = null;       /* usuário auth logado */
+var cloudRole = null;       /* "teacher" | "student" */
+var dbIsCloud = false;      /* DB atual veio da nuvem (cache separado) */
+var pendingInvite = null;   /* {id,email,name} do link do aluno */
+var CLOUD_CACHE_KEY = "englishflow_cloud_cache_v1";
+var LOCAL_MIRROR_KEY = "englishflow_local_profiles_v1";
+var PENDING_INVITE_KEY = "englishflow_pending_invite_v1";
+var pushTimer = null;
+
+function isCloudSession(){ return !!(DB.session && DB.session.cloud); }
+function isCloudTeacher(){ return isCloudSession() && DB.session.role === "teacher"; }
+function isCloudStudent(){ return isCloudSession() && DB.session.role === "student"; }
+
+function setSyncState(state){
+  var chip = $("sync-chip"); if(!chip) return;
+  var labels = {
+    saving: "Salvando na nuvem…",
+    saved: "Salvo na nuvem",
+    offline: "Sem conexão — salvo neste aparelho",
+    pending: "Aguardando conexão para sincronizar",
+    local: "Modo local — salvo neste aparelho",
+    loading: "Conectando à nuvem…"
+  };
+  if(!state || !labels[state]){ chip.classList.add("hidden"); return; }
+  chip.textContent = labels[state];
+  chip.className = "sync-chip sync-" + state;
+}
+function showCloudNotice(html){
+  var n = $("cloud-notice"); if(!n) return;
+  n.innerHTML = icon("i-info") + "<div>" + html + "</div>";
+  n.classList.remove("hidden");
+}
+function hideCloudNotice(){
+  var n = $("cloud-notice"); if(n) n.classList.add("hidden");
+}
+function setBtnBusy(btn, busy, busyLabel){
+  if(!btn) return;
+  if(busy){
+    btn.dataset.label = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = busyLabel || "Aguarde…";
+  } else {
+    btn.disabled = false;
+    if(btn.dataset.label) btn.innerHTML = btn.dataset.label;
+  }
+}
+
+/* Cópia dos perfis locais (criados neste aparelho) — fonte da migração.
+   Nunca é apagada pela nuvem. */
+function readLocalMirror(){
+  try{
+    var raw = localStorage.getItem(LOCAL_MIRROR_KEY);
+    if(raw){
+      var list = JSON.parse(raw);
+      if(Array.isArray(list)) return list.map(sanitizeStudent).filter(Boolean);
+    }
+  }catch(e){}
+  if(!dbIsCloud) return DB.students.slice();
+  try{
+    var local = loadDB();
+    return local.students || [];
+  }catch(e){ return []; }
+}
+function writeLocalMirror(students){
+  try{ localStorage.setItem(LOCAL_MIRROR_KEY, JSON.stringify(students)); }catch(e){}
+}
+function upsertLocalMirror(studentLike, password){
+  var list = readLocalMirror();
+  var email = EFCloud.cleanEmail(studentLike.email);
+  var existing = null;
+  list.forEach(function(s){ if(s.email === email) existing = s; });
+  if(existing){
+    existing.name = studentLike.name;
+    existing.level = studentLike.level;
+    existing.grammar = (studentLike.grammar || []).slice();
+    existing.themes = (studentLike.themes || []).slice();
+    existing.voiceRate = studentLike.voiceRate;
+    if(password){
+      existing.passHash = hashPw(password);
+      existing.passHash256 = pwHash256(password);
+      existing.linkPassHash = ""; existing.linkPassMode = "";
+    }
+  } else {
+    var ns = newStudent({ name:studentLike.name, email:email,
+      password:password || "trocar-depois", level:studentLike.level });
+    ns.grammar = (studentLike.grammar || []).slice();
+    ns.themes = (studentLike.themes || []).slice();
+    ns.voiceRate = studentLike.voiceRate;
+    list.push(ns);
+  }
+  writeLocalMirror(list);
+}
+function removeLocalMirror(email){
+  email = EFCloud.cleanEmail(email);
+  writeLocalMirror(readLocalMirror().filter(function(s){ return s.email !== email; }));
+}
+
+/* Cache da cópia da nuvem neste aparelho (reabrir sem internet) */
+function readCloudCache(){
+  try{
+    var raw = localStorage.getItem(CLOUD_CACHE_KEY);
+    if(!raw) return null;
+    var db = JSON.parse(raw);
+    if(db && Array.isArray(db.students) && db.session && db.session.cloud){
+      db.students = db.students.map(sanitizeStudent).filter(Boolean);
+      return db;
+    }
+  }catch(e){}
+  return null;
+}
+
+/* ---------- Link do aluno (convite na nuvem) ---------- */
+function inviteLinkBase(){
+  /* dentro de janelas embutidas (ex.: Muse) o endereço da página é
+     interno; o link do aluno deve apontar para o site público, onde
+     o microfone funciona */
+  if(/\.github\.io$/.test(window.location.hostname) ||
+     window.location.hostname === "localhost" ||
+     window.location.hostname === "127.0.0.1")
+    return window.location.href.split("#")[0];
+  return "https://cassiano013-sts.github.io/english-flow-speaking-practice/";
+}
+function encodeInviteLink(s){
+  var base = inviteLinkBase();
+  return base + "#convite=" + encodeURIComponent(s.inviteId) +
+    "&email=" + encodeURIComponent(s.email || "") +
+    "&nome=" + encodeURIComponent((s.name || "").split(" ")[0]);
+}
+function parseInviteHash(hash){
+  var m = String(hash || "").match(/#convite=([0-9a-fA-F-]{36})(?:&([^#]*))?/);
+  if(!m) return null;
+  var params = {};
+  (m[2] || "").split("&").forEach(function(pair){
+    var kv = pair.split("=");
+    if(kv[0]) params[kv[0]] = decodeURIComponent((kv[1] || "").replace(/\+/g, " "));
+  });
+  return { id:m[1], email:EFCloud.cleanEmail(params.email || ""),
+           name:(params.nome || "").slice(0,60) };
+}
+function storePendingInvite(inv){
+  pendingInvite = inv;
+  try{
+    if(inv) localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify(inv));
+    else localStorage.removeItem(PENDING_INVITE_KEY);
+  }catch(e){}
+}
+function readPendingInvite(){
+  if(pendingInvite) return pendingInvite;
+  try{
+    var raw = localStorage.getItem(PENDING_INVITE_KEY);
+    if(raw){
+      var inv = JSON.parse(raw);
+      if(inv && inv.id) pendingInvite = inv;
+    }
+  }catch(e){}
+  return pendingInvite;
+}
+function showInviteAuth(inv, extraNote){
+  storePendingInvite(inv);
+  setAuthTab(true);
+  if(inv.email) $("login-email").value = inv.email;
+  $("login-pass").value = "";
+  var first = inv.name ? inv.name.split(" ")[0] : "";
+  var notice = $("link-notice");
+  notice.innerHTML = icon("i-check") + "<div>" +
+    (first ? "Olá, <b>" + esc(first) + "</b>! " : "Olá! ") +
+    "Seu perfil já está pronto na nuvem, com o nível e a gramática que o Teacher Pedro liberou. " +
+    "Digite a <b>senha que ele te mandou</b> para entrar — seu progresso fica salvo e você pode " +
+    "continuar de qualquer aparelho." +
+    (extraNote ? "<br><b>" + esc(extraNote) + "</b>" : "") + "</div>";
+  notice.classList.remove("hidden");
+  show("student-auth");
+  setTimeout(function(){ $("login-pass").focus(); }, 80);
+}
+
+/* ---------- Entrar na nuvem ---------- */
+function mergeCachedProgress(student){
+  var cache = readCloudCache();
+  if(!cache || !cache.session || cache.session.role !== "student") return student;
+  var cached = null;
+  cache.students.forEach(function(s){ if(s.id === student.id) cached = s; });
+  if(!cached) return student;
+  if(cached.xp > student.xp || cached.totalAnswers > student.totalAnswers){
+    ["xp","totalAnswers","totalCorrect","correctionsRepeated","helpStats",
+     "errorCounts","practiceDates","achievements","flags","history",
+     "lastPractice","soundOn"].forEach(function(k){ student[k] = cached[k]; });
+    student._needsPush = true;
+  }
+  return student;
+}
+function enterCloudStudent(user, student){
+  student = mergeCachedProgress(student);
+  cloudUser = user; cloudRole = "student"; dbIsCloud = true;
+  guestStudent = null; previewStudentId = null;
+  DB = { students:[student],
+         session:{ role:"student", id:student.id, cloud:true, uid:user.id },
+         teacherPassHash:null };
+  storePendingInvite(null);
+  $("link-notice").classList.add("hidden");
+  hideCloudNotice();
+  saveDB();
+  renderStudentHome(); show("student-home");
+  setSyncState("saved");
+  flushCloudQueue();
+  if(student._needsPush){ delete student._needsPush; schedulePushProgress(); }
+}
+function enterCloudTeacher(user){
+  cloudUser = user; cloudRole = "teacher"; dbIsCloud = true;
+  guestStudent = null; previewStudentId = null;
+  var cache = readCloudCache();
+  var cachedStudents = (cache && cache.session && cache.session.role === "teacher" &&
+    cache.session.uid === user.id) ? cache.students : [];
+  DB = { students:cachedStudents,
+         session:{ role:"teacher", cloud:true, uid:user.id },
+         teacherPassHash:null };
+  hideCloudNotice();
+  saveDB();
+  renderTeacher(); show("teacher-home");
+  return refreshTeacherCloud(true);
+}
+function refreshTeacherCloud(showLoading){
+  if(!cloudApi || !isCloudTeacher()) return Promise.resolve(false);
+  if(showLoading) setSyncState("loading");
+  return cloudApi.loadTeacherData(DB.session.uid).then(function(data){
+    DB.students = data.students;
+    saveDB();
+    if(DB.session && DB.session.role === "teacher" && !previewStudentId){
+      renderTeacher();
+    }
+    setSyncState("saved");
+    return true;
+  }).catch(function(err){
+    setSyncState(EFCloud.isNetworkError(err) ? "offline" : "pending");
+    if(EFCloud.isNetworkError(err))
+      showCloudNotice("<b>Sem conexão com a nuvem agora.</b> Mostrando a cópia deste aparelho — " +
+        "assim que a internet voltar, toque em <b>Atualizar</b> no painel.");
+    return false;
+  });
+}
+function flushCloudQueue(){
+  if(!cloudApi || !cloudUser) return;
+  var q = EFCloud.readQueue();
+  if(!EFCloud.queueHasWork(q)) return;
+  setSyncState("saving");
+  cloudApi.flushQueue(cloudUser.id).then(function(){
+    setSyncState("saved");
+  }).catch(function(){
+    setSyncState(navigator.onLine === false ? "offline" : "pending");
+  });
+}
+
+/* ---------- Sincronizar progresso do aluno ---------- */
+function schedulePushProgress(){
+  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  setSyncState("saving");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushProgressNow, 700);
+}
+function pushProgressNow(){
+  if(!cloudApi || !isCloudStudent()) return;
+  var s = currentStudent(); if(!s || !s.cloudId) return;
+  cloudApi.pushProgress(s.cloudId, s).then(function(){
+    setSyncState("saved");
+  }).catch(function(err){
+    setSyncState(EFCloud.isNetworkError(err) || navigator.onLine === false
+      ? "offline" : "pending");
+  });
+}
+function cloudRecordErrors(student, result){
+  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  if(!student || !student.cloudId || !result || !result.errors.length) return;
+  var rows = result.errors.map(function(e){
+    return { student_id:student.cloudId, category:e.cat,
+             said:String(result.said || "").slice(0,500),
+             corrected:String(result.corrected || "").slice(0,500) };
+  });
+  cloudApi.insertErrors(rows).catch(function(){
+    setSyncState(navigator.onLine === false ? "offline" : "pending");
+  });
+}
+function cloudRecordSession(student, sess){
+  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  if(!student || !student.cloudId || !sess || !sess.answers) return;
+  var row = {
+    student_id: student.cloudId, topic: sess.theme,
+    answers: sess.answers, correct: sess.correct, xp_earned: sess.xp,
+    help_stats: { listening:sess.helpStats.listening, revealed:sess.helpStats.revealed,
+                  translated:sess.helpStats.translated, replays:sess.helpStats.replays,
+                  helpRequests:sess.helpStats.helpRequests || 0 }
+  };
+  setSyncState("saving");
+  cloudApi.insertSession(row).then(function(){
+    pushProgressNow();
+  }).catch(function(){
+    setSyncState(navigator.onLine === false ? "offline" : "pending");
+  });
+}
+
+/* ---------- Auth na nuvem (chamada pelos formulários) ---------- */
+function cloudTeacherSubmit(email, pass){
+  return cloudApi.teacherAuth(email, pass).then(function(out){
+    return enterCloudTeacher(out.user).then(function(){
+      toast(out.created
+        ? "Conta do professor criada na nuvem! Bem-vindo, Teacher Pedro."
+        : "Bem-vindo, Teacher Pedro!");
+    });
+  });
+}
+function finishStudentCloudAuth(out){
+  if(out.profile && out.profile.role === "teacher"){
+    return cloudApi.signOut().then(function(){
+      throw new Error("row-level security: essa conta é do professor — entre pelo painel do professor.");
+    });
+  }
+  return cloudApi.loadOwnStudent(out.user.id).then(function(student){
+    if(!student) student = EFCloud.profileToStudent(out.profile, [], []);
+    enterCloudStudent(out.user, student);
+    toast("Que bom te ver, " + student.name.split(" ")[0] + "! Seu progresso está salvo na nuvem.");
+  });
+}
+function cloudStudentLoginSubmit(email, pass){
+  var inv = readPendingInvite();
+  if(inv && EFCloud.cleanEmail(email) === inv.email){
+    return cloudApi.studentAuthWithInvite(email, pass, inv.id)
+      .then(finishStudentCloudAuth);
+  }
+  return cloudApi.studentLogin(email, pass).then(finishStudentCloudAuth);
+}
+function cloudStudentRegisterSubmit(name, email, pass, level){
+  return cloudApi.studentRegister(name, email, pass, level)
+    .then(finishStudentCloudAuth);
+}
+
+/* ---------- Painel do professor na nuvem ---------- */
+function updateMigrationButton(){
+  var btn = $("migrate-btn"); if(!btn) return;
+  btn.classList.toggle("hidden", !isCloudTeacher());
+  var refresh = $("teacher-refresh-btn");
+  if(refresh) refresh.classList.toggle("hidden", !isCloudTeacher());
+  if(isCloudTeacher()){
+    var locals = readLocalMirror();
+    btn.innerHTML = icon("i-upload","sm") +
+      " Enviar perfis deste aparelho para a nuvem" +
+      (locals.length ? " (" + locals.length + ")" : "");
+  }
+}
+function copyTextWithFeedback(text, btn, doneLabel){
+  function done(){
+    if(btn){ btn.innerHTML = icon("i-check","sm") + " " + (doneLabel || "Copiado!"); }
+    toast("Link copiado!");
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ if(document.execCommand("copy")){ done(); ta.remove(); return; } }catch(e){}
+    ta.remove();
+    toast("Selecione o link e copie manualmente.");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function runMigration(){
+  if(!isCloudTeacher()) return;
+  var locals = readLocalMirror();
+  if(!locals.length){
+    toast("Não há perfis salvos neste aparelho para enviar.");
+    return;
+  }
+  openModal('<h3>Enviar perfis para a nuvem</h3>' +
+    '<p class="empty">Enviando ' + locals.length + ' perfil(is) deste aparelho… ' +
+    'Nada é apagado daqui, e quem já estiver na nuvem não duplica.</p>');
+  cloudApi.migrateLocalProfiles(DB.session.uid, locals, DB.students)
+    .then(function(results){
+      var labels = {
+        "invite": "Convite criado/atualizado na nuvem — aguardando o primeiro acesso",
+        "updated-claimed": "Já estava na nuvem — nível e gramática atualizados",
+        "invalid-email": "Precisa de um e-mail válido antes de enviar",
+        "error": "Erro ao enviar"
+      };
+      var rows = results.map(function(r, i){
+        var link = r.inviteId
+          ? encodeInviteLink({ inviteId:r.inviteId, email:r.email, name:r.name }) : "";
+        return '<div class="history-item"><span style="flex:1;min-width:0">' +
+          '<span class="h-main">' + esc(r.name) + '</span><br>' +
+          '<span class="h-sub">' + esc(r.email || "sem e-mail") + " · " +
+          esc(labels[r.status] || r.status) +
+          (r.error ? " — " + esc(r.error) : "") + '</span></span>' +
+          (link ? '<button class="btn btn-ghost btn-sm" data-mig-copy="' + i + '">' +
+            icon("i-copy","sm") + ' Link do aluno</button>' : "") +
+          '</div>';
+      }).join("");
+      var okCount = results.filter(function(r){
+        return r.status === "invite" || r.status === "updated-claimed";
+      }).length;
+      openModal('<h3>Perfis enviados para a nuvem</h3>' +
+        '<p class="empty" style="margin-bottom:14px"><b>' + okCount + ' de ' + results.length +
+        '</b> prontos. Mande o <b>Link do aluno</b> de cada um junto com o e-mail e a senha que você ' +
+        'criou para ela — no primeiro acesso, o perfil nasce na nuvem já configurado.</p>' +
+        rows +
+        '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Fechar</button></div>');
+      document.querySelectorAll("[data-mig-copy]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var r = results[Number(b.getAttribute("data-mig-copy"))];
+          copyTextWithFeedback(
+            encodeInviteLink({ inviteId:r.inviteId, email:r.email, name:r.name }), b);
+        });
+      });
+      refreshTeacherCloud(false);
+    })
+    .catch(function(err){
+      openModal('<h3>Não consegui enviar agora</h3><p class="empty">' +
+        esc(EFCloud.translateError(err)) + '</p>' +
+        '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Fechar</button></div>');
+    });
+}
+
+function openStudentLinkCloud(s){
+  if(!s.inviteId){
+    var plain = inviteLinkBase();
+    openModal('<h3>Link do aluno — ' + esc(s.name) + '</h3>' +
+      '<p class="empty" style="margin-bottom:14px"><b>' + esc(s.name.split(" ")[0]) +
+      '</b> já tem conta na nuvem. É só mandar o endereço do site: ela entra com o ' +
+      '<b>e-mail e a senha dela</b>, de qualquer aparelho, e o progresso continua de onde parou.</p>' +
+      '<div class="field"><label for="student-link-input">Endereço do site</label>' +
+      '<input class="input" id="student-link-input" type="text" readonly value="' + esc(plain) + '"></div>' +
+      '<div class="m-actions"><button class="btn btn-green" id="student-link-copy">' +
+      icon("i-copy","sm") + ' Copiar link</button>' +
+      '<button class="btn btn-ghost" data-close-modal>Fechar</button></div>');
+    $("student-link-copy").addEventListener("click", function(){
+      copyTextWithFeedback(plain, this, "Link copiado!");
+    });
+    return;
+  }
+  var link = encodeInviteLink(s);
+  openModal(
+    '<h3>Link do aluno — ' + esc(s.name) + '</h3>' +
+    '<p class="empty" style="margin-bottom:14px">Mande este link para <b>' +
+    esc(s.name.split(" ")[0]) + '</b> junto com o <b>e-mail</b> e a <b>senha</b> que você criou para ela. ' +
+    (s.claimed
+      ? 'Ela já entrou antes: o link também serve para reaplicar nível e gramática atualizados, sem apagar XP nem histórico.'
+      : 'No primeiro acesso, a conta dela nasce na nuvem já no nível <b>' + esc(s.level) +
+        '</b>, com as ' + s.grammar.length + ' caixinhas de gramática que você marcou.') +
+    ' Depois, ela entra de qualquer aparelho e o progresso acompanha.</p>' +
+    '<div class="field"><label for="student-link-input">Link individual</label>' +
+    '<input class="input" id="student-link-input" type="text" readonly aria-label="Link individual do aluno" value="' +
+    esc(link) + '"></div>' +
+    '<p class="empty" style="margin-bottom:6px">A senha não vai dentro do link — mande separadamente na mensagem.</p>' +
+    '<div class="m-actions">' +
+      '<button class="btn btn-green" id="student-link-copy">' + icon("i-copy","sm") + ' Copiar link</button>' +
+      '<button class="btn btn-ghost" data-close-modal>Fechar</button>' +
+    '</div>');
+  var input = $("student-link-input");
+  input.addEventListener("click", function(){ input.select(); });
+  $("student-link-copy").addEventListener("click", function(){
+    copyTextWithFeedback(link, this, "Link copiado!");
+  });
+}
+
+function cloudSaveStudent(existing, data){
+  var teacherId = DB.session.uid;
+  if(existing && existing.claimed && existing.cloudId){
+    return cloudApi.updateStudentConfig(existing.cloudId, data).then(function(){
+      existing.name = data.name; existing.level = data.level;
+      existing.grammar = data.grammar.slice(); existing.themes = data.themes.slice();
+      existing.voiceRate = data.voiceRate;
+      upsertLocalMirror(data, null);
+      saveDB(); renderTeacher(); show("teacher-home");
+      toast("Aluno atualizado na nuvem: " + data.name + " (" + data.level + ", " +
+        data.grammar.length + " tópicos). Vale no próximo acesso dela, sem apagar o XP.");
+      refreshTeacherCloud(false);
+    });
+  }
+  if(existing && existing.inviteId){
+    return cloudApi.updateInvite(existing.inviteId, data).then(function(row){
+      var updated = EFCloud.inviteToStudent(row);
+      DB.students = DB.students.map(function(x){
+        return x.id === existing.id ? updated : x;
+      });
+      upsertLocalMirror(data, data.password || null);
+      saveDB(); renderTeacher(); show("teacher-home");
+      toast("Convite atualizado na nuvem: " + data.name + " (" + data.level + ").");
+      refreshTeacherCloud(false);
+    });
+  }
+  return cloudApi.upsertInvite(teacherId, data).then(function(row){
+    var created = EFCloud.inviteToStudent(row);
+    var replaced = false;
+    DB.students = DB.students.map(function(x){
+      if(x.email === created.email && !x.claimed){ replaced = true; return created; }
+      return x;
+    });
+    if(!replaced) DB.students.push(created);
+    upsertLocalMirror(data, data.password || null);
+    saveDB(); renderTeacher(); show("teacher-home");
+    toast("Aluno criado na nuvem! Mande o link, o e-mail e a senha para " +
+      data.name.split(" ")[0] + ".");
+    openStudentLinkCloud(created);
+    refreshTeacherCloud(false);
+  });
+}
+function cloudDeleteStudent(s){
+  var jobs;
+  if(s.claimed && s.cloudId){
+    jobs = cloudApi.unlinkStudent(s.cloudId).then(function(){
+      if(s.inviteId) return cloudApi.deleteInvite(s.inviteId);
+    });
+  } else if(s.inviteId){
+    jobs = cloudApi.deleteInvite(s.inviteId);
+  } else {
+    jobs = Promise.resolve();
+  }
+  return jobs.then(function(){
+    DB.students = DB.students.filter(function(x){ return x.id !== s.id; });
+    removeLocalMirror(s.email);
+    saveDB(); renderTeacher(); show("teacher-home");
+    toast(s.claimed
+      ? "Aluno removido do seu painel. A conta e o progresso dela continuam existindo."
+      : "Convite excluído da nuvem.");
+    refreshTeacherCloud(false);
+  });
+}
+function openReportCloud(s){
+  if(!s.claimed || !s.cloudId){
+    openModal('<h3>' + esc(s.name) + ' <span class="badge">' + s.level + '</span></h3>' +
+      '<p class="empty">Convite criado na nuvem, <b>aguardando o primeiro acesso</b> de ' +
+      esc(s.name.split(" ")[0]) + '. Mande o <b>Link do aluno</b> junto com o e-mail e a senha — ' +
+      'assim que ela entrar e praticar, o relatório aparece aqui, de qualquer aparelho.</p>' +
+      '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Fechar</button></div>');
+    return;
+  }
+  openModal('<h3>' + esc(s.name) + '</h3><p class="empty">Buscando o relatório na nuvem…</p>');
+  cloudApi.fetchReport(s.cloudId).then(function(fresh){
+    if(fresh){
+      fresh.inviteId = s.inviteId;
+      DB.students = DB.students.map(function(x){ return x.id === s.id ? fresh : x; });
+      saveDB();
+      openReport(fresh);
+    } else openReport(s);
+  }).catch(function(err){
+    openReport(s);
+    toast(EFCloud.translateError(err));
+  });
+}
+function importProfilesCloud(incoming){
+  var locals = incoming.map(sanitizeStudent).filter(Boolean);
+  if(!locals.length){
+    toast("Nenhum perfil válido nesse arquivo.");
+    return;
+  }
+  toast("Importando " + locals.length + " perfil(is) para a nuvem…");
+  locals.forEach(function(s){ upsertLocalMirror(s, null); });
+  cloudApi.migrateLocalProfiles(DB.session.uid, locals, DB.students)
+    .then(function(results){
+      var ok = results.filter(function(r){
+        return r.status === "invite" || r.status === "updated-claimed";
+      }).length;
+      var invalid = results.filter(function(r){ return r.status === "invalid-email"; }).length;
+      toast("Importação concluída: " + ok + " na nuvem" +
+        (invalid ? ", " + invalid + " sem e-mail válido (ficaram só neste aparelho)" : "") + ".");
+      refreshTeacherCloud(false);
+    })
+    .catch(function(err){ toast(EFCloud.translateError(err)); });
+}
+
+/* ---------- Textos conforme o modo ---------- */
+function updateModeTexts(){
+  var studentSub = $("student-auth-sub");
+  if(studentSub) studentSub.textContent = cloudReady
+    ? "Seu perfil, XP e progresso ficam salvos na nuvem — entre de qualquer aparelho e continue de onde parou."
+    : "Seu perfil, XP e progresso ficam salvos neste aparelho. Entre para continuar de onde parou.";
+  var backup = $("student-backup-text");
+  if(backup) backup.innerHTML = isCloudStudent()
+    ? "Seu progresso está <b>salvo na nuvem</b> e acompanha você em qualquer aparelho. " +
+      "Mesmo assim, baixe um backup de vez em quando — é uma cópia extra, por segurança."
+    : "Seu perfil, XP e histórico ficam salvos <b>neste navegador e neste endereço</b>. " +
+      "Entrar por outro endereço, outro navegador ou aba anônima mostra um site “zerado”, porque é outro armazenamento. " +
+      "Baixe o backup de vez em quando para não perder nada.";
+  var teacherNotice = $("teacher-notice-text");
+  if(teacherNotice) teacherNotice.innerHTML = isCloudTeacher()
+    ? "<b>Perfis sincronizados:</b> este painel mostra os alunos salvos <b>na nuvem</b>. " +
+      "Você pode entrar de qualquer aparelho e ver progresso, erros e última prática de todo mundo. " +
+      "Aluno novo vira um convite: mande o <b>Link do aluno</b> com e-mail e senha, e o perfil nasce " +
+      "configurado no primeiro acesso dela."
+    : "<b>Como os perfis funcionam nesta versão:</b> cada perfil fica salvo no navegador do aparelho onde foi criado, " +
+      "<b>naquele endereço do site</b>. Este painel mostra os alunos salvos <b>neste aparelho e neste endereço</b> — " +
+      "abrir outro endereço ou outro navegador mostra um site “zerado”, porque é outro armazenamento. " +
+      "Use <b>Exportar perfis</b> para backup e o <b>Link do aluno</b> para mandar o perfil pronto para o celular de cada aluno.";
+}
+
+/* ---------- Início ---------- */
+function localInitRoute(){
+  if(handleStudentLinkHash()){
+    /* link local antigo do aluno */
+  } else if(DB.session && DB.session.role === "teacher"){
+    renderTeacher(); show("teacher-home");
+  } else if(DB.session && DB.session.role === "student" && studentById(DB.session.id)){
+    renderStudentHome(); show("student-home");
+  } else {
+    DB.session = null;
+    show("home");
+  }
+  setSyncState(DB.session ? "local" : null);
+}
+function routeFromCloudCache(reason){
+  var cache = readCloudCache();
+  if(!cache) return false;
+  DB = cache; dbIsCloud = true;
+  cloudRole = cache.session.role;
+  cloudUser = { id:cache.session.uid, email:"" };
+  if(cache.session.role === "teacher"){
+    renderTeacher(); show("teacher-home");
+  } else {
+    renderStudentHome(); show("student-home");
+  }
+  setSyncState("offline");
+  showCloudNotice("<b>Sem conexão com a nuvem agora.</b> Mostrando a cópia deste aparelho — " +
+    "seu progresso continua salvo aqui e sincroniza quando a internet voltar.");
+  return true;
+}
+function cloudInit(){
+  updateModeTexts();
+  var invite = parseInviteHash(window.location.hash);
+  if(invite){
+    try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
+  }
+  if(!(window.supabase && window.supabase.createClient)){
+    cloudReady = false;
+    updateModeTexts();
+    if(invite){
+      showInviteAuth(invite);
+      showCloudNotice("<b>Não consegui carregar a sincronização agora</b> (rede ou bloqueador). " +
+        "Confira sua internet e recarregue a página para entrar com seu perfil da nuvem — " +
+        "ou pratique sem conta enquanto isso.");
+      return;
+    }
+    showCloudNotice("<b>Modo local:</b> não consegui carregar a sincronização agora (rede ou bloqueador). " +
+      "Você pode praticar neste aparelho como antes; quando a conexão voltar, recarregue e entre para sincronizar.");
+    localInitRoute();
+    return;
+  }
+  try{
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    cloudApi = EFCloud.create(sbClient);
+    cloudReady = true;
+  }catch(e){
+    cloudReady = false;
+    updateModeTexts();
+    if(invite){ showInviteAuth(invite); return; }
+    localInitRoute();
+    return;
+  }
+  updateModeTexts();
+  setSyncState("loading");
+  cloudApi.getSession().then(function(session){
+    if(!session){
+      setSyncState(null);
+      if(invite){ showInviteAuth(invite); return; }
+      readPendingInvite();
+      localInitRoute();
+      return;
+    }
+    var user = session.user;
+    return cloudApi.fetchProfile(user.id).then(function(prof){
+      if(invite && prof && prof.role === "teacher"){
+        cloudUser = user; cloudRole = "teacher";
+        showInviteAuth(invite,
+          "Você está logado como professor neste aparelho. Para testar como aluno, entre com o e-mail e a senha dela — depois é só entrar de novo no seu painel.");
+        setSyncState(null);
+        return;
+      }
+      if(invite && EFCloud.cleanEmail(user.email) === invite.email){
+        /* já logado com o e-mail do convite: reivindica direto */
+        return sbClient.rpc("claim_invite", { invite_id: invite.id })
+          .then(function(res){
+            if(res.error) throw res.error;
+            return { user:user, profile:res.data };
+          })
+          .then(finishStudentCloudAuth);
+      }
+      if(!prof){
+        /* conta sem perfil (ex.: criada fora do site): cria o do aluno */
+        return cloudApi.ensureProfile(user, "student",
+          EFCloud.cleanEmail(user.email).split("@")[0], "A2")
+          .then(function(p){ prof = p; return routeCloudProfile(user, prof, invite); });
+      }
+      return routeCloudProfile(user, prof, invite);
+    });
+  }).catch(function(err){
+    if(invite && !routeFromCloudCache()){
+      showInviteAuth(invite);
+      showCloudNotice("<b>Sem conexão com a nuvem agora.</b> Confira sua internet e tente entrar de novo — " +
+        "seu perfil está guardado na nuvem.");
+      setSyncState("offline");
+      return;
+    }
+    if(!routeFromCloudCache()){
+      setSyncState(null);
+      localInitRoute();
+    }
+  });
+}
+function routeCloudProfile(user, prof, invite){
+  if(prof.role === "teacher"){
+    return enterCloudTeacher(user);
+  }
+  return cloudApi.loadOwnStudent(user.id).then(function(student){
+    if(!student) student = EFCloud.profileToStudent(prof, [], []);
+    enterCloudStudent(user, student);
+    if(invite && EFCloud.cleanEmail(user.email) !== invite.email){
+      toast("Você entrou na sua conta. Aquele link era para outro e-mail.");
+    }
+  });
+}
+window.addEventListener("hashchange", function(){
+  var invite = parseInviteHash(window.location.hash);
+  if(!invite) return;
+  try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
+  if(isCloudStudent() && cloudUser &&
+     EFCloud.cleanEmail(cloudUser.email) === invite.email && cloudApi){
+    sbClient.rpc("claim_invite", { invite_id: invite.id }).then(function(res){
+      if(res.error) throw res.error;
+      return cloudApi.loadOwnStudent(cloudUser.id);
+    }).then(function(student){
+      if(student) enterCloudStudent(cloudUser, student);
+      toast("Perfil atualizado com o nível e a gramática do Teacher Pedro!");
+    }).catch(function(err){ toast(EFCloud.translateError(err)); });
+    return;
+  }
+  showInviteAuth(invite);
+});
+window.addEventListener("online", function(){
+  if(isCloudStudent()){ flushCloudQueue(); pushProgressNow(); }
+  else if(isCloudTeacher()) refreshTeacherCloud(false);
+});
+window.addEventListener("offline", function(){
+  if(isCloudSession()) setSyncState("offline");
+});
+setInterval(function(){
+  if(isCloudStudent()) flushCloudQueue();
+}, 45000);
+
+/* botões do painel (migração / atualizar) */
+(function wireCloudButtons(){
+  var mig = document.getElementById("migrate-btn");
+  if(mig) mig.addEventListener("click", runMigration);
+  var ref = document.getElementById("teacher-refresh-btn");
+  if(ref) ref.addEventListener("click", function(){
+    refreshTeacherCloud(true).then(function(ok){
+      if(ok) toast("Painel atualizado com os dados da nuvem.");
+    });
+  });
+})();
 </script>
 <script>
 /* ================= Tela do aluno ================= */
@@ -3413,7 +4859,21 @@ $("edit-profile-btn").addEventListener("click", function(){
     var name = $("m-name").value.trim();
     if(name.length >= 2) s.name = name;
     var pass = $("m-pass").value;
-    if(pass){ if(pass.length < 4){ toast("A senha precisa de pelo menos 4 caracteres."); return; } s.passHash = hashPw(pass); s.passHash256 = pwHash256(pass); s.linkPassHash = ""; s.linkPassMode = ""; }
+    if(pass && pass.length < 6){ toast("A senha precisa de pelo menos 6 caracteres."); return; }
+    if(typeof isCloudStudent === "function" && isCloudStudent()){
+      var done = function(){
+        saveDB(); schedulePushProgress();
+        closeModal(); renderStudentHome(); renderHeader();
+        toast(pass ? "Perfil e senha atualizados na nuvem!" : "Perfil atualizado na nuvem!");
+      };
+      if(pass){
+        cloudApi.updatePassword(pass).then(done).catch(function(err){
+          toast(EFCloud.translateError(err));
+        });
+      } else done();
+      return;
+    }
+    if(pass){ s.passHash = hashPw(pass); s.passHash256 = pwHash256(pass); s.linkPassHash = ""; s.linkPassMode = ""; }
     saveDB(); closeModal(); renderStudentHome(); renderHeader(); toast("Perfil atualizado!");
   });
 });
@@ -3446,11 +4906,14 @@ function renderTeacher(){
   var totalAnswers = students.reduce(function(a,s){return a+s.totalAnswers;},0);
   var totalCorrect = students.reduce(function(a,s){return a+s.totalCorrect;},0);
   $("teacher-stats").innerHTML =
-    statCard("i-users","linear-gradient(140deg,#00a8e8,#1769ff)", students.length, "alunos neste aparelho") +
+    statCard("i-users","linear-gradient(140deg,#00a8e8,#1769ff)", students.length,
+      (typeof isCloudTeacher === "function" && isCloudTeacher()) ? "alunos na nuvem" : "alunos neste aparelho") +
     statCard("i-mic","linear-gradient(140deg,#84e02e,#46a302)", totalSessions, "conversas feitas") +
     statCard("i-volume","linear-gradient(140deg,#a78bfa,#7c3aed)", totalAnswers, "respostas faladas") +
     statCard("i-check","linear-gradient(140deg,#fbbf24,#f59e0b)",
       totalAnswers ? Math.round(100*totalCorrect/totalAnswers)+"%" : "—", "acertos (geral)");
+  if(typeof updateMigrationButton === "function") updateMigrationButton();
+  if(typeof updateModeTexts === "function") updateModeTexts();
   renderTeacherList();
 }
 function renderTeacherList(){
@@ -3460,10 +4923,14 @@ function renderTeacherList(){
   }).sort(function(a,b){ return a.name.localeCompare(b.name); });
   var box = $("teacher-student-list");
   if(!DB.students.length){
+    var cloudPanel = typeof isCloudTeacher === "function" && isCloudTeacher();
     box.innerHTML = '<div class="card panel" style="text-align:center;padding:38px 24px">'+
-      '<h3 style="justify-content:center">Nenhum aluno neste aparelho ainda</h3>'+
-      '<p class="empty" style="max-width:34rem;margin:0 auto 18px">Crie o primeiro aluno aqui, ou peça para ele criar o perfil '+
-      'no celular dele pelo link do site. Você define nível e gramática liberada para cada um.</p>'+
+      '<h3 style="justify-content:center">'+(cloudPanel ? "Nenhum aluno na nuvem ainda" : "Nenhum aluno neste aparelho ainda")+'</h3>'+
+      '<p class="empty" style="max-width:34rem;margin:0 auto 18px">'+(cloudPanel
+        ? 'Crie o primeiro aluno aqui — ou envie os perfis que já estão neste aparelho com o botão '+
+          '<b>Enviar perfis deste aparelho para a nuvem</b>. Você define nível e gramática liberada para cada um.'
+        : 'Crie o primeiro aluno aqui, ou peça para ele criar o perfil '+
+          'no celular dele pelo link do site. Você define nível e gramática liberada para cada um.')+'</p>'+
       '<button class="btn btn-green" id="empty-new">'+icon("i-plus","sm")+' Criar primeiro aluno</button></div>';
     $("empty-new").addEventListener("click", function(){ openEdit(null); });
     return;
@@ -3477,6 +4944,7 @@ function renderTeacherList(){
     return '<div class="card student-card">'+
       '<span class="avatar big">'+esc(initials(s.name))+'</span>'+
       '<div class="st-main"><div class="st-name">'+esc(s.name)+' <span class="badge">'+s.level+'</span>'+
+      (s.inviteId && !s.claimed ? '<span class="badge wait">aguardando primeiro acesso</span>' : "")+
       (computeStreak(s)>0 ? '<span class="badge amber">'+icon("i-flame","sm")+' '+computeStreak(s)+'d</span>' : "")+'</div>'+
       '<div class="st-sub">'+esc(s.email)+' · '+s.grammar.length+' tópicos de gramática · última prática: '+fmtDate(s.lastPractice)+
       (s.helpStats && s.helpStats.listening ? ' · '+s.helpStats.listening+' respostas só no listening' : "")+'</div></div>'+
@@ -3497,7 +4965,10 @@ function renderTeacherList(){
       var s = studentById(b.getAttribute("data-id")); if(!s) return;
       var act = b.getAttribute("data-act");
       if(act==="edit") openEdit(s.id);
-      if(act==="report") openReport(s);
+      if(act==="report"){
+        if(typeof isCloudTeacher === "function" && isCloudTeacher()) openReportCloud(s);
+        else openReport(s);
+      }
       if(act==="link") openStudentLink(s);
       if(act==="preview"){
         previewStudentId = s.id;
@@ -3513,6 +4984,10 @@ $("teacher-new-student").addEventListener("click", function(){ openEdit(null); }
 /* Link individual do aluno: leva o perfil configurado no fragmento,
    sem a senha (só o hash SHA-256). Funciona no endereço atual do site. */
 function openStudentLink(s){
+  if(typeof isCloudTeacher === "function" && isCloudTeacher()){
+    openStudentLinkCloud(s);
+    return;
+  }
   var link = window.location.href.split("#")[0] + encodeStudentLink(s);
   openModal(
     '<h3>Link do aluno — '+esc(s.name)+'</h3>'+
@@ -3559,6 +5034,7 @@ function openReport(s){
   var max = cats.length ? s.errorCounts[cats[0]] : 1;
   var corrected = [];
   (s.history||[]).forEach(function(h){ (h.corrected||[]).forEach(function(c){ corrected.push(c); }); });
+  if(s.correctedRecent && s.correctedRecent.length) corrected = s.correctedRecent.slice();
   corrected = corrected.slice(-8).reverse();
   var hist = (s.history||[]).slice(-6).reverse();
   openModal(
@@ -3601,9 +5077,11 @@ function openReport(s){
 }
 
 $("teacher-pass-btn").addEventListener("click", function(){
+  var cloud = typeof isCloudTeacher === "function" && isCloudTeacher();
   openModal('<h3>Senha do painel</h3>'+
-    '<p class="empty" style="margin-bottom:16px">A senha vale só para este aparelho. '+
-    'Em outro celular/computador, você cria a senha no primeiro acesso.</p>'+
+    '<p class="empty" style="margin-bottom:16px">'+(cloud
+      ? 'Esta é a senha da sua conta na nuvem — vale para entrar de qualquer aparelho.'
+      : 'A senha vale só para este aparelho. Em outro celular/computador, você cria a senha no primeiro acesso.')+'</p>'+
     '<div class="field"><label for="m-cur-pass">Senha atual</label>'+
     '<input class="input" id="m-cur-pass" type="password" autocomplete="current-password"></div>'+
     '<div class="field"><label for="m-new-pass">Nova senha</label>'+
@@ -3611,11 +5089,30 @@ $("teacher-pass-btn").addEventListener("click", function(){
     '<div class="m-actions"><button class="btn btn-green" id="m-pass-save">Trocar senha</button>'+
     '<button class="btn btn-ghost" data-close-modal>Cancelar</button></div>');
   $("m-pass-save").addEventListener("click", function(){
+    var np = $("m-new-pass").value;
+    if(np.length < 6){ toast("A nova senha precisa de pelo menos 6 caracteres."); return; }
+    if(cloud){
+      var btn = $("m-pass-save");
+      setBtnBusy(btn, true, "Trocando…");
+      sbClient.auth.signInWithPassword({ email:TEACHER_EMAIL, password:$("m-cur-pass").value })
+        .then(function(res){
+          if(res.error) throw new Error("Invalid login credentials");
+          return cloudApi.updatePassword(np);
+        })
+        .then(function(){
+          closeModal();
+          toast("Senha da conta trocada na nuvem!");
+        })
+        .catch(function(err){
+          setBtnBusy(btn, false);
+          toast(err && /invalid login/i.test(err.message || "")
+            ? "Senha atual incorreta." : EFCloud.translateError(err));
+        });
+      return;
+    }
     if(DB.teacherPassHash !== hashPw($("m-cur-pass").value)){
       toast("Senha atual incorreta."); return;
     }
-    var np = $("m-new-pass").value;
-    if(np.length < 6){ toast("A nova senha precisa de pelo menos 6 caracteres."); return; }
     DB.teacherPassHash = hashPw(np); saveDB(); closeModal();
     toast("Senha do painel trocada neste aparelho.");
   });
@@ -3645,6 +5142,10 @@ $("import-file").addEventListener("change", function(ev){
       var data = JSON.parse(reader.result);
       var incoming = Array.isArray(data) ? data : data.students;
       if(!Array.isArray(incoming)) throw new Error("formato");
+      if(typeof isCloudTeacher === "function" && isCloudTeacher()){
+        importProfilesCloud(incoming);
+        return;
+      }
       var added = 0, updated = 0;
       incoming.forEach(function(raw){
         var merged = sanitizeStudent(raw);
@@ -3715,6 +5216,24 @@ function openEdit(id){
                         : "Preset "+lv+" aplicado. Ajuste as caixinhas como quiser.");
     });
   });
+  /* ajustes conforme o modo (nuvem x local) */
+  var cloudPanel = typeof isCloudTeacher === "function" && isCloudTeacher();
+  var claimedCloud = !!(cloudPanel && s && s.claimed && s.cloudId);
+  $("edit-email").disabled = claimedCloud;
+  $("edit-pass-field").classList.toggle("hidden", claimedCloud);
+  if(cloudPanel && !s){
+    $("edit-pass-label").textContent = "Senha para passar ao aluno";
+    $("edit-pass-hint").textContent =
+      "Mande esta senha junto com o Link do aluno. No primeiro acesso, ela cria a conta na nuvem com essa senha.";
+    $("edit-pass").required = true;
+  } else if(cloudPanel && s && !claimedCloud){
+    $("edit-pass-label").textContent = "Senha para passar ao aluno (opcional)";
+    $("edit-pass-hint").textContent =
+      "Convite ainda não reivindicado. Se trocar aqui, avise a nova senha para ela entrar.";
+    $("edit-pass").required = false;
+  } else if(claimedCloud){
+    $("edit-report-mini").innerHTML = "";
+  }
   var auto = !s || s.voiceRate === null || s.voiceRate === undefined;
   $("edit-voice-auto").checked = auto;
   $("edit-voice").value = auto ? LEVEL_RATE[editLevel] : s.voiceRate;
@@ -3725,6 +5244,11 @@ function openEdit(id){
       (s.history||[]).length+' conversas · '+(accuracy(s)===null?"sem respostas ainda":accuracy(s)+"% de acertos")+
       ' · última prática: '+fmtDate(s.lastPractice)+'</div></div>'
     : "";
+  if(claimedCloud){
+    $("edit-report-mini").innerHTML +=
+      '<p class="hint-text" style="margin-top:10px">Aluno já na nuvem: e-mail e senha são da conta dela. ' +
+      'Mudanças de nível e gramática valem no próximo acesso, sem apagar XP nem histórico.</p>';
+  }
   show("teacher-edit");
 }
 function updateVoiceLabel(){
@@ -3748,10 +5272,24 @@ $("edit-back").addEventListener("click", function(){ renderTeacher(); show("teac
 $("edit-cancel").addEventListener("click", function(){ renderTeacher(); show("teacher-home"); });
 $("edit-delete").addEventListener("click", function(){
   var s = studentById(editingId); if(!s) return;
+  if(typeof isCloudTeacher === "function" && isCloudTeacher()){
+    confirmModal("Excluir "+s.name+"?",
+      s.claimed
+        ? "Ela sai do seu painel na nuvem. A conta, o XP e o histórico dela <b>continuam existindo</b> — "+
+          "ela só deixa de aparecer aqui. Não dá para desfazer pelo painel."
+        : "O convite dela será apagado da nuvem e o link deixará de funcionar. Não dá para desfazer.",
+      s.claimed ? "Remover do painel" : "Excluir convite", function(){
+        cloudDeleteStudent(s).catch(function(err){
+          toast(EFCloud.translateError(err));
+        });
+      });
+    return;
+  }
   confirmModal("Excluir "+s.name+"?",
     "O perfil, o XP e todo o histórico deste aluno <b>neste aparelho</b> serão apagados. Não dá para desfazer.",
     "Excluir aluno", function(){
       DB.students = DB.students.filter(function(x){ return x.id !== s.id; });
+      if(typeof removeLocalMirror === "function") removeLocalMirror(s.email);
       saveDB(); renderTeacher(); show("teacher-home");
       toast("Aluno excluído.");
     });
@@ -3769,11 +5307,33 @@ $("edit-form").addEventListener("submit", function(ev){
   if(name.length < 2) return fail("Informe o nome do aluno.");
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Informe um e-mail válido para o aluno.");
   var clash = studentByEmail(email);
-  if(clash && clash.id !== editingId) return fail("Já existe outro aluno com esse e-mail neste aparelho.");
-  if(!editingId && pass.length < 4) return fail("Crie uma senha com pelo menos 4 caracteres para o aluno.");
-  if(editingId && pass && pass.length < 4) return fail("A nova senha precisa de pelo menos 4 caracteres.");
+  if(clash && clash.id !== editingId) return fail("Já existe outro aluno com esse e-mail.");
   if(!themes.length) return fail("Libere pelo menos um tema de conversa para o aluno.");
   var voiceRate = $("edit-voice-auto").checked ? null : parseFloat($("edit-voice").value);
+  var existing = editingId ? studentById(editingId) : null;
+
+  if(typeof isCloudTeacher === "function" && isCloudTeacher()){
+    var claimedCloud = !!(existing && existing.claimed && existing.cloudId);
+    if(!existing && pass.length < 6)
+      return fail("Crie uma senha com pelo menos 6 caracteres para passar ao aluno.");
+    if(existing && !claimedCloud && pass && pass.length < 6)
+      return fail("A senha para passar ao aluno precisa de pelo menos 6 caracteres.");
+    var data = { name:name, email:claimedCloud ? existing.email : email,
+                 password:pass, level:editLevel, grammar:grammar,
+                 themes:themes, voiceRate:voiceRate };
+    var submitBtn = ev.target.querySelector('button[type="submit"]');
+    setBtnBusy(submitBtn, true, "Salvando na nuvem…");
+    cloudSaveStudent(existing, data)
+      .then(function(){ setBtnBusy(submitBtn, false); })
+      .catch(function(err){
+        setBtnBusy(submitBtn, false);
+        fail(EFCloud.translateError(err));
+      });
+    return;
+  }
+
+  if(!editingId && pass.length < 6) return fail("Crie uma senha com pelo menos 6 caracteres para o aluno.");
+  if(editingId && pass && pass.length < 6) return fail("A nova senha precisa de pelo menos 6 caracteres.");
   if(editingId){
     var s = studentById(editingId);
     s.name = name; s.email = email; s.level = editLevel;
@@ -4757,8 +6317,10 @@ function submitAnswer(rawText){
         s.errorCounts[e.cat] = (s.errorCounts[e.cat]||0) + 1;
       });
     }
-    session.corrected.push({said:result.said, corrected:result.corrected});
+    session.corrected.push({said:result.said, corrected:result.corrected,
+      cat: result.errors.length ? result.errors[0].cat : ""});
     persistStudent(); updateProgress();
+    if(typeof cloudRecordErrors === "function") cloudRecordErrors(s, result);
     var intro = pick(CORRECTION_INTROS);
     var explanations = result.errors.slice(0,2).map(function(e){
       return '<p class="explain">'+icon("i-bulb","sm")+' '+e.explain+'</p>';
@@ -4846,6 +6408,7 @@ function finishSession(early){
     });
     newly = checkAchievements(s);
     persistStudent();
+    if(typeof cloudRecordSession === "function") cloudRecordSession(s, session);
   }
   var acc = session.answers ? Math.round(100*session.correct/session.answers) : 0;
   $("summary-title").textContent = acc >= 80 ? "Amazing work!" :
@@ -4901,18 +6464,7 @@ $("summary-home").addEventListener("click", function(){
 });
 
 /* ================= Início ================= */
-(function init(){
-  if(handleStudentLinkHash()){
-    /* link do aluno: perfil criado/atualizado, aguardando a senha */
-  } else if(DB.session && DB.session.role === "teacher"){
-    renderTeacher(); show("teacher-home");
-  } else if(DB.session && DB.session.role === "student" && studentById(DB.session.id)){
-    renderStudentHome(); show("student-home");
-  } else {
-    DB.session = null;
-    show("home");
-  }
-})();
+cloudInit();
 </script>
 </body>
 </html>
