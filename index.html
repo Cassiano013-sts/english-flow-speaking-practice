@@ -1795,7 +1795,7 @@ function literalPatternMatch(text, info){
 }
 function isBareShortAnswer(text){
   return /^\s*(yes|no)?,?\s*(i|it|they|there|people|we|he|she)\s+(am|is|are|do|does|did|can|could|have|has|should|will|would)(n't| not)?\s*$/i.test(String(text||"")) ||
-    /^\s*(yes|no),?\s*i'?m not\s*$/i.test(String(text||""));
+    /^\s*(yes|no)?,?\s*i'?m not\s*$/i.test(String(text||""));
 }
 function hintTemplates(hint){
   if(!hint) return [];
@@ -2266,7 +2266,7 @@ function extractPatternValue(orig, info){
     if(/\bfavorite\b/i.test(t) || w.length <= 4){
       var whatWords = (info.what || "").split(/\s+/);
       var rest = w.filter(function(x){
-        return !/^(my|favorite|is|are|was|the|a|an|i|like|love|really|very|much|job|dream)$/.test(x) &&
+        return !/^(my|your|his|her|our|their|favorite|is|are|was|the|a|an|i|like|love|really|very|much|job|dream)$/.test(x) &&
                whatWords.indexOf(x) < 0;
       });
       if(rest.length && rest.length <= 4 && shortSlotValid(rest.join(" "))){
@@ -2446,8 +2446,7 @@ function patternNearMiss(cleaned, prompt, info){
       return done("My name is " + capName(m[1].trim()), info.explain);
   }
   if(info.type === "age"){
-    if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ")$","i")))
-      return done("I am " + m[1] + " years old", info.explain, "missingVerb");
+    /* "I am 30" é resposta certa (curta) — não vira erro */
     if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ") years$","i")))
       return done("I am " + m[1] + " years old", info.explain);
     if(m = t.match(new RegExp("^my age (" + NUM_RE_SRC + ")$","i")))
@@ -3011,6 +3010,18 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
           explain:"Essa frase não responde à pergunta. Tenta assim: <b>" +
             info.display + "</b> — completa com a sua informação e repete comigo."}])};
     }
+  }
+  /* sim/não no presente respondido só com fato passado ("Do you like
+     pizza?" -> "Yesterday I ate pizza") não responde: falta o sim/não
+     no tempo da pergunta */
+  if(info.yesNo && errors.length === 0 &&
+     /^(do|does|are|is|can)\b/i.test(effectiveQuestion(prompt.q)) &&
+     /\b(yesterday|last night|last week|last weekend|last sunday|last saturday)\b/i.test(String(orig)) &&
+     !/^\s*(yes|no)\b/i.test(String(orig))){
+    return {corrected:modelForPrompt(prompt, info, orig),
+      errors:[{cat:"verbTense",
+        explain:"A pergunta é no presente (hábito/gosto), não sobre ontem. Responde no presente com este padrão: <b>" +
+          info.display + "</b>."}]};
   }
   /* sim/não: frase gramatical sobre outro assunto não é resposta */
   if(info.yesNo && errors.length === 0 && /^are you\b/i.test(effectiveQuestion(prompt.q)) &&
@@ -3657,7 +3668,7 @@ function analyzeAnswer(raw, student, prompt){
      sem a/an/the, lugar sem preposição e dois substantivos soltos
      nunca são marcados como certos. ===== */
   var COUNT_NOUNS = "dog|cat|pet|animal|elephant|lion|tiger|horse|cow|pig|chicken|duck|bird|monkey|bear|snake|rabbit|mouse|book|pen|pencil|notebook|bag|phone|computer|car|bike|bicycle|bus|train|plane|boat|house|apartment|room|kitchen|bathroom|bedroom|garden|door|window|table|chair|bed|key|watch|clock|picture|photo|song|movie|game|ball|toy|shirt|dress|shoe|hat|coat|umbrella|apple|orange|banana|egg|sandwich|cake|cookie|bottle|glass|cup|plate|box|letter|shower|bath|man|woman|boy|girl|baby|child|person|friend|brother|sister|mother|father|son|daughter|husband|wife|beach|park|school|restaurant|hospital|supermarket|store|shop|city|town|country|office|library|museum|cinema|theater|bank|hotel|station|airport|street|road|bridge|mountain|river|lake|island|farm|zoo|gym|pool|church|market|bakery|pharmacy|job|problem|question|idea|thing|day|week|month|year|hour|minute|name|word|language|class|lesson|party|trip|vacation|dream|plan|story|example|answer|mistake|guitar|piano|violin|computer|television|radio|camera|ticket|passport|wallet|umbrella|tree|flower|star|sun|moon|sea|ocean|forest|village|castle|tower|building|company|team|group|family|student|teacher|doctor|nurse|driver|singer|player|worker|writer|cook|farmer|lawyer|pilot|dentist|mechanic|designer|manager|programmer|engineer|artist|architect|electrician|actor|actress|author|officer|baker|plumber|photographer|journalist|psychologist|firefighter";
-  var UNCOUNT = "water|food|money|time|music|information|homework|furniture|advice|equipment|rice|bread|milk|sugar|salt|love|happiness|weather|traffic|knowledge|progress|research|evidence|news|work|help|fun|energy|air|rain|snow|ice|oil|paper|wood|glass|plastic|gold|silver|cheese|butter|meat|fish|fruit|vegetables|clothes|people|children|men|women";
+  var UNCOUNT = "water|food|money|time|music|information|homework|furniture|advice|equipment|rice|bread|milk|sugar|salt|love|happiness|weather|traffic|knowledge|progress|research|evidence|news|work|help|fun|energy|air|rain|snow|ice|oil|paper|wood|glass|plastic|gold|silver|cheese|butter|meat|fruit|vegetables|clothes|people|children|men|women";
   var THE_PLACES = "beach|park|restaurant|hospital|supermarket|store|shop|library|museum|cinema|theater|bank|hotel|station|airport|office|city|town|house|apartment|room|kitchen|bathroom|bedroom|garden|table|chair|door|window|street|road|bridge|mountain|river|lake|island|farm|zoo|gym|pool|market|bakery|pharmacy|sea|ocean|forest|village|castle|tower|building|company|floor|wall|roof|corner|center|middle|top|bottom|front|back|side|left|right|sun|moon|sky|ground|world|country|state|neighborhood|classroom|desk|sofa|television|radio|phone|computer|internet|bus|train|plane|car";
   function articleFor(w){
     w = w.toLowerCase();
@@ -4330,6 +4341,24 @@ function analyzeAnswer(raw, student, prompt){
       if(BASE_VERBS.indexOf(v)<0) return m;
       return "enjoy "+ingOf(v);
     },"gerund","Depois de <b>enjoy</b> o verbo ganha <b>-ing</b>: <b>I enjoy swimming</b>.");
+  /* would like + verbo pede "to": I would like achieve -> to achieve */
+  apply(/\bwould like\s+(\w+)\b/gi, function(m,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      return "would like to "+v;
+    },"gerund","<b>Would like</b> pede <b>to</b> + verbo: <b>I would like to travel</b>.");
+  /* take up + atividade: take up to dance / take up dance -> dancing */
+  apply(/\btake up\s+(?:to\s+)?(\w+)\b/gi, function(m,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      return "take up "+ingOf(v);
+    },"gerund","Depois de <b>take up</b> a atividade ganha <b>-ing</b>: <b>take up dancing</b>.");
+  /* like/love/hate/prefer + verbo de atividade ganha -ing:
+     I like read -> I like reading (substantivo não muda: like pizza) */
+  apply(/\b(like|love|hate|prefer)\s+(read|swim|cook|dance|sing|run|write|draw|paint|study|travel|watch|listen|speak|exercise|eat|drink|sleep|walk|play|camp|hike|bake|sew|knit)\b/gi,
+    function(m,verb,act){
+      return verb.toLowerCase()+" "+ingOf(act.toLowerCase());
+    },"gerund","Depois de <b>like/love</b>, a atividade ganha <b>-ing</b>: <b>I like reading</b>, <b>I love swimming</b>.");
 
   /* ordem: like very much pizza / speak well English */
   apply(/\b(like|love|enjoy)\s+very much\s+(.+?)\s*$/gi, function(m,verb,rest){
@@ -4340,9 +4369,9 @@ function analyzeAnswer(raw, student, prompt){
     "wordOrder","A ordem é <b>speak English well</b>.");
 
   /* preposições de tempo */
-  apply(/\bin\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)s?\b/gi,
-    function(m,day){ return "on "+capFirst(day.toLowerCase()); },
-    "preposition","Dia da semana usa <b>on</b>: <b>on Monday</b>.");
+  apply(/\bin\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)(s)?\b/gi,
+    function(m,day,plural){ return "on "+capFirst(day.toLowerCase())+(plural ? "s" : ""); },
+    "preposition","Dia da semana usa <b>on</b>: <b>on Monday</b> (hábito: <b>on Saturdays</b>).");
   apply(/\bon\s+(January|February|March|April|May|June|July|August|September|October|November|December)\b/gi,
     function(m,month){ return "in "+capFirst(month.toLowerCase()); },
     "preposition","Mês usa <b>in</b>: <b>in January</b>.");
@@ -4543,6 +4572,13 @@ function analyzeAnswer(raw, student, prompt){
         taken:"took",been:"was"}[part.toLowerCase()] || part.toLowerCase();
       return subj+" "+past;
     },"verbTense","Com <b>yesterday/last…</b> usa o passado simples, sem <b>have</b>: <b>I tried it yesterday</b>.");
+  /* grafia de adjetivo comum (antes do than: "more beautifull then"
+     precisa virar "more beautiful than", não passar como certo) */
+  apply(/\b(beautifull|beatiful|beutiful|beautifuly)\b/gi, function(){ return "beautiful"; },
+    "vocabulary","A grafia é <b>beautiful</b> (um <b>l</b> só no final).");
+  apply(/\b(am|is|are|was|were) (difficulty|importance)\b/gi, function(m,be,noun){
+      return be.toLowerCase()+" "+(noun.toLowerCase()==="difficulty" ? "difficult" : "important");
+    },"vocabulary","Depois do <b>to be</b> vem adjetivo: <b>English is difficult</b>, <b>it is important</b>.");
   /* comparativos irregulares grafados com -er */
   apply(/\b(gooder|badder|funner|beautifuller|interestinger|expensiver|difficulter)\b/gi,
     function(m,w){
@@ -4690,12 +4726,22 @@ function analyzeAnswer(raw, student, prompt){
           return " "+prefix+expectedShort[0]+" "+expectedShort[1]+negText;
         },"verbTense","A resposta curta combina com a pergunta: <b>" +
           capFirst(expectedShort[0])+" "+expectedShort[1]+"</b>.");
+      /* "I'm not" só combina com pergunta "Are you…?" */
+      if(expectedShort[1] !== "am"){
+        apply(/^\s*(yes|no)?,?\s*i'?m not\s*$/i, function(m,yn){
+            var prefix = yn ? capFirst(yn.toLowerCase())+", " : "";
+            return " "+prefix+expectedShort[0]+" "+expectedShort[1]+"n't";
+          },"verbTense","A resposta curta usa o auxiliar da pergunta: <b>" +
+            capFirst(expectedShort[0])+" "+expectedShort[1]+"n't</b>.");
+      }
     }
     /* pergunta no passado (did) pede resposta no passado */
     if(/\bdid\b/i.test(effectiveQuestion(prompt.q)) && errors.length===0 &&
        !/\b(every day|usually|always|often|never|sometimes)\b/i.test(text)){
       apply(new RegExp("\\b(I|you|we|they)\\s+("+V+")\\b","gi"), function(m,subj,verb){
           if(precededBy(arguments, AUX_BEFORE.concat(["to"]))) return m;
+          /* "I hope so / I think so" é presente de verdade, não vira passado */
+          if(/^(hope|think)$/i.test(verb) && nextWord(arguments, m) === "so") return m;
           return subj+" "+pastOf(verb.toLowerCase());
         },"verbTense","A pergunta é no passado (<b>did</b>), então a resposta também vai para o passado: <b>I watched TV</b>.");
     }
