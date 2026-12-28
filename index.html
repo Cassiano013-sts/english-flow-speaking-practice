@@ -745,12 +745,12 @@ footer.site a{color:var(--blue);font-weight:900}
       </div>
     </div>
 
-    <div class="card panel" style="margin-top:16px">
+    <div class="card panel" style="margin-top:16px" id="student-backup-panel">
       <h3><svg class="ic" style="color:var(--blue)"><use href="#i-download"/></svg> Backup do seu progresso</h3>
       <p class="empty" style="margin-bottom:14px" id="student-backup-text">Seu perfil, XP e histórico ficam salvos <b>neste navegador e neste endereço</b>.
       Entrar por outro endereço, outro navegador ou aba anônima mostra um site “zerado”, porque é outro armazenamento.
       Baixe o backup de vez em quando para não perder nada.</p>
-      <button class="btn btn-ghost btn-sm" id="student-export-btn"><svg class="ic sm"><use href="#i-download"/></svg> Baixar backup (exportar perfis)</button>
+      <button class="btn btn-ghost btn-sm" id="student-export-btn"><svg class="ic sm"><use href="#i-download"/></svg> Baixar backup do meu perfil</button>
     </div>
   </section>
 
@@ -1566,7 +1566,8 @@ function sanitizeLinkPayload(raw){
     name: name, email: email,
     level: LEVELS.indexOf(raw.l) >= 0 ? raw.l : "A2",
     grammar: grammar,
-    themes: themes.length ? themes : themeKeys.slice(),
+    /* idem sanitizeStudent: temas vazios no link = nenhum tema liberado */
+    themes: Array.isArray(raw.t) ? themes : themeKeys.slice(),
     voiceRate: (raw.r !== null && isFinite(rate) && rate >= 0.55 && rate <= 1.2) ? rate : null,
     linkPassHash: raw.h, linkPassMode: raw.hm
   };
@@ -4899,7 +4900,9 @@ function sanitizeStudent(raw){
     level: LEVELS.indexOf(raw.level) >= 0 ? raw.level : "A2",
     grammar: (Array.isArray(raw.grammar) ? raw.grammar : [])
       .filter(function(g){ return grammarKeys.indexOf(g) >= 0; }),
-    themes: themes.length ? themes : themeKeys.slice(),
+    /* lista vazia é escolha explícita (nenhum tema liberado) e fica vazia;
+       só perfil antigo, sem o campo, ganha todos os temas */
+    themes: Array.isArray(raw.themes) ? themes : themeKeys.slice(),
     voiceRate: isFinite(voiceRate) && voiceRate >= 0.55 && voiceRate <= 1.2 ? voiceRate : null,
     soundOn: raw.soundOn !== false,
     xp: num(raw.xp), totalAnswers: num(raw.totalAnswers), totalCorrect: num(raw.totalCorrect),
@@ -4983,6 +4986,12 @@ function saveDB(){
 if(!storageOK) showStorageWarning();
 var guestStudent = null;      /* prática sem conta (não salva) */
 var previewStudentId = null;  /* professor testando como aluno */
+var previewSoundOn = null;    /* voz no preview: só da sessão de teste,
+                                 nunca grava no perfil do aluno */
+function effectiveSoundOn(s){
+  if(previewStudentId && previewSoundOn !== null) return previewSoundOn;
+  return !s || s.soundOn !== false;
+}
 var editingId = null;
 var regLevel = "A2", editLevel = "A2";
 
@@ -5082,7 +5091,7 @@ function renderHeader(){
 }
 function goHome(){
   stopListening(); stopSpeaking(); clearConvTimers();
-  if(previewStudentId){ previewStudentId = null; renderTeacher(); show("teacher-home"); return; }
+  if(previewStudentId){ previewStudentId = null; previewSoundOn = null; renderTeacher(); show("teacher-home"); return; }
   if(DB.session && DB.session.role==="teacher"){
     renderTeacher(); show("teacher-home");
     if(typeof isCloudTeacher === "function" && isCloudTeacher()) refreshTeacherCloud(false);
@@ -5095,6 +5104,14 @@ function goHome(){
 $("brand-btn").addEventListener("click", goHome);
 $("logout-btn").addEventListener("click", function(){
   stopListening(); stopSpeaking(); clearConvTimers();
+  /* no preview, o botão do topo volta ao painel do professor —
+     não encerra a sessão dele (é o que o aviso do preview promete) */
+  if(previewStudentId){
+    previewStudentId = null; previewSoundOn = null; session = null;
+    renderTeacher(); show("teacher-home");
+    toast("Você voltou ao painel do professor.");
+    return;
+  }
   var wasCloud = typeof isCloudSession === "function" && isCloudSession();
   function finishLogout(){
     guestStudent = null; previewStudentId = null;
@@ -5148,6 +5165,8 @@ function renderTeacherAuth(){
 }
 $("go-guest").addEventListener("click", function(){
   guestStudent = newStudent({name:"Visitante", email:"visitante@englishflow", password:"guest", level:"A2"});
+  /* visitante não salva nada: nenhum selo de "salvo" pode ficar na tela */
+  setSyncState(null);
   renderStudentHome(); show("student-home");
   toast("Modo visitante: pratique à vontade! Crie um perfil para salvar seu XP.");
 });
@@ -6685,6 +6704,10 @@ function statCard(ic,color,num,label){
 }
 function renderStudentHome(){
   var s = currentStudent(); if(!s) return;
+  /* visitante não tem perfil salvo para baixar; no preview do professor
+     o backup também não aparece (exportar é pelo painel dele) */
+  var backupPanel = $("student-backup-panel");
+  if(backupPanel) backupPanel.classList.toggle("hidden", isGuest() || isPreview());
   var first = s.name.split(" ")[0];
   $("dash-avatar").textContent = initials(s.name);
   $("dash-greeting").textContent = isGuest() ? "Vamos praticar!" : "Olá, "+first+"!";
@@ -6706,7 +6729,11 @@ function renderStudentHome(){
     '<div class="t-en">Surprise me!</div>';
   surprise.addEventListener("click", function(){
     var allowed = THEMES.filter(function(t){ return s.themes.indexOf(t[0])>=0; });
-    var pick = allowed[Math.floor(Math.random()*allowed.length)] || THEMES[0];
+    if(!allowed.length){
+      toast("Nenhum tema liberado ainda — peça ao Teacher Pedro para liberar um tema para você.");
+      return;
+    }
+    var pick = allowed[Math.floor(Math.random()*allowed.length)];
     startConversation(pick[0]);
   });
   grid.appendChild(surprise);
@@ -6757,6 +6784,12 @@ function renderStudentHome(){
 }
 $("edit-profile-btn").addEventListener("click", function(){
   var s = currentStudent(); if(!s) return;
+  if(isPreview()){
+    openModal('<h3>Pré-visualização do professor</h3><p class="empty">Você está vendo o site como '+
+      esc(s.name.split(" ")[0])+' vê. Para mudar nome, nível, gramática ou temas, volte ao painel e use <b>Editar</b> no cartão do aluno.</p>'+
+      '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Entendi</button></div>');
+    return;
+  }
   if(isGuest()){
     openModal('<h3>Crie seu perfil</h3><p class="empty">No modo visitante nada fica salvo. '+
       'Crie um perfil gratuito para guardar XP, sequência de dias e seu relatório de erros.</p>'+
@@ -6892,6 +6925,7 @@ function renderTeacherList(){
       if(act==="link") openStudentLink(s);
       if(act==="preview"){
         previewStudentId = s.id;
+        previewSoundOn = s.soundOn !== false;
         renderStudentHome(); show("student-home");
         toast("Você está vendo como "+s.name.split(" ")[0]+" vê. Saia pelo botão no topo para voltar.");
       }
@@ -7038,17 +7072,33 @@ $("teacher-pass-btn").addEventListener("click", function(){
   });
 });
 
-/* Exportar / importar perfis (JSON) — backup visível nos dois painéis */
+/* Exportar / importar perfis (JSON) — backup visível nos dois painéis.
+   Escopo: professor exporta todos os alunos do painel; aluno exporta
+   SÓ o próprio perfil (nunca o dos colegas salvos no mesmo aparelho);
+   visitante e preview não exportam nada. */
 function exportProfiles(){
-  if(!DB.students.length){ toast("Nenhum perfil para exportar neste aparelho."); return; }
-  var blob = new Blob([JSON.stringify({app:"english-flow", exportedAt:new Date().toISOString(), students:DB.students}, null, 2)],
+  var isTeacher = DB.session && DB.session.role === "teacher" && !isPreview();
+  var list, filename;
+  if(isTeacher){
+    list = DB.students; filename = "english-flow-alunos.json";
+  } else if(isGuest() || isPreview()){
+    toast("Crie um perfil para baixar o backup do seu progresso.");
+    return;
+  } else {
+    var me = currentStudent();
+    list = me ? [me] : []; filename = "english-flow-meu-perfil.json";
+  }
+  if(!list.length){ toast("Nenhum perfil para exportar neste aparelho."); return; }
+  var blob = new Blob([JSON.stringify({app:"english-flow", exportedAt:new Date().toISOString(), students:list}, null, 2)],
     {type:"application/json"});
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "english-flow-alunos.json";
+  a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  toast("Backup baixado! Guarde o arquivo — ele tem perfis, XP e histórico.");
+  toast(isTeacher
+    ? "Backup baixado! Guarde o arquivo — ele tem perfis, XP e histórico."
+    : "Backup do seu perfil baixado! Guarde o arquivo com carinho.");
 }
 $("export-btn").addEventListener("click", exportProfiles);
 $("student-export-btn").addEventListener("click", exportProfiles);
@@ -7056,6 +7106,11 @@ $("import-btn").addEventListener("click", function(){ $("import-file").click(); 
 $("import-file").addEventListener("change", function(ev){
   var file = ev.target.files[0]; ev.target.value = "";
   if(!file) return;
+  /* importar perfis é função do painel do professor */
+  if(!DB.session || DB.session.role !== "teacher" || isPreview()){
+    toast("Importar perfis é pelo painel do professor.");
+    return;
+  }
   var reader = new FileReader();
   reader.onload = function(){
     try{
@@ -7316,7 +7371,7 @@ document.addEventListener("touchend", primeVoice, {once:true});
 function speakText(text, rate, force, onEnd){
   if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return; }
   var s = currentStudent();
-  if(!force && s && s.soundOn === false){ if(onEnd) onEnd(); return; }
+  if(!force && s && !effectiveSoundOn(s)){ if(onEnd) onEnd(); return; }
   try{
     window.speechSynthesis.cancel();
     /* blank do padrão vira a palavra "blank" na voz, não sublinhado */
@@ -7685,22 +7740,33 @@ function buildQueue(student, themeId){
   /* Estrito de verdade: nunca entra pergunta com gramática não marcada.
      Se sobrar pouca pergunta no tema, a sessão fica mais curta — e pronto. */
   if(!queue.length && student.grammar.length){
-    /* nada no tema/nível: busca em todos os temas, ainda só com o marcado */
+    /* nada no tema: busca em todos os temas, ainda só com o marcado.
+       Primeiro respeitando o nível; só se não existir nenhuma pergunta
+       do nível com a gramática marcada é que o nível cede (o professor
+       marcou aquela estrutura de propósito) — a gramática, nunca. */
     var anywhere = [];
     Object.keys(PROMPTS).forEach(function(t){ anywhere = anywhere.concat(PROMPTS[t]); });
-    queue = anywhere.concat(GENERIC)
+    anywhere = anywhere.concat(GENERIC)
       .filter(function(p){ return grammarOK(p, student); })
       .sort(function(a,b){ return a.lvl - b.lvl; })
-      .filter(function(p,i,arr){ return arr.findIndex(function(x){ return x.q===p.q; }) === i; })
+      .filter(function(p,i,arr){ return arr.findIndex(function(x){ return x.q===p.q; }) === i; });
+    var atLevel = anywhere.filter(function(p){ return p.lvl <= lvlNum; });
+    queue = (atLevel.length ? atLevel : anywhere).slice(0,10);
+  }
+  if(!queue.length && !student.grammar.length){
+    /* nenhuma gramática marcada: só verb to be bem simples (perguntas que
+       exigem apenas "tobe"), como avisado no painel e na tela do aluno */
+    var all = [];
+    Object.keys(PROMPTS).forEach(function(t){ all = all.concat(PROMPTS[t]); });
+    queue = all.concat(GENERIC).filter(function(p){
+      return p.req.length === 1 && p.req[0] === "tobe";
+    }).filter(function(p,i,arr){ return arr.findIndex(function(x){ return x.q===p.q; }) === i; })
       .slice(0,10);
   }
-  if(!queue.length){
-    /* nenhuma gramática marcada (ou nenhuma pergunta possível com o marcado):
-       só verb to be bem simples, como avisado no painel e na tela do aluno */
-    queue = GENERIC.concat(PROMPTS.introductions).filter(function(p){
-      return p.req.every(function(g){ return g==="tobe" || g==="questionWords" || g==="prepositions"; });
-    }).slice(0,10);
-  }
+  /* gramática marcada sem nenhuma pergunta possível (ex.: só
+     Past Continuous, que nas perguntas vem junto de question words):
+     fila vazia — quem chama avisa o aluno, sem inventar pergunta
+     com estrutura não marcada. */
   return queue;
 }
 
@@ -7806,8 +7872,20 @@ function clearConvTimers(){
 }
 function startConversation(themeId){
   var s = currentStudent(); if(!s) return;
+  /* tema não liberado pelo professor não abre — nem pela conversa
+     surpresa, nem por chamada direta */
+  if((s.themes || []).indexOf(themeId) < 0){
+    toast("Este tema ainda não foi liberado pelo Teacher Pedro para você.");
+    renderStudentHome(); show("student-home");
+    return;
+  }
   stopListening(); stopSpeaking(); clearConvTimers();
   var queue = buildQueue(s, themeId);
+  if(!queue.length){
+    toast("Ainda não há perguntas liberadas com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.");
+    renderStudentHome(); show("student-home");
+    return;
+  }
   session = {
     theme: themeId, queue: queue, idx: 0, total: queue.length,
     xp: 0, correct: 0, answers: 0, corrected: [], memory: {},
@@ -7831,15 +7909,21 @@ function startConversation(themeId){
 }
 function updateSoundToggle(){
   var s = currentStudent();
-  var on = !s || s.soundOn !== false;
+  var on = effectiveSoundOn(s);
   var b = $("sound-toggle");
   b.innerHTML = icon("i-volume","sm") + (on ? " Voz ligada" : " Voz desligada");
   b.setAttribute("aria-pressed", on ? "true" : "false");
 }
 $("sound-toggle").addEventListener("click", function(){
   var s = currentStudent(); if(!s) return;
-  s.soundOn = s.soundOn === false ? true : false;
-  if(!s.soundOn){
+  if(isPreview()){
+    /* preview: liga/desliga só nesta sessão de teste, sem tocar
+       na preferência salva do aluno */
+    previewSoundOn = !effectiveSoundOn(s);
+  } else {
+    s.soundOn = s.soundOn === false ? true : false;
+  }
+  if(!effectiveSoundOn(s)){
     stopSpeaking();
     /* sem áudio, a pergunta aparece escrita para não travar o aluno */
     if(session && !session.answeredCurrent && !session.help.revealed){
@@ -7926,7 +8010,7 @@ function askCurrent(first){
   session.questionReady = false;
   session.answeredCurrent = false;
   /* sem voz (desligada ou navegador sem TTS) não dá para esconder o texto */
-  if((s && s.soundOn === false) || !("speechSynthesis" in window)) session.help.revealed = true;
+  if((s && !effectiveSoundOn(s)) || !("speechSynthesis" in window)) session.help.revealed = true;
   $("feedback-zone").innerHTML = "";
   $("type-input").value = "";
   $("transcript").innerHTML = '<span class="ph">O que você falar aparece aqui…</span>';
@@ -8467,7 +8551,7 @@ function finishSession(early){
 }
 $("summary-home").addEventListener("click", function(){
   session = null;
-  if(isPreview()){ previewStudentId = null; renderTeacher(); show("teacher-home"); return; }
+  if(isPreview()){ previewStudentId = null; previewSoundOn = null; renderTeacher(); show("teacher-home"); return; }
   renderStudentHome(); show("student-home");
 });
 
