@@ -1274,7 +1274,8 @@ var ERROR_CATEGORIES = {
   article:"Artigos (a/an/the)", preposition:"Preposições", plural:"Plural irregular",
   comparative:"Comparativos", wordOrder:"Ordem das palavras", question:"Formação de perguntas",
   falseFriend:"Falsos cognatos", vocabulary:"Vocabulário / expressão", missingVerb:"Verbo faltando",
-  uncountable:"Incontáveis (much/many)", pattern:"Padrão de resposta", other:"Outros"
+  uncountable:"Incontáveis (much/many)", pattern:"Padrão de resposta",
+  gerund:"Gerund & Infinitive (-ing / to)", other:"Outros"
 };
 
 var ACHIEVEMENTS = [
@@ -4438,7 +4439,7 @@ function analyzeAnswer(raw, student, prompt){
     function(m,w){
       return {gooder:"better",badder:"worse",funner:"more fun",beautifuller:"more beautiful",
         interestinger:"more interesting",expensiver:"more expensive",difficulter:"more difficult"}[w.toLowerCase()];
-    },"comparative","Esse comparativo é irregular: <b>good → better</b>, <b>beautiful → more beautiful</b>.");
+    },"comparative","Esse comparativo não usa <b>-er</b>: <b>good → better</b>, <b>beautiful → more beautiful</b>.");
   apply(/\b(better|worse|cheaper|bigger|smaller|easier|happier|funnier|healthier|prettier|busier|older|younger|taller|shorter|faster|slower|stronger|longer|more|less) that\b/gi,
     function(m,comp){ return comp.toLowerCase()+" than"; },
     "comparative","Comparação usa <b>than</b> (não “that”): <b>better than</b>, <b>more than</b>.");
@@ -5126,8 +5127,24 @@ $("logout-btn").addEventListener("click", function(){
     setSyncState(null);
     show("home"); toast("Você saiu. Até logo!");
   }
+  /* progresso pendente entra na fila ANTES de sair: o cache da
+     nuvem é limpo no logout, mas a fila fica para o próximo login */
+  var logoutUid = (wasCloud && cloudUser) ? cloudUser.id : null;
+  if(wasCloud && DB.session && DB.session.role === "student"){
+    clearTimeout(pushTimer);
+    var meNow = currentStudent();
+    if(meNow && meNow.cloudId){
+      try{ EFCloud.enqueueProgress(meNow.cloudId, meNow); }catch(e){}
+    }
+  }
   if(cloudApi && cloudUser){
-    cloudApi.signOut().then(finishLogout, finishLogout);
+    var flushTry = logoutUid
+      ? Promise.race([cloudApi.flushQueue(logoutUid).catch(function(){}),
+                      new Promise(function(r){ setTimeout(r, 2500); })])
+      : Promise.resolve();
+    flushTry.then(function(){
+      return cloudApi.signOut();
+    }).then(finishLogout, finishLogout);
   } else finishLogout();
 });
 document.querySelectorAll("[data-back-home]").forEach(function(b){
@@ -5479,9 +5496,18 @@ var EFCloud = (function(){
     var stats = obj(row.stats);
     var history = arr(sessions).map(sessionToHistory)
       .sort(function(a,b){ return a.date - b.date; }).slice(-200);
-    var correctedRecent = arr(errors).slice()
+    var correctedRecent = [];
+    arr(errors).slice()
       .sort(function(a,b){ return Date.parse(a.created_at) - Date.parse(b.created_at); })
-      .slice(-30).map(function(e){ return { said:e.said||"", corrected:e.corrected||"" }; });
+      .forEach(function(e){
+        var item = { said:e.said||"", corrected:e.corrected||"" };
+        var prev = correctedRecent[correctedRecent.length-1];
+        /* um erro por categoria, mas a frase corrigida é uma só:
+           não repete a mesma frase no relatório */
+        if(!prev || prev.said !== item.said || prev.corrected !== item.corrected)
+          correctedRecent.push(item);
+      });
+    correctedRecent = correctedRecent.slice(-30);
     var errorCounts = obj(stats.errorCounts);
     if(!Object.keys(errorCounts).length && arr(errors).length){
       errorCounts = {};
@@ -5560,34 +5586,114 @@ var EFCloud = (function(){
     return {
       name: String(s.name || "").slice(0,120),
       xp: num(s.xp), streak: streak,
-      last_practice: dates.length ? dates[dates.length-1] : null,
+      last_practice: dates.length ? dates.slice().sort()[dates.length-1] : null,
       achievements: arr(s.achievements),
       stats: statsFromStudent(s),
       updated_at: new Date().toISOString()
     };
   }
 
-  /* ---- fila de sincronização (reserva offline) ---- */
+  /* ---- fila de sincronização (reserva offline) ----
+     Uma fila por aluno (uid): sair e entrar com outra conta nunca
+     mistura nem trava o que ficou pendente. Sessões/erros ganham
+     id (uuid) no aparelho e entram na fila ANTES da tentativa de
+     envio: se a resposta da rede se perder, o reenvio bate na
+     chave primária (23505) e conta como já salvo — sem duplicar. */
   var QUEUE_KEY = "englishflow_sync_queue_v1";
-  function readQueue(){
+  function newUuid(){
+    try{
+      if(typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+    }catch(e){}
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+      var r = Math.random()*16|0, v = c === "x" ? r : (r&0x3|0x8);
+      return v.toString(16);
+    });
+  }
+  function normalizeQueue(uid, q){
+    q = obj(q);
+    return { uid:uid, profilePatch:q.profilePatch||null,
+             sessions:arr(q.sessions), errors:arr(q.errors) };
+  }
+  function readAllQueues(){
     try{
       var raw = localStorage.getItem(QUEUE_KEY);
-      var q = raw ? JSON.parse(raw) : null;
-      if(q && typeof q === "object")
-        return { uid:q.uid||null, profilePatch:q.profilePatch||null,
-                 sessions:arr(q.sessions), errors:arr(q.errors) };
+      var data = raw ? JSON.parse(raw) : null;
+      if(data && typeof data === "object"){
+        if(data.queues && typeof data.queues === "object"){
+          var out = {};
+          Object.keys(data.queues).forEach(function(uid){
+            out[uid] = normalizeQueue(uid, data.queues[uid]);
+          });
+          return out;
+        }
+        if(data.uid) { /* formato antigo: uma fila só */
+          var legacy = {};
+          legacy[data.uid] = normalizeQueue(data.uid, data);
+          return legacy;
+        }
+      }
     }catch(e){}
+    return {};
+  }
+  function readQueue(uid){
+    var all = readAllQueues();
+    if(uid) return all[uid] || { uid:uid, profilePatch:null, sessions:[], errors:[] };
+    var keys = Object.keys(all);
+    for(var i=0;i<keys.length;i++)
+      if(queueHasWork(all[keys[i]])) return all[keys[i]];
     return { uid:null, profilePatch:null, sessions:[], errors:[] };
   }
   function writeQueue(q){
+    if(!q || !q.uid) return;
     try{
-      if(!q.profilePatch && !q.sessions.length && !q.errors.length)
-        localStorage.removeItem(QUEUE_KEY);
-      else localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      var all = readAllQueues();
+      if(queueHasWork(q)) all[q.uid] = normalizeQueue(q.uid, q);
+      else delete all[q.uid];
+      if(Object.keys(all).length)
+        localStorage.setItem(QUEUE_KEY, JSON.stringify({ queues:all }));
+      else localStorage.removeItem(QUEUE_KEY);
     }catch(e){}
   }
-  function queueHasWork(q){ return !!(q.profilePatch || q.sessions.length || q.errors.length); }
+  function queueHasWork(q){ return !!(q && (q.profilePatch || q.sessions.length || q.errors.length)); }
+  function enqueueProgress(uid, student){
+    var q = readQueue(uid);
+    q.profilePatch = progressPatchFromStudent(student);
+    writeQueue(q);
+    return q.profilePatch;
+  }
+  function enqueueRows(uid, kind, rows){
+    var q = readQueue(uid);
+    rows.forEach(function(row){
+      if(!row.id) row.id = newUuid();
+      if(!q[kind].some(function(r){ return r.id === row.id; })) q[kind].push(row);
+    });
+    writeQueue(q);
+    return rows;
+  }
+  function enqueueSession(row){ return enqueueRows(row.student_id, "sessions", [row])[0]; }
+  function enqueueErrors(rows){
+    return rows.length ? enqueueRows(rows[0].student_id, "errors", rows) : rows;
+  }
+  function removeQueuedRow(uid, kind, id){
+    var q = readQueue(uid);
+    q[kind] = q[kind].filter(function(r){ return r.id !== id; });
+    writeQueue(q);
+  }
+  function clearQueuedPatch(uid, sentPatch){
+    var q = readQueue(uid);
+    /* só limpa se ninguém enfileirou um patch mais novo no meio */
+    if(q.profilePatch && sentPatch &&
+       q.profilePatch.updated_at === sentPatch.updated_at){
+      q.profilePatch = null;
+      writeQueue(q);
+    }
+  }
+  function isDuplicateKey(err){
+    return !!err && (err.code === "23505" ||
+      /duplicate key|unique constraint/i.test(String(err.message || err)));
+  }
 
+  var flushInFlight = {};
   function create(sb){
     function throwIf(res){ if(res && res.error) throw res.error; return res ? res.data : null; }
 
@@ -5822,58 +5928,77 @@ var EFCloud = (function(){
       },
 
       pushProgress: function(uid, student){
-        var patch = progressPatchFromStudent(student);
-        return sb.from("profiles").update(patch).eq("id", uid)
-          .then(function(res){
-            if(res.error){
-              var q = readQueue();
-              q.uid = uid; q.profilePatch = patch; writeQueue(q);
-              throw res.error;
-            }
-            var q2 = readQueue();
-            if(q2.uid === uid && q2.profilePatch){ q2.profilePatch = null; writeQueue(q2); }
-            return true;
-          });
+        enqueueProgress(uid, student);
+        return this.flushQueue(uid);
       },
       insertSession: function(row){
-        return sb.from("practice_sessions").insert(row).then(function(res){
-          if(res.error){
-            var q = readQueue(); q.uid = row.student_id;
-            q.sessions.push(row); writeQueue(q);
-            throw res.error;
-          }
-          return true;
-        });
+        enqueueSession(row);
+        return this.flushQueue(row.student_id);
       },
       insertErrors: function(rows){
         if(!rows.length) return Promise.resolve(true);
-        return sb.from("practice_errors").insert(rows).then(function(res){
-          if(res.error){
-            var q = readQueue(); q.uid = rows[0].student_id;
-            q.errors = q.errors.concat(rows); writeQueue(q);
-            throw res.error;
-          }
-          return true;
-        });
+        enqueueErrors(rows);
+        return this.flushQueue(rows[0].student_id);
       },
       flushQueue: function(uid){
-        var q = readQueue();
-        if(!queueHasWork(q) || (uid && q.uid && q.uid !== uid))
-          return Promise.resolve(false);
-        var jobs = [];
-        if(q.profilePatch)
-          jobs.push(sb.from("profiles").update(q.profilePatch).eq("id", q.uid)
-            .then(function(res){ if(res.error) throw res.error; }));
-        if(q.sessions.length)
-          jobs.push(sb.from("practice_sessions").insert(q.sessions)
-            .then(function(res){ if(res.error) throw res.error; }));
-        if(q.errors.length)
-          jobs.push(sb.from("practice_errors").insert(q.errors)
-            .then(function(res){ if(res.error) throw res.error; }));
-        return Promise.all(jobs).then(function(){
-          writeQueue({ uid:null, profilePatch:null, sessions:[], errors:[] });
-          return true;
+        if(!uid){
+          var q0 = readQueue();
+          uid = q0.uid;
+          if(!uid) return Promise.resolve(false);
+        }
+        if(flushInFlight[uid]) return flushInFlight[uid];
+        function attempt(){
+          var q = readQueue(uid);
+          if(!queueHasWork(q)) return Promise.resolve(true);
+          var firstErr = null;
+          function note(err){ if(!firstErr) firstErr = err; }
+          var chain = Promise.resolve();
+          if(q.profilePatch){
+            (function(patch){
+              chain = chain.then(function(){
+                return sb.from("profiles").update(patch).eq("id", uid)
+                  .select("id").then(function(res){
+                    if(res.error) throw res.error;
+                    /* update que não atinge linha nenhuma (sessão
+                       expirada/RLS) NÃO é "salvo": fica na fila */
+                    if(!res.data || !res.data.length)
+                      throw new Error("row-level security: perfil não atualizado");
+                    clearQueuedPatch(uid, patch);
+                  });
+              }).catch(note);
+            })(q.profilePatch);
+          }
+          q.sessions.forEach(function(row){
+            chain = chain.then(function(){
+              return sb.from("practice_sessions").insert(row).then(function(res){
+                if(res.error && !isDuplicateKey(res.error)) throw res.error;
+                removeQueuedRow(uid, "sessions", row.id);
+              });
+            }).catch(note);
+          });
+          q.errors.forEach(function(row){
+            chain = chain.then(function(){
+              return sb.from("practice_errors").insert(row).then(function(res){
+                if(res.error && !isDuplicateKey(res.error)) throw res.error;
+                removeQueuedRow(uid, "errors", row.id);
+              });
+            }).catch(note);
+          });
+          return chain.then(function(){
+            if(firstErr) throw firstErr;
+            /* o que entrou na fila durante o envio vai na sequência */
+            return attempt();
+          });
+        }
+        var run = attempt().then(function(v){
+          delete flushInFlight[uid];
+          return v;
+        }, function(err){
+          delete flushInFlight[uid];
+          throw err;
         });
+        flushInFlight[uid] = run;
+        return run;
       },
 
       /* Migração: perfis locais -> convites na nuvem, sem duplicar.
@@ -5897,6 +6022,12 @@ var EFCloud = (function(){
             var claimed = claimedByEmail[email];
             if(claimed){
               return self.updateStudentConfig(claimed.cloudId, local)
+                .then(function(){
+                  /* convite em sincronia: reaplicar o link depois
+                     não volta nível/gramática antigos */
+                  if(claimed.inviteId)
+                    return self.updateInvite(claimed.inviteId, local);
+                })
                 .then(function(){
                   results.push({ name:local.name, email:email, status:"updated-claimed",
                                  inviteId:claimed.inviteId || null });
@@ -5935,7 +6066,10 @@ var EFCloud = (function(){
     configPatchFromStudent: configPatchFromStudent,
     progressPatchFromStudent: progressPatchFromStudent,
     readQueue: readQueue,
-    queueHasWork: queueHasWork
+    queueHasWork: queueHasWork,
+    enqueueProgress: enqueueProgress,
+    enqueueSession: enqueueSession,
+    enqueueErrors: enqueueErrors
   };
 })();
 /* EF-CLOUD-CORE-END */
@@ -6143,7 +6277,7 @@ function enterCloudStudent(user, student){
   hideCloudNotice();
   saveDB();
   renderStudentHome(); show("student-home");
-  setSyncState("saved");
+  setSyncState(EFCloud.queueHasWork(EFCloud.readQueue(user.id)) ? "pending" : "saved");
   flushCloudQueue();
   if(student._needsPush){ delete student._needsPush; schedulePushProgress(); }
 }
@@ -6180,49 +6314,70 @@ function refreshTeacherCloud(showLoading){
     return false;
   });
 }
+function syncStateAfterFlush(){
+  var q = cloudUser ? EFCloud.readQueue(cloudUser.id) : null;
+  setSyncState(q && EFCloud.queueHasWork(q) ? "pending" : "saved");
+}
 function flushCloudQueue(){
   if(!cloudApi || !cloudUser) return;
-  var q = EFCloud.readQueue();
+  var q = EFCloud.readQueue(cloudUser.id);
   if(!EFCloud.queueHasWork(q)) return;
   setSyncState("saving");
-  cloudApi.flushQueue(cloudUser.id).then(function(){
-    setSyncState("saved");
-  }).catch(function(){
+  cloudApi.flushQueue(cloudUser.id).then(syncStateAfterFlush).catch(function(){
     setSyncState(navigator.onLine === false ? "offline" : "pending");
   });
 }
 
 /* ---------- Sincronizar progresso do aluno ---------- */
 function schedulePushProgress(){
-  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  if(!isCloudStudent() || isPreview() || isGuest()) return;
+  if(!cloudApi){
+    /* sem biblioteca/rede: enfileira já, sincroniza no próximo login */
+    var st = currentStudent();
+    if(st && st.cloudId) EFCloud.enqueueProgress(st.cloudId, st);
+    setSyncState("offline");
+    return;
+  }
   setSyncState("saving");
   clearTimeout(pushTimer);
   pushTimer = setTimeout(pushProgressNow, 700);
 }
 function pushProgressNow(){
-  if(!cloudApi || !isCloudStudent()) return;
-  var s = currentStudent(); if(!s || !s.cloudId) return;
-  cloudApi.pushProgress(s.cloudId, s).then(function(){
-    setSyncState("saved");
+  if(!isCloudStudent()) return Promise.resolve(false);
+  var s = currentStudent(); if(!s || !s.cloudId) return Promise.resolve(false);
+  if(!cloudApi){
+    EFCloud.enqueueProgress(s.cloudId, s);
+    setSyncState("offline");
+    return Promise.resolve(false);
+  }
+  return cloudApi.pushProgress(s.cloudId, s).then(function(){
+    syncStateAfterFlush();
+    return true;
   }).catch(function(err){
     setSyncState(EFCloud.isNetworkError(err) || navigator.onLine === false
       ? "offline" : "pending");
+    return false;
   });
 }
 function cloudRecordErrors(student, result){
-  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  if(!isCloudStudent() || isPreview() || isGuest()) return;
   if(!student || !student.cloudId || !result || !result.errors.length) return;
   var rows = result.errors.map(function(e){
     return { student_id:student.cloudId, category:e.cat,
              said:String(result.said || "").slice(0,500),
              corrected:String(result.corrected || "").slice(0,500) };
   });
-  cloudApi.insertErrors(rows).catch(function(){
+  if(!cloudApi){
+    EFCloud.enqueueErrors(rows);
+    setSyncState("offline");
+    return;
+  }
+  cloudApi.insertErrors(rows).then(syncStateAfterFlush).catch(function(){
     setSyncState(navigator.onLine === false ? "offline" : "pending");
   });
 }
 function cloudRecordSession(student, sess){
-  if(!cloudApi || !isCloudStudent() || isPreview() || isGuest()) return;
+  if(!isCloudStudent() || isPreview() || isGuest()) return;
   if(!student || !student.cloudId || !sess || !sess.answers) return;
   var row = {
     student_id: student.cloudId, topic: sess.theme,
@@ -6231,6 +6386,11 @@ function cloudRecordSession(student, sess){
                   translated:sess.helpStats.translated, replays:sess.helpStats.replays,
                   helpRequests:sess.helpStats.helpRequests || 0 }
   };
+  if(!cloudApi){
+    EFCloud.enqueueSession(row);
+    setSyncState("offline");
+    return;
+  }
   setSyncState("saving");
   cloudApi.insertSession(row).then(function(){
     pushProgressNow();
@@ -6270,6 +6430,13 @@ function cloudStudentLoginSubmit(email, pass){
   return cloudApi.studentLogin(email, pass).then(finishStudentCloudAuth);
 }
 function cloudStudentRegisterSubmit(name, email, pass, level){
+  /* abriu o link do aluno e foi em "Criar perfil": reivindica o
+     convite do mesmo jeito, senão nasce sem professor/config */
+  var inv = readPendingInvite();
+  if(inv && EFCloud.cleanEmail(email) === inv.email){
+    return cloudApi.studentAuthWithInvite(email, pass, inv.id)
+      .then(finishStudentCloudAuth);
+  }
   return cloudApi.studentRegister(name, email, pass, level)
     .then(finishStudentCloudAuth);
 }
@@ -6306,6 +6473,10 @@ function copyTextWithFeedback(text, btn, doneLabel){
 }
 function runMigration(){
   if(!isCloudTeacher()) return;
+  if(!cloudApi){
+    toast("Sem conexão com a nuvem agora — conecte e tente de novo.");
+    return;
+  }
   var locals = readLocalMirror();
   if(!locals.length){
     toast("Não há perfis salvos neste aparelho para enviar.");
@@ -6402,9 +6573,17 @@ function openStudentLinkCloud(s){
 }
 
 function cloudSaveStudent(existing, data){
+  if(!cloudApi){
+    toast("Sem conexão com a nuvem agora — conecte e salve de novo.");
+    return Promise.reject(new Error("Failed to fetch"));
+  }
   var teacherId = DB.session.uid;
   if(existing && existing.claimed && existing.cloudId){
     return cloudApi.updateStudentConfig(existing.cloudId, data).then(function(){
+      /* convite em sincronia com o perfil: reaplicar o link do
+         aluno não pode voltar nível/gramática antigos */
+      if(existing.inviteId) return cloudApi.updateInvite(existing.inviteId, data);
+    }).then(function(){
       existing.name = data.name; existing.level = data.level;
       existing.grammar = data.grammar.slice(); existing.themes = data.themes.slice();
       existing.voiceRate = data.voiceRate;
@@ -6444,11 +6623,16 @@ function cloudSaveStudent(existing, data){
   });
 }
 function cloudDeleteStudent(s){
+  if(!cloudApi){
+    toast("Sem conexão com a nuvem agora — conecte e tente de novo.");
+    return Promise.reject(new Error("Failed to fetch"));
+  }
   var jobs;
   if(s.claimed && s.cloudId){
-    jobs = cloudApi.unlinkStudent(s.cloudId).then(function(){
-      if(s.inviteId) return cloudApi.deleteInvite(s.inviteId);
-    });
+    /* apaga o convite ANTES de desvincular: depois do unlink o
+       professor perde acesso ao perfil e um retry travaria */
+    jobs = (s.inviteId ? cloudApi.deleteInvite(s.inviteId) : Promise.resolve())
+      .then(function(){ return cloudApi.unlinkStudent(s.cloudId); });
   } else if(s.inviteId){
     jobs = cloudApi.deleteInvite(s.inviteId);
   } else {
@@ -6465,6 +6649,11 @@ function cloudDeleteStudent(s){
   });
 }
 function openReportCloud(s){
+  if(!cloudApi && s.claimed && s.cloudId){
+    openReport(s);
+    toast("Sem conexão com a nuvem — mostrando a cópia deste aparelho.");
+    return;
+  }
   if(!s.claimed || !s.cloudId){
     openModal('<h3>' + esc(s.name) + ' <span class="badge">' + s.level + '</span></h3>' +
       '<p class="empty">Convite criado na nuvem, <b>aguardando o primeiro acesso</b> de ' +
@@ -6487,6 +6676,10 @@ function openReportCloud(s){
   });
 }
 function importProfilesCloud(incoming){
+  if(!cloudApi){
+    toast("Sem conexão com a nuvem agora — conecte e importe de novo.");
+    return;
+  }
   var locals = incoming.map(sanitizeStudent).filter(Boolean);
   if(!locals.length){
     toast("Nenhum perfil válido nesse arquivo.");
@@ -6560,6 +6753,7 @@ function routeFromCloudCache(reason){
   setSyncState("offline");
   showCloudNotice("<b>Sem conexão com a nuvem agora.</b> Mostrando a cópia deste aparelho — " +
     "seu progresso continua salvo aqui e sincroniza quando a internet voltar.");
+  if(cloudApi && cache.session.role === "student") flushCloudQueue();
   return true;
 }
 function cloudInit(){
@@ -6578,6 +6772,7 @@ function cloudInit(){
         "ou pratique sem conta enquanto isso.");
       return;
     }
+    if(routeFromCloudCache()) return;
     showCloudNotice("<b>Modo local:</b> não consegui carregar a sincronização agora (rede ou bloqueador). " +
       "Você pode praticar neste aparelho como antes; quando a conexão voltar, recarregue e entre para sincronizar.");
     localInitRoute();
@@ -6591,6 +6786,7 @@ function cloudInit(){
     cloudReady = false;
     updateModeTexts();
     if(invite){ showInviteAuth(invite); return; }
+    if(routeFromCloudCache()) return;
     localInitRoute();
     return;
   }
@@ -6817,8 +7013,14 @@ $("edit-profile-btn").addEventListener("click", function(){
       var done = function(){
         saveDB(); schedulePushProgress();
         closeModal(); renderStudentHome(); renderHeader();
-        toast(pass ? "Perfil e senha atualizados na nuvem!" : "Perfil atualizado na nuvem!");
+        toast(pass ? "Senha atualizada na nuvem!" : (cloudApi ? "Perfil atualizado!" : "Perfil salvo neste aparelho — sincroniza quando conectar."));
       };
+      if(pass && !cloudApi){
+        toast("Sem conexão com a nuvem agora — a senha só troca conectado. O nome ficou salvo neste aparelho.");
+        saveDB(); schedulePushProgress();
+        closeModal(); renderStudentHome(); renderHeader();
+        return;
+      }
       if(pass){
         cloudApi.updatePassword(pass).then(done).catch(function(err){
           toast(EFCloud.translateError(err));
@@ -7045,6 +7247,10 @@ $("teacher-pass-btn").addEventListener("click", function(){
   $("m-pass-save").addEventListener("click", function(){
     var np = $("m-new-pass").value;
     if(np.length < 6){ toast("A nova senha precisa de pelo menos 6 caracteres."); return; }
+    if(cloud && !sbClient){
+      toast("Sem conexão com a nuvem agora — conecte para trocar a senha.");
+      return;
+    }
     if(cloud){
       var btn = $("m-pass-save");
       setBtnBusy(btn, true, "Trocando…");
@@ -7837,6 +8043,10 @@ var REACTIONS = [
   [/\b(brazil|brazilian|são paulo|santos|são vicente)\b/i,"Brazil! Beautiful country."]
 ];
 function personalReaction(text){
+  /* frase negada não vira comemoração: quem responde é o
+     reactionFor, com tom coerente com o "não" */
+  if(/\b(not|never|don't|doesn't|didn't|can't|cannot|isn't|aren't|wasn't|weren't|haven't|hasn't)\b/i.test(text))
+    return "";
   var m;
   if((m = text.match(/\bmy name is ([A-ZÀ-Þ][a-zà-ÿ]+)/i)))
     return "Nice to meet you, "+capFirst(m[1].toLowerCase())+"!";
@@ -7844,20 +8054,44 @@ function personalReaction(text){
     return capFirst(m[1])+" years old — nice!";
   if((m = text.match(/\bI live in ([A-ZÀ-Þ][\wÀ-ÿ]*(?: [A-ZÀ-Þ][\wÀ-ÿ]*)*)/)))
     return m[1].trim()+"! Nice place.";
-  if((m = text.match(/\bmy favorite (\w+) is (.+?)\.?$/i)))
+  if((m = text.match(/\bmy favorite (\w+) is (.+?)\.?$/i)) &&
+     !/^(not|no)\b/i.test(m[2].trim()))
     return capFirst(m[2].trim())+"! Great choice.";
   if((m = text.match(/\bI am an? ([a-z]+(?: [a-z]+)?)\.?$/i)) &&
      /^(student|teacher|doctor|nurse|driver|engineer|cook|designer|manager|lawyer|singer|player|programmer|hairdresser|baker|salesperson|businessman|businesswoman|housewife|plumber|photographer|journalist|psychologist|veterinarian|firefighter|dentist|mechanic|farmer|pilot|writer|worker|artist|architect|electrician|actor|actress|author|police officer|english teacher)$/i.test(m[1]))
     return "A "+m[1].toLowerCase()+"! Interesting.";
-  if((m = text.match(/\bI have (no|\d+|one|two|three|four|five|six|seven|eight|nine|ten) (brothers|sisters|children|kids|dogs|cats)\b/i)))
+  if((m = text.match(/\bI have (no|\d+|one|two|three|four|five|six|seven|eight|nine|ten) (brothers|sisters|children|kids|dogs|cats)\b/i))){
+    if(/^no$/i.test(m[1])) return "I see. That's okay.";
     return capFirst(m[1].toLowerCase())+" "+m[2].toLowerCase()+"! Family is special.";
+  }
   return "";
 }
 function reactionFor(text){
+  var t = String(text || "");
+  /* "não estou triste/cansado" é notícia boa; "não estou feliz" pede acolhimento */
+  var negAdj = t.match(/\b(?:not|n't|never)\s+(?:very\s+|so\s+)?(happy|fine|good|well|sad|sick|ill|tired|hungry|thirsty|afraid|angry|worried|stressed|bored|lonely)\b/i);
+  if(negAdj)
+    return /^(happy|fine|good|well)$/i.test(negAdj[1])
+      ? "Oh no. I hope you feel better soon." : "Good to hear!";
+  if(/\b(sad|sick|ill|tired|hungry|thirsty|afraid|angry|worried|stressed|bored|lonely|hurt)\b/i.test(t))
+    return "Oh no. I hope you feel better soon.";
+  /* negativa ("No, I don't like pizza") nunca comemora o tema */
+  if(/^\s*no\b/i.test(t) ||
+     /\b(not|never|don't|doesn't|didn't|can't|cannot|isn't|aren't|wasn't|weren't|haven't|hasn't|no longer)\b/i.test(t))
+    return "I see. That's okay.";
   for(var i=0;i<REACTIONS.length;i++){
-    if(REACTIONS[i][0].test(text)) return REACTIONS[i][1];
+    if(REACTIONS[i][0].test(t)) return REACTIONS[i][1];
   }
   return "";
+}
+/* elogio coerente com o conteúdo: frase certa sobre tristeza ou
+   negativa ganha "Good sentence!", não "Wonderful!" */
+function praiseFor(text){
+  var t = String(text || "");
+  if(/^\s*no\b/i.test(t) ||
+     /\b(not|never|don't|doesn't|didn't|can't|cannot|isn't|aren't|wasn't|weren't|haven't|hasn't|sad|sick|ill|tired|hungry|thirsty|afraid|angry|worried|stressed|bored|lonely|hurt)\b/i.test(t))
+    return pick(["Good sentence!","That's right!","Good English!"]);
+  return pick(PRAISES);
 }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 </script>
@@ -8292,7 +8526,7 @@ function submitAnswer(rawText){
       session.xp += 5;
       if(!isPreview()){ s.xp += 5; s.correctionsRepeated = (s.correctionsRepeated||0)+1; }
       persistStudent(); updateProgress();
-      var praise = pick(PRAISES);
+      var praise = praiseFor(target);
       $("feedback-zone").innerHTML = feedbackHTML("good",
         icon("i-check")+" "+praise+" +5 XP",
         '<p class="said-line">Você repetiu certinho: <span class="right">'+esc(target)+'</span></p>');
@@ -8383,7 +8617,7 @@ function submitAnswer(rawText){
     session.xp += xpGain;
     if(!isPreview()){ s.totalCorrect++; s.xp += xpGain; }
     persistStudent(); updateProgress();
-    var praise2 = pick(PRAISES);
+    var praise2 = praiseFor(result.corrected);
     var reaction = personalReaction(result.corrected) || reactionFor(result.corrected);
     var tip = tipFor(result.corrected);
     $("feedback-zone").innerHTML = feedbackHTML("good",
