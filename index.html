@@ -7535,18 +7535,28 @@ function handleHelpRequest(kind){
     var intro = kind === "dontknow"
       ? "That's okay! Let's think together. Listen again, slowly. "
       : "No problem! Listen again, slowly. ";
+    /* se a pergunta já foi revelada, o texto permanece revelado
+       (botão continua "Pergunta revelada" desabilitado) — estado coerente */
+    var wasRevealed = !!session.help.revealed;
     session.lastHelpSpoken = intro + spokenQ + " Now you try. Answer me.";
     $("feedback-zone").innerHTML = feedbackHTML("try",
       icon("i-hand")+" No problem! Ouça de novo, devagar",
       '<p class="explain">Sem problema nenhum — pedir ajuda em inglês é ótimo: '+
       '<b>“I don\'t understand”</b>. Ouça a pergunta de novo, bem devagar'+
       (simple ? " (numa versão mais simples)" : "")+
-      ', e tente responder. O texto continua escondido para você treinar o listening.</p>'+
+      ', e tente responder. '+
+      (wasRevealed
+        ? 'A pergunta continua visível aqui em cima, do jeitinho que você revelou.</p>'
+        : 'O texto continua escondido para você treinar o listening.</p>')+
       listenBtn+
       '<p class="explain">Se ainda não entender, diga de novo <b>“I don\'t understand”</b> '+
-      'que eu mostro a pergunta escrita, a tradução e um exemplo.</p>');
+      (wasRevealed
+        ? 'que eu mostro a tradução e um exemplo.</p>'
+        : 'que eu mostro a pergunta escrita, a tradução e um exemplo.</p>'));
     wireHelpListen();
-    $("tutor-text").textContent = "No problem! Listen again, slowly. Now you try.";
+    if(wasRevealed) renderTutorBubble();
+    else $("tutor-text").textContent = "No problem! Listen again, slowly. Now you try.";
+    updateConvTools();
     speakText(session.lastHelpSpoken, slowRate);
     setMicUI("idle","Agora tente responder",
       "Fale em inglês, com calma. Se não entender, diga: I don't understand.");
