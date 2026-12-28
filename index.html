@@ -285,7 +285,8 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
 .reveal-box{margin:0 0 16px 92px;background:var(--soft);border:2px dashed var(--line);border-radius:16px;
   padding:13px 16px;font-weight:800;line-height:1.5}
 .reveal-box .r-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900}
-.feedback{border-radius:22px;padding:19px 21px;margin-bottom:18px;border:2px solid}
+.feedback{border-radius:22px;padding:19px 21px;margin-bottom:18px;border:2px solid;scroll-margin-top:88px}
+#feedback-zone{scroll-margin-top:88px}
 .feedback.good{background:#f0fdf4;border-color:#86efac}
 .feedback.fix{background:#fffbeb;border-color:#fcd34d}
 .feedback.try{background:var(--soft);border-color:var(--line)}
@@ -3560,7 +3561,7 @@ function analyzeAnswer(raw, student, prompt){
     family:"families",story:"stories",party:"parties",country:"countries",company:"companies",
     class:"classes",bus:"buses",box:"boxes",watch:"watches",dish:"dishes",beach:"beaches",
     sandwich:"sandwiches",glass:"glasses",wife:"wives",life:"lives",leaf:"leaves",
-    potato:"potatoes",tomato:"tomatoes",photo:"photos",piano:"pianos",radio:"radios"};
+    potato:"potatoes",tomato:"tomatoes",photo:"photos",piano:"pianos",radio:"radios",knife:"knives"};
   function pluralOf(w){
     w = w.toLowerCase();
     if(PLURAL_IRREG[w]) return PLURAL_IRREG[w];
@@ -3693,17 +3694,29 @@ function analyzeAnswer(raw, student, prompt){
   apply(new RegExp("\\bmuch ("+PLURAL_NOUNS+")\\b","gi"), function(m,n){
       return "many "+n.toLowerCase();
     },"uncountable","Contável plural usa <b>many</b>: <b>many dogs</b>.");
-  apply(new RegExp("\\b(many|few|several|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[2-9]|\\d{2,}) ("+COUNT_NOUNS+")\\b","gi"),
+  /* unidades e contáveis comuns que só entram na regra do plural
+     (não na de artigo, para não gerar "a liter" onde não cabe):
+     two liters, three cups, five minutes, twenty dollars… */
+  var EXTRA_COUNT = "liter|litre|milliliter|millilitre|kilogram|gram|kilo|kilometer|kilometre|meter|metre|centimeter|centimetre|millimeter|second|dollar|cent|pound|mile|slice|piece|spoon|tablespoon|teaspoon|fork|knife|hamburger|pizza|potato|tomato|onion|carrot|strawberry|grape|lemon|peach|pear|melon|foot|tooth|towel|pillow|blanket|sock|glove|bowl|bag|can|pack|pair|group|kind|type|part|side|way|time|thing|place|point|level|step|page|line|word|sentence|question|answer|problem|idea|example|mistake|photo|picture|song|movie|book|letter|email|message|call|visit|trip|party|class|lesson|course|test|game|goal|point";
+  var PLURALIZABLE = COUNT_NOUNS + "|" + EXTRA_COUNT;
+  var NUM_GT1 = "many|few|several|both|zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|[2-9]|\\d{2,}|\\d+\\.\\d+";
+  apply(new RegExp("\\b("+NUM_GT1+") ("+PLURALIZABLE+")\\b","gi"),
     function(m,q,noun){
-      if(/^(one|1)$/.test(q)) return m;
       return q+" "+pluralOf(noun);
-    },"plural","Depois de quantidade, o substantivo vai para o plural: <b>two brothers, many friends</b>.");
-  apply(new RegExp("\\ba lot of ("+COUNT_NOUNS+")\\b","gi"), function(m,noun){
-      return "a lot of "+pluralOf(noun);
-    },"plural","Depois de <b>a lot of</b>, contável vai para o plural: <b>a lot of dogs</b>.");
-  apply(new RegExp("\\bone ("+PLURAL_NOUNS+")\\b","gi"), function(m,n){
-      return "one "+SINGULAR_OF[n.toLowerCase()];
-    },"plural","Com <b>one</b>, o substantivo fica no singular: <b>one brother</b>.");
+    },"plural","Depois de número maior que um, o substantivo vai para o plural: <b>two liters</b>, <b>three cups</b>, <b>five minutes</b> (não “two liter”).");
+  /* número + adjetivo + substantivo singular: two red apple */
+  apply(new RegExp("\\b("+NUM_GT1+") (big|small|new|old|beautiful|good|nice|red|blue|green|black|white|yellow|long|short|happy|famous|important|delicious|expensive|cheap|hot|cold|fresh) ("+PLURALIZABLE+")\\b","gi"),
+    function(m,q,adj,noun){
+      return q+" "+adj.toLowerCase()+" "+pluralOf(noun);
+    },"plural","Depois de número maior que um, o substantivo vai para o plural: <b>two red apples</b>.");
+  apply(new RegExp("\\b(a lot of|a few|a couple of|lots of) ("+PLURALIZABLE+")\\b","gi"), function(m,q,noun){
+      return q.toLowerCase()+" "+pluralOf(noun);
+    },"plural","Depois de quantidade, contável vai para o plural: <b>a lot of dogs</b>, <b>a few minutes</b>.");
+  var EXTRA_PLURAL_OF = {};
+  EXTRA_COUNT.split("|").forEach(function(n){ EXTRA_PLURAL_OF[pluralOf(n)] = n; });
+  apply(new RegExp("\\bone ("+PLURAL_NOUNS+"|"+Object.keys(EXTRA_PLURAL_OF).join("|")+")\\b","gi"), function(m,n){
+      return "one "+(SINGULAR_OF[n.toLowerCase()] || EXTRA_PLURAL_OF[n.toLowerCase()]);
+    },"plural","Com <b>one</b>, o substantivo fica no singular: <b>one liter</b>, <b>one brother</b>.");
 
   /* --- preposição faltando: lugar depois de verbo --- */
   apply(/\b(go|goes|going|went|come|comes|came|travel|travels|traveled|move|moved|return|returned) (school|work|church|bed)\b/gi,
@@ -4428,6 +4441,53 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\b(better|worse|cheaper|bigger|smaller|easier|happier|funnier|healthier|prettier|busier|older|younger|taller|shorter|faster|slower|stronger|longer|more|less) that\b/gi,
     function(m,comp){ return comp.toLowerCase()+" than"; },
     "comparative","Comparação usa <b>than</b> (não “that”): <b>better than</b>, <b>more than</b>.");
+  /* then x than: comparativo pede THAN (do que); THEN é "depois".
+     "Pizza is better then hamburgers" -> than. Vale para -er,
+     better/worse, more/less + adjetivo e rather/other. */
+  var THAN_EXPLAIN = "Comparação usa <b>than</b> (= do que): <b>better than hamburgers</b>. <b>Then</b> é “depois” (sequência), não entra na comparação.";
+  apply(/\b(better|worse|cheaper|bigger|smaller|easier|happier|funnier|healthier|prettier|busier|older|younger|taller|shorter|faster|slower|stronger|longer|hotter|colder|nicer|safer|harder|softer|louder|quieter|darker|lighter|heavier|thinner|fatter|wetter|drier) then\b/gi,
+    function(m,comp){ return comp.toLowerCase()+" than"; },
+    "comparative",THAN_EXPLAIN);
+  apply(/\b(more|less) (beautiful|expensive|difficult|interesting|important|delicious|popular|comfortable|dangerous|famous|useful|careful|serious|exciting|boring|relaxing|healthy|happy|easy|busy|pretty|funny|tired|hungry|thirsty|early|late|often|quickly|slowly|carefully|fun|water|food|money|time|people|friends|books|cars|dogs|cats|students|children|work|energy|love|music|coffee|pizza|sushi|fruit|vegetables|meat|rice|milk|sugar|salt|cheese|bread|information|homework|traffic|rain|snow|sun|sleep|exercise|practice|experience|patience|confidence|freedom|space|room|power|speed|strength) then\b/gi,
+    function(m,q,w){ return q.toLowerCase()+" "+w.toLowerCase()+" than"; },
+    "comparative",THAN_EXPLAIN);
+  apply(/\b(rather|other) then\b/gi,
+    function(m,w){ return w.toLowerCase()+" than"; },
+    "comparative",THAN_EXPLAIN);
+  /* "I would rather stay home then go out": rather … then (sem
+     vírgula) é comparação -> than */
+  apply(/\bthen\b/gi, function(m){
+      var offset = arguments[arguments.length-2], str = arguments[arguments.length-1];
+      if(typeof offset !== "number" || typeof str !== "string") return m;
+      var before = str.slice(0, offset).toLowerCase();
+      if(!/\brather\b[^,]*$/.test(before)) return m;
+      return "than";
+    },"comparative",THAN_EXPLAIN);
+  /* "I like music more then movies": more/less solto + then + coisa */
+  apply(/\b(more|less) then (the|a|an|my|your|his|her|our|their|this|that|me|you|him|us|them|it|pizza|hamburgers|music|movies|sushi|coffee|water|food|school|work|home|english|portuguese|summer|winter|spring|fall|autumn|morning|night|today|yesterday|tomorrow|\d)/gi,
+    function(m,q,next){ return q.toLowerCase()+" than "+next.toLowerCase(); },
+    "comparative",THAN_EXPLAIN);
+  /* o inverso: THAN onde a ideia é sequência (= depois) vira THEN.
+     Só quando NÃO há comparativo/more/less/rather/other antes na
+     frase — "taller than I am" continua than. */
+  apply(/\bthan (I|you|he|she|we|they) (go|goes|went|come|comes|came|eat|eats|ate|drink|drinks|drank|sleep|sleeps|slept|wake|wakes|woke|work|works|worked|study|studies|studied|play|plays|played|watch|watches|watched|take|takes|took|brush|brushes|brushed|shower|showers|showered|read|reads|write|writes|wrote|cook|cooks|cooked|run|runs|ran|walk|walks|walked|drive|drives|drove|travel|travels|traveled|visit|visits|visited|buy|buys|bought|see|sees|saw|do|does|did|have|has|had|get|gets|got|make|makes|made|start|starts|started|finish|finishes|finished|leave|leaves|left|arrive|arrives|arrived|return|returns|returned|relax|relaxes|relaxed|rest|rests|rested|listen|listens|listened|talk|talks|talked|call|calls|called|help|helps|helped|clean|cleans|cleaned|wash|washes|washed|dance|dances|danced|sing|sings|sang|swim|swims|swam)\b/gi,
+    function(m,subj,verb){
+      var offset = arguments[arguments.length-2], str = arguments[arguments.length-1];
+      var before = (typeof offset === "number" && typeof str === "string")
+        ? str.slice(0, offset).toLowerCase() : "";
+      if(/\b(better|worse|cheaper|bigger|smaller|easier|happier|funnier|healthier|prettier|busier|older|younger|taller|shorter|faster|slower|stronger|longer|more|less|rather|other)\b/.test(before))
+        return m;
+      return "then "+subj+" "+verb.toLowerCase();
+    },"comparative","Sequência (“depois”) usa <b>then</b>: <b>First I wake up, then I brush my teeth</b>. <b>Than</b> é só para comparar (do que).");
+  apply(/(^|,\s*|\band\s+|\bbut\s+|\bso\s+)than\b/gi,
+    function(m,prefix){
+      var offset = arguments[arguments.length-2], str = arguments[arguments.length-1];
+      var before = (typeof offset === "number" && typeof str === "string")
+        ? str.slice(0, offset).toLowerCase() : "";
+      if(/\b(better|worse|more|less|rather|other|taller|bigger|smaller|cheaper|easier|happier|faster|slower|older|younger|stronger|longer|shorter)\b/.test(before))
+        return m;
+      return prefix+"then";
+    },"comparative","Sequência (“depois”) usa <b>then</b>: <b>First…, then…</b>. <b>Than</b> é só para comparar (do que).");
   /* preposições/colocações frequentes */
   apply(/\bby (a|an) (bus|car|train|plane|bike|bicycle|boat|taxi|subway|metro|motorcycle)\b/gi,
     function(m,art,vehicle){ return "by "+vehicle.toLowerCase(); },
@@ -7934,11 +7994,12 @@ $("type-form").addEventListener("submit", function(ev){
     return;
   }
   $("type-input").value = "";
+  /* fecha o teclado do celular para a correção aparecer inteira;
+     a rolagem para o cartão é feita pelo observador do feedback */
+  if(document.activeElement && document.activeElement.blur)
+    document.activeElement.blur();
   submitAnswer(text);
-  var fz = $("feedback-zone");
-  if(fz && fz.innerHTML) setTimeout(function(){
-    try{ fz.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
-  }, 60);
+  scrollFeedbackIntoView();
 });
 /* teclado do celular não pode cobrir o campo de resposta */
 $("type-input").addEventListener("focus", function(){
@@ -7956,6 +8017,25 @@ $("end-session").addEventListener("click", function(){
 function feedbackHTML(kind, title, bodyHTML){
   return '<div class="feedback '+kind+'"><h3>'+title+'</h3>'+bodyHTML+'</div>';
 }
+/* Depois de enviar (digitando ou falando), o cartão de correção +
+   explicações + convite a repetir precisa ficar VISÍVEL — antes a
+   tela rolava para o microfone e a correção sumia acima. Qualquer
+   feedback novo rola para o topo do cartão (abaixo do cabeçalho
+   fixo, via scroll-margin-top). */
+function scrollFeedbackIntoView(){
+  var fz = $("feedback-zone");
+  if(!fz || !fz.innerHTML) return;
+  setTimeout(function(){
+    try{ fz.scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){}
+  }, 70);
+}
+(function watchFeedback(){
+  var fz = document.getElementById("feedback-zone");
+  if(!fz || typeof MutationObserver !== "function") return;
+  new MutationObserver(function(){
+    if(fz.innerHTML) scrollFeedbackIntoView();
+  }).observe(fz, {childList:true});
+})();
 
 /* "I don't understand" = pedido de ajuda, não é resposta: sem XP, sem
    erro no relatório, sem avançar a pergunta. Ajuda progressiva:
@@ -8101,7 +8181,30 @@ function submitAnswer(rawText){
     var recheck = promptNow ? analyzeAnswer(text, s, promptNow)
                             : analyzeAnswer(text, s, null);
     var filledPattern = /___|\s\/\s/.test(target) && promptNow && recheck.isCorrect;
-    if(filledPattern || (recheck.isCorrect && sim >= 0.55)){
+    /* palavra EXTRA fora da frase certa (ex.: repetir a frase
+       original errada, ou acrescentar "yesterday") não conta como
+       fixado, mesmo se a frase solta parecer gramatical */
+    function expandTokens(str){
+      var map = {"i'm":"i am","you're":"you are","he's":"he is","she's":"she is",
+        "it's":"it is","we're":"we are","they're":"they are","don't":"do not",
+        "doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not",
+        "isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not",
+        "i've":"i have","we've":"we have","they've":"they have","i'll":"i will",
+        "you'll":"you will","we'll":"we will","that's":"that is","there's":"there is"};
+      return normalizeForCompare(str).split(" ").filter(Boolean)
+        .map(function(w){ return map[w] || w; }).join(" ").split(" ").filter(Boolean);
+    }
+    var targetTokens = expandTokens(target);
+    var repeatTokens = expandTokens(text);
+    var targetBag = {};
+    targetTokens.forEach(function(w){ targetBag[w] = (targetBag[w]||0)+1; });
+    var extraWords = repeatTokens.filter(function(w){
+      if(targetBag[w] > 0){ targetBag[w]--; return false; }
+      return !/^(please|thanks|thank|you|ok|okay)$/.test(w);
+    });
+    var repeatOK = filledPattern ||
+      (recheck.isCorrect && sim >= 0.8 && extraWords.length === 0);
+    if(repeatOK){
       session.xp += 5;
       if(!isPreview()){ s.xp += 5; s.correctionsRepeated = (s.correctionsRepeated||0)+1; }
       persistStudent(); updateProgress();
@@ -8116,10 +8219,19 @@ function submitAnswer(rawText){
     } else {
       session.repeatTries++;
       var again = session.repeatTries < 2;
+      /* mostra exatamente o que ainda falta corrigir, sem XP até acertar */
+      var stillWrong = recheck.errors.slice(0,3).map(function(e){
+        return '<p class="explain">'+icon("i-bulb","sm")+' <b>Ainda falta corrigir:</b> '+e.explain+'</p>';
+      }).join("");
+      if(!stillWrong && extraWords.length)
+        stillWrong = '<p class="explain">'+icon("i-bulb","sm")+' <b>Ainda falta corrigir:</b> sobrou '+
+          (extraWords.length === 1 ? "a palavra" : "as palavras")+' <b>“'+esc(extraWords.join(" "))+
+          '”</b> — repete só a frase certa, sem acrescentar nada.</p>';
       $("feedback-zone").innerHTML = feedbackHTML("fix",
         icon("i-refresh")+" Quase! Ouça e tente de novo",
         '<p class="said-line"><span class="tag tag-you">Você disse</span>'+esc(prettySentence(text))+'</p>'+
         '<p class="said-line"><span class="tag tag-right">O certo é</span><span class="right">'+esc(target)+'</span></p>'+
+        stillWrong +
         '<div class="feedback-actions">'+
           '<button class="btn btn-primary btn-sm" id="fb-listen">'+icon("i-volume","sm")+' Ouvir a frase certa</button>'+
           '<button class="btn btn-ghost btn-sm" id="fb-continue">Continuar conversa '+icon("i-arrow","sm")+'</button>'+
