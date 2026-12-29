@@ -3150,12 +3150,39 @@ function collapseDoubleBe(sentence){
   }
   return out;
 }
+/* Grafia britânica/sinônimo equivalente não é erro: normaliza para
+   a forma do padrão da pergunta antes de ancorar, do mesmo jeito
+   que "dont"->"don't". Preserva maiúscula inicial ("Mum"->"Mother"). */
+function britToUs(us){
+  return function(m){ return /^[A-ZÀ-Þ]/.test(m) ? capFirst(us) : us; };
+}
 function analyzeAnswer(raw, student, prompt){
   var cleaned = raw.replace(/\s+/g," ").trim().replace(/[.]+$/,"")
     .replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't")
     .replace(/\bdidnt\b/gi,"didn't").replace(/\bcant\b/gi,"can't")
     .replace(/\bwont\b/gi,"won't").replace(/\bim\b/gi,"I'm")
-    .replace(/\bthats\b/gi,"that's").replace(/\bwhats\b/gi,"what's");
+    .replace(/\bthats\b/gi,"that's").replace(/\bwhats\b/gi,"what's")
+    .replace(/\bfavourites\b/gi,britToUs("favorites"))
+    .replace(/\bfavourite\b/gi,britToUs("favorite"))
+    .replace(/\bcolours\b/gi,britToUs("colors"))
+    .replace(/\bcolour\b/gi,britToUs("color"))
+    .replace(/\bmum's\b/gi,britToUs("mother's"))
+    .replace(/\bmums\b/gi,britToUs("mothers"))
+    .replace(/\bmum\b/gi,britToUs("mother"))
+    .replace(/\btravelling\b/gi,britToUs("traveling"))
+    .replace(/\btravelled\b/gi,britToUs("traveled"))
+    .replace(/\btravellers\b/gi,britToUs("travelers"))
+    .replace(/\btraveller\b/gi,britToUs("traveler"))
+    .replace(/\borganising\b/gi,britToUs("organizing"))
+    .replace(/\borganised\b/gi,britToUs("organized"))
+    .replace(/\borganise\b/gi,britToUs("organize"))
+    .replace(/\brealising\b/gi,britToUs("realizing"))
+    .replace(/\brealised\b/gi,britToUs("realized"))
+    .replace(/\brealise\b/gi,britToUs("realize"))
+    .replace(/\bcentre\b/gi,britToUs("center"))
+    .replace(/\btheatre\b/gi,britToUs("theater"))
+    .replace(/\bgrey\b/gi,britToUs("gray"))
+    .replace(/\bcheque\b/gi,britToUs("check"));
   /* Informação pessoal é blank livre: nome/cidade/dia/mês ganham
      maiúscula na exibição, sem virar "erro" por vocabulário pessoal. */
   cleaned = cleaned.replace(/\b(my name is|mother's name is|father's name is|her name is|his name is|favorite city is|i live in|i am from) ([a-zà-ÿ]+)/gi,
