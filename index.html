@@ -74,7 +74,7 @@ svg.ic.lg{width:30px;height:30px}
 .btn:active{transform:translateY(3px)}
 .btn-primary{background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--blue-dark)}
 .btn-primary:active{box-shadow:0 1px 0 var(--blue-dark)}
-.btn-green{background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-dark)}
+.btn-green{background:#357a02;color:#fff;box-shadow:0 5px 0 #2a6102}
 .btn-green:active{box-shadow:0 1px 0 var(--green-dark)}
 .btn-ghost{background:var(--card);color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
 .btn-ghost:active{box-shadow:0 1px 0 var(--line)}
@@ -93,7 +93,7 @@ svg.ic.lg{width:30px;height:30px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:2px solid var(--line);
   color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:800;font-size:.84rem}
 .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-weight:900;font-size:.8rem;color:#fff;background:var(--blue)}
-.badge.green{background:var(--green)} .badge.amber{background:#f59e0b} .badge.red{background:var(--red)}
+.badge.green{background:#357a02} .badge.amber{background:#b45309} .badge.red{background:#c81e1e}
 
 /* ---------- hero / home ---------- */
 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding:44px 0 30px}
@@ -440,6 +440,7 @@ footer.site a{color:var(--blue);font-weight:900}
     background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);
     border:2px solid var(--line);border-radius:19px;padding:8px;box-shadow:var(--shadow)}
   .type-row .input{border:0;box-shadow:none;padding:12px 10px;min-height:48px;background:transparent}
+  .type-row:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,105,255,.25)}
   .type-row .input:focus{box-shadow:none}
   .type-row .btn{flex:0 0 auto;padding:12px 18px;min-height:48px}
   .mic-help,.sr-notice,.iframe-notice{padding:15px 16px}
@@ -662,13 +663,13 @@ footer.site a{color:var(--blue);font-weight:900}
         <h2>Olá, aluno! 👋</h2>
         <p class="auth-sub" id="student-auth-sub">Seu perfil, XP e progresso ficam salvos na nuvem — entre de qualquer aparelho e continue de onde parou.</p>
         <div class="tabs" role="tablist">
-          <button class="tab active" id="tab-login" role="tab">Entrar</button>
-          <button class="tab" id="tab-register" role="tab">Criar perfil</button>
+          <button type="button" class="tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="student-login-form">Entrar</button>
+          <button type="button" class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="student-register-form" tabindex="-1">Criar perfil</button>
         </div>
         <div class="form-error hidden" id="student-auth-error" role="alert"></div>
         <div class="notice hidden" id="link-notice" role="status" style="margin-bottom:16px"></div>
 
-        <form id="student-login-form">
+        <form id="student-login-form" role="tabpanel" aria-labelledby="tab-login">
           <div class="field"><label for="login-email">E-mail</label>
             <input class="input" id="login-email" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
           <div class="field"><label for="login-pass">Senha</label>
@@ -676,15 +677,15 @@ footer.site a{color:var(--blue);font-weight:900}
           <button class="btn btn-green" type="submit" style="width:100%" id="student-login-btn">Entrar e praticar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
         </form>
 
-        <form id="student-register-form" class="hidden">
+        <form id="student-register-form" class="hidden" role="tabpanel" aria-labelledby="tab-register">
           <div class="field"><label for="reg-name">Seu nome</label>
             <input class="input" id="reg-name" type="text" autocomplete="name" required placeholder="Como a Flow deve te chamar?"></div>
           <div class="field"><label for="reg-email">E-mail</label>
             <input class="input" id="reg-email" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
           <div class="field"><label for="reg-pass">Crie uma senha</label>
             <input class="input" id="reg-pass" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo 6 caracteres"></div>
-          <div class="field"><label>Seu nível de inglês hoje</label>
-            <div class="level-pick" id="reg-level-pick"></div>
+          <div class="field"><label id="reg-level-label">Seu nível de inglês hoje</label>
+            <div class="level-pick" id="reg-level-pick" role="group" aria-labelledby="reg-level-label"></div>
             <p class="hint-text" id="reg-level-desc"></p>
           </div>
           <button class="btn btn-green" type="submit" style="width:100%" id="student-register-btn">Criar perfil e começar <svg class="ic sm"><use href="#i-arrow"/></svg></button>
@@ -806,8 +807,8 @@ footer.site a{color:var(--blue);font-weight:900}
           <div class="field" id="edit-pass-field"><label for="edit-pass" id="edit-pass-label">Senha</label>
             <input class="input" id="edit-pass" type="text" autocomplete="off" placeholder="Senha do aluno">
             <p class="hint-text" id="edit-pass-hint"></p></div>
-          <div class="field"><label>Nível do aluno</label>
-            <div class="level-pick" id="edit-level-pick"></div>
+          <div class="field"><label id="edit-level-label">Nível do aluno</label>
+            <div class="level-pick" id="edit-level-pick" role="group" aria-labelledby="edit-level-label"></div>
             <p class="hint-text" id="edit-level-desc"></p>
           </div>
           <div class="field">
@@ -853,7 +854,7 @@ footer.site a{color:var(--blue);font-weight:900}
         <h2 id="conv-title">Conversa</h2>
         <span class="badge" id="conv-level-badge">A1</span>
         <span style="margin-left:auto;display:flex;gap:8px">
-          <button class="tool-btn" id="sound-toggle" aria-pressed="true"></button>
+          <button type="button" class="tool-btn" id="sound-toggle" aria-pressed="true"><svg class="ic sm" aria-hidden="true"><use href="#i-volume"/></svg> Voz ligada</button>
         </span>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Progresso da sessão" id="progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -3081,6 +3082,42 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
   return {corrected:corrected, errors:errors};
 }
 
+var analyzeRevalidating = false;
+/* Dois verbos to be seguidos nunca acumulam: fica um só, o que
+   concorda com o sujeito ("she are is" -> is, "they is are" -> are,
+   "my favorite song is are" -> is, "there are is many" -> are).
+   Passado se qualquer um dos dois for was/were. */
+function collapseDoubleBe(sentence){
+  var out = String(sentence), prev = null, guard = 0;
+  while(prev !== out && guard++ < 5){
+    prev = out;
+    out = out.replace(/\b(am|is|are|was|were)\s+(am|is|are|was|were)\b/gi,
+      function(m, a, b, offset, str){
+        var past = /^(was|were)$/i.test(a) || /^(was|were)$/i.test(b);
+        var before = str.slice(0, offset).trim().toLowerCase()
+          .replace(/[^a-zà-ÿ'\s]/g, " ").split(/\s+/).filter(Boolean);
+        var subj = before[before.length-1] || "";
+        var after = (str.slice(offset + m.length).trim().split(/\s+/)[0] || "")
+          .toLowerCase().replace(/[^a-zà-ÿ']/g, "");
+        var pluralAfter = /^(many|two|three|four|five|six|seven|eight|nine|ten|people|children|men|women)$/.test(after) ||
+          (/s$/.test(after) && !/(ss|us|is)$/.test(after) &&
+           !/^(this|yes|bus|class|english)$/.test(after));
+        if(subj === "i") return past ? "was" : "am";
+        if(/^(you|we|they)$/.test(subj)) return past ? "were" : "are";
+        if(subj === "there")
+          return pluralAfter ? (past ? "were" : "are") : (past ? "was" : "is");
+        if(/^(he|she|it)$/.test(subj)) return past ? "was" : "is";
+        /* sujeito substantivo: plural com -s pede are/were, o resto is/was */
+        if(/s$/.test(subj) && !/(ss|us|is)$/.test(subj) &&
+           !/^(this|yes|bus|class|english|news)$/.test(subj))
+          return past ? "were" : "are";
+        return past ? "was" : "is";
+      });
+    out = out.replace(/\b(i'm|you're|he's|she's|it's|we're|they're)\s+(am|is|are|was|were)\b/gi,
+      function(m, c){ return c; });
+  }
+  return out;
+}
 function analyzeAnswer(raw, student, prompt){
   var cleaned = raw.replace(/\s+/g," ").trim().replace(/[.]+$/,"")
     .replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't")
@@ -3183,6 +3220,24 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\b(am|is|are|was|were|do|does|did|have|has|can|could|should|must|will|would|the|a|an) \1\b/gi,
     function(m,w){ return w; },
     "wordOrder","Palavra repetida: usa uma vez só.");
+  /* dois to be seguidos: substitui por um só concordante, nunca
+     acumula ("is are", "am is", "was were") em nenhuma estrutura */
+  (function(){
+    var collapsed = collapseDoubleBe(text);
+    if(collapsed !== text){
+      text = collapsed;
+      errors.push({cat:"verbTense",
+        explain:"Um verbo <b>to be</b> só, concordando com o sujeito: <b>My favorite song is…</b>, <b>I am happy</b> (nunca “is are” / “am is”)."});
+    }
+  })();
+  /* preposição dobrada: "from in Brazil", "go to in Santos" */
+  apply(/\b(from|to|near) (in|at)\b/gi,
+    function(m,prep){ return prep; },
+    "preposition","Uma preposição só: <b>from Brazil</b>, <b>to Santos</b> (sem in/at no meio).");
+  /* artigo não ganha maiúscula depois de preposição: "in A house" */
+  apply(/\b(in|at|from|to|near|with) (A|An)\b/gi,
+    function(m,prep,art){ return prep+" "+art.toLowerCase(); },
+    "wordOrder","Artigo no meio da frase é minúsculo: <b>in a house</b>.");
   /* idade / fome / sede — tradução literal do português */
   apply(/\bI have (\d{1,3}) years( old)?\b/gi, function(m,n){return "I am "+n+" years old";},
     "vocabulary","Idade em inglês usa o verbo <b>to be</b>: <b>I am 20 years old</b> (não “I have”).");
@@ -3253,8 +3308,17 @@ function analyzeAnswer(raw, student, prompt){
     "vocabulary","Basta <b>My name is…</b> (sem “called”).");
   apply(/^\s*name is ([A-ZÀ-Þ][a-zà-ÿ]+)\b/g, function(m,name){return " My name is "+name;},
     "missingVerb","Comece com <b>My name is…</b>");
-  apply(/\bmy favorite (\w+) are\b/gi, function(m,what){return "my favorite "+what.toLowerCase()+" is";},
-    "subjectVerb","<b>My favorite … is</b> (singular): o valor depois do <b>is</b> é livre.");
+  apply(/\b(my|your|his|her|our|their|mine|yours|hers|ours|theirs) favorite (\w+(?: \w+)?) (am|is|are|was|were)\b/gi,
+    function(m,poss,what,be){
+      var words = what.toLowerCase().split(" ");
+      if(/^(am|is|are|was|were|be)$/.test(words[words.length-1])) return m;
+      var last = words[words.length-1];
+      var plural = /s$/.test(last) && !/(ss|us|is)$/.test(last);
+      var past = /^(was|were)$/i.test(be);
+      var right = plural ? (past ? "were" : "are") : (past ? "was" : "is");
+      if(be.toLowerCase() === right) return m;
+      return poss+" favorite "+what.toLowerCase()+" "+right;
+    },"subjectVerb","Troca o verbo, nunca acumula dois: <b>My favorite song is…</b> (singular) / <b>My favorite songs are…</b> (plural). O valor depois do verbo é livre.");
   apply(/\brice and bean\b/gi, function(){return "rice and beans";},
     "plural","Arroz e feijão é <b>rice and beans</b> (beans com <b>s</b>).");
   apply(/\bI live (?:at|on) ([A-ZÀ-Þ][\wÀ-ÿ]*(?: [A-ZÀ-Þ][\wÀ-ÿ]*)*)/g, function(m,place){
@@ -4041,11 +4105,16 @@ function analyzeAnswer(raw, student, prompt){
     function(m,w){ return " I am "+w.toLowerCase(); },
     "missingVerb","Falta o sujeito: <b>I am…</b>");
 
-  /* auxiliar duplicado: "I am is happy" */
-  apply(/\b(am|is|are|was|were)\s+(am|is|are|was|were)\b/gi, function(m,a){ return a; },
-    "verbTense","Um verbo <b>to be</b> só: <b>I am happy</b> (não “I am is happy”).");
-  apply(/\b(i'm|you're|he's|she's|it's|we're|they're)\s+(am|is|are)\b/gi, function(m,c){ return c; },
-    "verbTense","Um verbo <b>to be</b> só na frase.");
+  /* auxiliar duplicado: "I am is happy" — fica um só, o concordante */
+  (function(){
+    var collapsed = collapseDoubleBe(text);
+    if(collapsed !== text){
+      text = collapsed;
+      if(!errors.some(function(e){ return /Um verbo <b>to be<\/b> só/.test(e.explain); }))
+        errors.push({cat:"verbTense",
+          explain:"Um verbo <b>to be</b> só, concordando com o sujeito: <b>I am happy</b> (nunca “am is” / “is are”)."});
+    }
+  })();
 
   /* BE no lugar do DO / be + verbo base: "I am like pizza", "She is go" */
   apply(/\b(I|you|he|she|it|we|they)\s+(am|is|are|was|were)\s+(\w+)\b/gi, function(m,subj,be,verb){
@@ -4304,12 +4373,17 @@ function analyzeAnswer(raw, student, prompt){
          !/^(work|name|family|morning|job|house|home|city|school|life|day)$/i.test(noun)) return m;
       return poss+" "+noun.toLowerCase()+" is "+adj.toLowerCase();
     },"missingVerb","Falta o verbo <b>is</b>: <b>My family is big</b>.");
-  apply(/\b(my favorite (?!is\b|was\b)\w+)\s+(\w+)\b/gi, function(m,subj,word){
+  apply(/\b((?:my|your|his|her|our|their|mine|yours|hers|ours|theirs) favorite (?!am\b|is\b|are\b|was\b|were\b)\w+)\s+(\w+)\b/gi, function(m,subj,word){
       var w = word.toLowerCase();
-      if(["is","was"].indexOf(w)>=0 || BASE_VERBS.indexOf(w)>=0) return m;
-      /* "my favorite weekend activity is…" — o is já vem depois */
+      /* já tem to be (certo ou errado): quem corrige é a concordância,
+         substituindo — inserir outro criaria "is are" */
+      if(["am","is","are","was","were","be","been"].indexOf(w)>=0 ||
+         BASE_VERBS.indexOf(w)>=0) return m;
+      /* "my favorite weekend activity is…" — o verbo já vem depois
+         do substantivo de duas palavras */
       var after = nextWord(arguments, m);
-      if(after === "is" || after === "was") return m;
+      if(["am","is","are","was","were"].indexOf(after)>=0) return m;
+      if(/favorite weekend$/i.test(subj) && w === "activity") return m;
       return subj+" is "+word;
     },"missingVerb","Falta o verbo <b>is</b>: <b>My favorite food is pizza</b>.");
   apply(/\bthere\s+(a|an)\b/gi, function(m,art){
@@ -4444,9 +4518,13 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\b(english|exercise|pizza|shopping|saturday|sunday|monday|tuesday|wednesday|thursday|friday|it) (are|am)\b/gi,
     function(m,subj){ return caseSubject(arguments, subj)+" is"; },
     "subjectVerb","Sujeito singular usa <b>is</b>: <b>English is…</b>, <b>pizza is…</b>");
-  apply(/\b(the beach|the mountains|online shopping|my favorite \w+|the most beautiful place|the funniest person) are\b/gi,
-    function(m,subj){ return /mountains/i.test(subj) ? m : caseSubject(arguments, subj)+" is"; },
-    "subjectVerb","Sujeito singular usa <b>is</b>.");
+  apply(/\b(the beach|the mountains|online shopping|my favorite \w+(?: \w+)?|the most beautiful place|the funniest person) are\b/gi,
+    function(m,subj){
+      if(/mountains/i.test(subj)) return m;
+      var last = subj.toLowerCase().split(" ").pop();
+      if(/s$/.test(last) && !/(ss|us|is)$/.test(last)) return m; /* songs are */
+      return caseSubject(arguments, subj)+" is";
+    },"subjectVerb","Sujeito singular usa <b>is</b> (plural, <b>are</b>: <b>my favorite songs are…</b>).");
   apply(/\b(hamburgers|clothes|people|parents|students|friends|products|mountains|shoes|books|cars|dogs|cats|brothers|sisters|children|men|women|teachers|movies|clothes) is\b/gi,
     function(m,subj){ return caseSubject(arguments, subj)+" are"; },
     "subjectVerb","Sujeito plural usa <b>are</b>: <b>hamburgers are…</b>, <b>people are…</b>");
@@ -4843,7 +4921,7 @@ function analyzeAnswer(raw, student, prompt){
       suspicious = "Faltou ligar as partes da frase com preposição: <b>a beach in my city</b>, <b>a park near my house</b>.";
     else if(/\bthere (is|are) (happy|tired|hungry|sad|ready|busy|sick|angry|afraid|beautiful|important|difficult|easy|fun|go|like|live|work|play|study|eat|drink|watch|travel|visit|buy|see|speak|read|write|run|walk|sleep|cook|dance|sing|teach|learn|help|want|need|love|hate|drive|come|listen|talk|look|feel|think|know)\b/i.test(text))
       suspicious = "Depois de <b>there is</b> vem um substantivo com artigo: <b>there is a beach in my city</b>.";
-    else if(/\s(a|an|the|to|in|on|at|with|for|from|of|my|your|our|their|and|but|because)\s*$/i.test(text.trim()) &&
+    else if(/\s(a|an|the|to|in|on|at|with|for|from|of|my|your|our|their|and|but|because)\s*$/.test(text.trim()) &&
             text.trim().split(/\s+/).length >= 3)
       suspicious = "A frase ficou cortada no final — completa com o lugar/coisa: <b>there is a beach in my city</b>.";
     else if(/\b(am|is|are|was|were) (very|really|so|too) (student|teacher|doctor|dog|cat|car|house|book|beach|park|school|city|friend|brother|sister|man|woman|boy|girl|child|person|job|problem|question|idea|thing)\b/i.test(text))
@@ -4945,6 +5023,31 @@ function analyzeAnswer(raw, student, prompt){
     corrected = anchored.corrected;
     errors = anchored.errors;
   }
+  /* Trava final: a frase-modelo exibida nunca carrega dois to be,
+     venha o acúmulo de onde vier (regra tardia, padrão, modelo). */
+  corrected = collapseDoubleBe(corrected);
+  /* Idempotência: a frase-modelo é revalidada como certa antes de
+     exibir. Se o conferidor ainda aponta erro nela e sabe corrigir,
+     adota a correção dele (sem blank/modelo com ___ e sem punir
+     resposta que já estava certa). */
+  if(!analyzeRevalidating && errors.length && corrected &&
+     !/___|\s\/\s/.test(corrected)){
+    for(var rv = 0; rv < 3; rv++){
+      analyzeRevalidating = true;
+      var recheck = analyzeAnswer(corrected, student, prompt);
+      analyzeRevalidating = false;
+      if(recheck.isCorrect) break;
+      var nextCorrected = collapseDoubleBe(recheck.corrected || "");
+      if(!nextCorrected || nextCorrected === corrected ||
+         /___|\s\/\s/.test(nextCorrected)) break;
+      corrected = nextCorrected;
+      recheck.errors.forEach(function(e){
+        if(!errors.some(function(x){ return x.explain === e.explain; }))
+          errors.push(e);
+      });
+    }
+    corrected = collapseDoubleBe(corrected);
+  }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
   /* XP de esforço só para tentativa relacionada à pergunta:
@@ -4998,7 +5101,7 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
-function icon(name,cls){ return '<svg class="ic '+(cls||"")+'"><use href="#'+name+'"/></svg>'; }
+function icon(name,cls){ return '<svg class="ic '+(cls||"")+'" aria-hidden="true" focusable="false"><use href="#'+name+'"/></svg>'; }
 function uid(){ return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function hashPw(pw){
   var h = 5381, s = "englishflow::"+pw;
@@ -5366,9 +5469,22 @@ function buildLevelPick(containerId, descId, current, onPick){
 /* ================= Auth do aluno ================= */
 $("tab-login").addEventListener("click", function(){ setAuthTab(true); });
 $("tab-register").addEventListener("click", function(){ setAuthTab(false); });
+/* teclado nas abas: setas/Home/End movem e ativam (padrão ARIA) */
+document.querySelector(".tabs").addEventListener("keydown", function(e){
+  if(["ArrowRight","ArrowLeft","Home","End"].indexOf(e.key) < 0) return;
+  e.preventDefault();
+  var login = e.key === "Home" ? true : e.key === "End" ? false
+    : !$("tab-login").classList.contains("active");
+  setAuthTab(login);
+  $(login ? "tab-login" : "tab-register").focus();
+});
 function setAuthTab(login){
   $("tab-login").classList.toggle("active", login);
   $("tab-register").classList.toggle("active", !login);
+  $("tab-login").setAttribute("aria-selected", login ? "true" : "false");
+  $("tab-register").setAttribute("aria-selected", login ? "false" : "true");
+  $("tab-login").tabIndex = login ? 0 : -1;
+  $("tab-register").tabIndex = login ? -1 : 0;
   $("student-login-form").classList.toggle("hidden", !login);
   $("student-register-form").classList.toggle("hidden", login);
   $("student-auth-error").classList.add("hidden");
@@ -7189,8 +7305,12 @@ $("edit-profile-btn").addEventListener("click", function(){
 });
 
 /* ================= Modal ================= */
+var lastModalFocus = null;
 function openModal(html){
-  $("modal-root").innerHTML = '<div class="modal-back" id="modal-back"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  lastModalFocus = document.activeElement;
+  $("modal-root").innerHTML = '<div class="modal-back" id="modal-back"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+html+'</div></div>';
+  var title = document.querySelector(".modal h3");
+  if(title) title.id = "modal-title";
   $("modal-back").addEventListener("click", function(e){ if(e.target.id==="modal-back") closeModal(); });
   document.querySelectorAll("[data-close-modal]").forEach(function(b){
     b.addEventListener("click", closeModal);
@@ -7198,9 +7318,22 @@ function openModal(html){
   var first = document.querySelector(".modal .input, .modal .btn");
   if(first) first.focus();
 }
-function closeModal(){ $("modal-root").innerHTML = ""; }
+function closeModal(){
+  if(!$("modal-root").innerHTML) return;
+  $("modal-root").innerHTML = "";
+  if(lastModalFocus && lastModalFocus.focus) lastModalFocus.focus();
+  lastModalFocus = null;
+}
 document.addEventListener("keydown", function(e){
-  if(e.key === "Escape") closeModal();
+  if(e.key === "Escape"){ closeModal(); return; }
+  if(e.key !== "Tab") return;
+  var modal = document.querySelector(".modal");
+  if(!modal) return;
+  var focusables = modal.querySelectorAll("button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex='-1'])");
+  if(!focusables.length){ e.preventDefault(); return; }
+  var firstEl = focusables[0], lastEl = focusables[focusables.length-1];
+  if(e.shiftKey && document.activeElement === firstEl){ e.preventDefault(); lastEl.focus(); }
+  else if(!e.shiftKey && document.activeElement === lastEl){ e.preventDefault(); firstEl.focus(); }
 });
 function confirmModal(title, body, confirmLabel, onConfirm){
   openModal('<h3>'+esc(title)+'</h3><p class="empty">'+body+'</p>'+
@@ -8131,21 +8264,44 @@ function buildQueue(student, themeId){
   return queue;
 }
 
+/* Valor curto e limpo para memória/follow-up/comentário: corta a
+   cláusula que vem depois ("Imagine because it makes me happy" ->
+   "Imagine"), rejeita valor que começa com verbo auxiliar ("are
+   Imagine" nunca vira nome de música) e valor longo demais. */
+function shortCleanValue(value, maxWords){
+  var v = String(value || "").replace(/[.?!]+$/,"").trim();
+  v = v.split(/\b(?:because|but|when|while|so that|and it|and i|and he|and she|and they|every day|every week|very much|a lot)\b/i)[0].trim();
+  v = v.replace(/\s+(?:in|on|at|to|from|with|for|of|and|the|a|an)$/i,"").trim();
+  if(!v) return null;
+  var words = v.split(/\s+/);
+  if(words.length > (maxWords || 6)) return null;
+  if(/^(am|is|are|was|were|be|been|do|does|did|have|has|not|no|yes)$/i.test(words[0]))
+    return null;
+  if(/\b(am|is|are|was|were)\s+(am|is|are|was|were)\b/i.test(v)) return null;
+  return v;
+}
 /* Memória da conversa: a Flow lembra o que o aluno disse */
 function extractMemory(text, memory){
   var t = " " + text + " ";
   var m;
   if((m = t.match(/\bmy name is ([A-Za-zÀ-ÿ]+)/i))) memory.name = capFirst(m[1].toLowerCase());
-  if((m = t.match(/\bi am from ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and |$)/i))) memory.from = m[1].trim();
-  if((m = t.match(/\bi live in ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and| with|$)/i))) memory.city = m[1].trim();
+  if((m = t.match(/\bi am from ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and |$)/i))){
+    var fromVal = shortCleanValue(m[1], 4); if(fromVal) memory.from = fromVal;
+  }
+  if((m = t.match(/\bi live in ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and| with|$)/i))){
+    var cityVal = shortCleanValue(m[1], 4); if(cityVal) memory.city = cityVal;
+  }
   if((m = t.match(/\bi am (\d{1,3}|[a-z]+(?:-[a-z]+)?) years? old/i))) memory.age = m[1];
   if(!memory.name && (m = t.match(/^\s*I am ([A-ZÀ-Þ][a-zà-ÿ]+)\.?\s*$/)) &&
      !/^(happy|tired|hungry|sad|ready|fine|good|busy|sick|angry|afraid|married|single|Brazilian)$/i.test(m[1]))
     memory.name = m[1];
-  if((m = t.match(/\bmy favorite (\w+) is ([A-Za-zÀ-ÿ ]+?)(?:\.|,|$)/i)))
-    memory.favorite = {what:m[1].toLowerCase(), value:m[2].trim()};
-  if((m = t.match(/\bi (?:really )?like ([A-Za-zÀ-ÿ ]+?)(?:\.|,| very much| a lot|$)/i)))
-    memory.likes = m[1].trim();
+  if((m = t.match(/\bmy favorite (\w+) is ([A-Za-zÀ-ÿ' ]+?)(?:\.|,|$)/i))){
+    var favVal = shortCleanValue(m[2], 6);
+    if(favVal) memory.favorite = {what:m[1].toLowerCase(), value:favVal};
+  }
+  if((m = t.match(/\bi (?:really )?like ([A-Za-zÀ-ÿ ]+?)(?:\.|,| very much| a lot|$)/i))){
+    var likeVal = shortCleanValue(m[1], 5); if(likeVal) memory.likes = likeVal;
+  }
   if((m = t.match(/\bi am an? (student|teacher|doctor|nurse|driver|engineer|cook|designer|manager|lawyer|singer|player|programmer|hairdresser|baker|salesperson|businessman|businesswoman|housewife|plumber|photographer|journalist|psychologist|veterinarian|firefighter|dentist|mechanic|farmer|pilot|writer|worker|artist|architect|electrician|actor|actress|author)\b/i)))
     memory.job = m[1].toLowerCase();
   if((m = t.match(/\bi have (\d+|one|two|three|four|five) (brothers?|sisters?|children|kids|dogs?|cats?)\b/i)))
@@ -8155,6 +8311,17 @@ function extractMemory(text, memory){
 function memoryFollowUp(student, memory){
   var g = student.grammar;
   function has(x){ return g.indexOf(x) >= 0; }
+  /* defesa: follow-up só usa valor curto e limpo, mesmo se a memória
+     tiver sido gravada por uma versão anterior */
+  memory = {
+    name: memory.name, age: memory.age, job: memory.job, family: memory.family,
+    city: shortCleanValue(memory.city, 4),
+    from: shortCleanValue(memory.from, 4),
+    likes: shortCleanValue(memory.likes, 5),
+    favorite: (memory.favorite && shortCleanValue(memory.favorite.value, 6))
+      ? {what: memory.favorite.what, value: shortCleanValue(memory.favorite.value, 6)}
+      : null
+  };
   if(memory.city && has("presentSimple") && has("prepositions"))
     return P(2,"You live in "+memory.city+". Do you like living there?",
       "Você mora em "+memory.city+". Gosta de morar lá?",
@@ -8183,7 +8350,9 @@ function memoryFollowUp(student, memory){
 }
 var REACTIONS = [
   [/\b(pizza|hamburger|burger|sushi|pasta|chocolate|cake|ice cream|barbecue|feijoada|rice and beans)\b/i,"Yummy!"],
-  [/\b(beach|sea|ocean)\b/i,"The beach! Lovely."],
+  [/\bdocumentary\b/i,"A documentary! Interesting."],
+  [/\bbeach\b/i,"The beach! Lovely."],
+  [/\b(sea|ocean)\b/i,"The ocean! Beautiful."],
   [/\b(music|song|sing|guitar|piano)\b/i,"Music! Great."],
   [/\b(soccer|football|basketball|volleyball)\b/i,"Sports! Nice."],
   [/\b(dog|cat|pet)\b/i,"How cute!"],
@@ -8210,8 +8379,10 @@ function personalReaction(text){
   if((m = text.match(/\bI live in ([A-ZÀ-Þ][\wÀ-ÿ]*(?: [A-ZÀ-Þ][\wÀ-ÿ]*)*)/)))
     return m[1].trim()+"! Nice place.";
   if((m = text.match(/\bmy favorite (\w+) is (.+?)\.?$/i)) &&
-     !/^(not|no)\b/i.test(m[2].trim()))
-    return capFirst(m[2].trim())+"! Great choice.";
+     !/^(not|no)\b/i.test(m[2].trim())){
+    var favShort = shortCleanValue(m[2], 6);
+    if(favShort) return capFirst(favShort)+"! Great choice.";
+  }
   if((m = text.match(/\bI am an? ([a-z]+(?: [a-z]+)?)\.?$/i)) &&
      /^(student|teacher|doctor|nurse|driver|engineer|cook|designer|manager|lawyer|singer|player|programmer|hairdresser|baker|salesperson|businessman|businesswoman|housewife|plumber|photographer|journalist|psychologist|veterinarian|firefighter|dentist|mechanic|farmer|pilot|writer|worker|artist|architect|electrician|actor|actress|author|police officer|english teacher)$/i.test(m[1]))
     return "A "+m[1].toLowerCase()+"! Interesting.";
