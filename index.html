@@ -1705,7 +1705,8 @@ var CONTRACTION_FLEX = [
   [/\bhaven't\b/gi,"(?:haven't|have not)"],[/\bhasn't\b/gi,"(?:hasn't|has not)"],
   [/\bwon't\b/gi,"(?:won't|will not)"],[/\bwouldn't\b/gi,"(?:wouldn't|would not)"],
   [/\bi'm not\b/gi,"(?:i'm not|i am not)"],[/\bi am not\b/gi,"(?:i am not|i'm not)"],
-  [/\bi'm\b/gi,"(?:i'm|i am)"],[/\bthere's\b/gi,"(?:there's|there is)"]
+  [/\bi'm\b/gi,"(?:i'm|i am)"],[/\bthere's\b/gi,"(?:there's|there is)"],
+  [/\bname is\b/gi,"(?:name is|name's)"],[/\bname's\b/gi,"(?:name's|name is)"]
 ];
 function literalToRe(lit){
   var alts = [];
@@ -1737,16 +1738,17 @@ var SLOT_SRC = {
   num: "(" + NUM_RE_SRC + ")",
   short: "([A-Za-zÀ-ÿ0-9]+(?: [A-Za-zÀ-ÿ0-9]+){0,3})",
   place: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,3})",
-  freq: "(every day|every week|every weekend|every month|every year|every morning|every night|always|usually|often|sometimes|never|rarely|twice a week|once a week|three times a week|two times a week|on weekends|at night|in the morning|in the afternoon|in the evening)"
+  freq: "(every day|every week|every weekend|every month|every year|every morning|every night|always|usually|often|sometimes|never|rarely|twice a week|once a week|three times a week|two times a week|on weekends|at night|in the morning|in the afternoon|in the evening)",
+  year: "((?:19|20)\\d\\d)"
 };
 function compileTemplate(t){
   if(t && typeof t === "object" && t.re)
     return {t:"", slots:[], re:new RegExp(t.re,"i"), reSearch:null, literalWords:99};
   var slots = [];
-  var parts = String(t).split(/(\{blank\}|\{name\}|\{num\}|\{short\}|\{place\}|\{freq\})/g);
+  var parts = String(t).split(/(\{blank\}|\{name\}|\{num\}|\{short\}|\{place\}|\{freq\}|\{year\})/g);
   var src = "";
   parts.forEach(function(part){
-    var m = part.match(/^\{(blank|name|num|short|place|freq)\}$/);
+    var m = part.match(/^\{(blank|name|num|short|place|freq|year)\}$/);
     if(m){ slots.push(m[1]); src += SLOT_SRC[m[1]]; }
     else src += literalToRe(part);
   });
@@ -1905,6 +1907,7 @@ function patternsFor(prompt){
     info.type = "favorite"; info.strict = true; info.what = m[1].trim();
     T = ["My favorite " + info.what + " is {blank}","My favorite is {blank}",
          "{blank} is my favorite " + info.what,"{blank} is my favorite",
+         "It is {blank}",
          "I like {blank}","I love {blank}","I really like {blank}","{short}"];
     info.display = "My favorite " + info.what + " is ___";
     info.fill = "My favorite " + info.what + " is {value}";
@@ -1929,14 +1932,16 @@ function patternsFor(prompt){
     info.type = "howManyHave"; info.strict = true;
     T = ["I have {num} brothers and {num} sisters","I have {num} sisters and {num} brothers",
          "I have {num} brothers","I have {num} sisters","I have {num}",
-         "I don't have any {blank}","I have no {blank}",
+         "I don't have any {blank}","I have no {blank}","I am an only child",
          "{num} brothers and {num} sisters","{num} brothers","{num} sisters","{num}"];
     info.display = "I have ___ brothers and ___ sisters";
     info.explain = "O padrão é <b>I have ___ brothers and ___ sisters</b> (os números são os seus).";
   }
   else if(/how many people are there/.test(ql)){
     info.type = "howManyThere"; info.strict = true;
-    T = ["There are {num} people in my family","There are {blank}","{num} people","{num}"];
+    T = ["There are {num} people in my family","There are {blank}",
+         "{num} people live in my family","We are {num} people in my family",
+         "{num} people","{num}"];
     info.display = "There are ___ people in my family";
     info.fill = "There are {value} people in my family";
     info.explain = "O padrão é <b>There are ___ people in my family</b>.";
@@ -1961,12 +1966,17 @@ function patternsFor(prompt){
   }
   else if(m = ql.match(/what time do you (get up|start work|\w+)/)){
     info.type = "whatTime"; info.strict = true; info.verb = m[1];
-    T = ["At {blank}","{num} o'clock","At {num} o'clock","{num}"];
+    T = ["At {blank}","{num} o'clock","At {num} o'clock","{num}",
+         "I " + m[1] + " at {blank}"];
+    if(m[1] === "start work") T.push("I start at {blank}");
     info.explain = "Horário usa <b>at</b>: <b>at seven o'clock</b> (a hora é a sua).";
   }
   else if(m = ql.match(/how long have you (\w+)/)){
     info.type = "howLong"; info.strict = true; info.verb = m[1];
-    T = ["For {num} years","For {num} year","Since {blank}","{num} years","For {blank}"];
+    T = ["For {num} years","For {num} year","Since {blank}","{num} years","For {blank}",
+         "I have " + m[1] + " here since {year}","I have " + m[1] + " since {year}",
+         "I have " + m[1] + " in {blank} since {year}",
+         "I have " + m[1] + " at {blank} since {year}"];
     info.explain = "Duração usa <b>have + particípio + for</b>: <b>I have " + m[1] + " here for ___ years</b>.";
   }
   else if(m = ql.match(/is there an? (\w+) (near|in) your (house|city)/)){
@@ -2919,7 +2929,7 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
         explain:"A pergunta é <b>com que frequência</b> — responde com <b>every day</b>, <b>sometimes</b>, <b>never</b>… Padrão: <b>" + info.display + "</b>."}]};
   }
   if(info.yesNo && errors.length === 0 && isValueFragment(orig) &&
-     !literalPatternMatch(orig, info) &&
+     !literalPatternMatch(orig, info) && !matchPatterns(orig, info) &&
      !/\b(every|always|usually|often|sometimes|never|home|work|school|morning|night|today|now)\b/i.test(String(orig))){
     return {corrected:modelForPrompt(prompt, info, orig),
       errors:[{cat:"pattern",
@@ -3006,6 +3016,13 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
     }
     var fm = corrected.match(/\bmy favorite(?: \w+)? is (.+?)\.?$/i);
     if(fm && !favoriteValueOK(info, fm[1])){
+      return {corrected:modelForPrompt(prompt, info, orig),
+        errors:mergeErrors(errors, [{cat:"pattern",
+          explain:"Essa frase não responde à pergunta. Tenta assim: <b>" +
+            info.display + "</b> — completa com a sua informação e repete comigo."}])};
+    }
+    var im = corrected.match(/^it(?:'s| is) (.+?)\.?$/i);
+    if(im && !favoriteValueOK(info, im[1])){
       return {corrected:modelForPrompt(prompt, info, orig),
         errors:mergeErrors(errors, [{cat:"pattern",
           explain:"Essa frase não responde à pergunta. Tenta assim: <b>" +
