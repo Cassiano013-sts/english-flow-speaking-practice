@@ -1276,6 +1276,7 @@ var ERROR_CATEGORIES = {
   comparative:"Comparativos", wordOrder:"Ordem das palavras", question:"Formação de perguntas",
   falseFriend:"Falsos cognatos", vocabulary:"Vocabulário / expressão", missingVerb:"Verbo faltando",
   uncountable:"Incontáveis (much/many)", pattern:"Padrão de resposta",
+  capitalization:"Maiúsculas (nome, cidade, I)",
   gerund:"Gerund & Infinitive (-ing / to)", other:"Outros"
 };
 
@@ -1871,6 +1872,11 @@ function nameSlotValid(v){
     if(SLOT_AUX[x] || TITLE_WORDS[x] || JOB_WORDS[x] || ADJ_WORDS[x]) return false;
     if(BASE_VERBS.indexOf(x) >= 0) return false;
     if(/^(i|you|he|she|it|we|they|my|your|his|her|our|their|the|a|an|name|favorite|yes|no|not|never|very|really|so|too|much|many|more|most|just|also|only|even|still|already|yet|please|thanks|thank|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$/.test(x)) return false;
+    /* conjunção/preposição dentro do slot é fronteira de cláusula,
+       nunca parte do nome: "Pedro and I live in Santos" não é um
+       nome de 6 palavras — o nome é Pedro, o resto é cláusula
+       extra. (Palavra única "Or"/"So" continua podendo ser nome.) */
+    if(w.length > 1 && /^(and|but|because|or|in|from|at|with|for|of|to|near|on|by|about)$/.test(x)) return false;
     if(NATIONALITY_RE.test(x)) return false;
     if(/\d/.test(x)) return false;
   }
@@ -1977,7 +1983,14 @@ var SLOT_SRC = {
   freq: "(every day|every week|every weekend|every month|every year|every morning|every night|always|usually|often|sometimes|never|rarely|seldom|hardly ever|frequently|occasionally|generally|normally|regularly|twice a week|once a week|three times a week|two times a week|twice per week|once per week|two times per week|three times per week|four times per week|five times per week|two times per month|three times per month|on the weekend|at the weekend|on weekends|at weekends|on weekdays|weekdays|at night|in the morning|in the afternoon|in the evening)",
   year: "((?:19|20)\\d\\d)"
 };
-function compileTemplate(t){
+function slotSource(kind, limit){
+  if(!limit || (kind !== "name" && kind !== "short" && kind !== "place"))
+    return SLOT_SRC[kind];
+  var word = kind === "name" ? "[A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*" :
+             kind === "short" ? "[A-Za-zÀ-ÿ0-9]+" : "[A-Za-zÀ-ÿ]+";
+  return "(" + word + "(?: " + word + "){0," + Math.max(0, limit - 1) + "})";
+}
+function compileTemplate(t, slotLimit){
   if(t && typeof t === "object" && t.re)
     return {t:"", slots:[], re:new RegExp(t.re,"i"), reSearch:null, literalWords:99};
   var slots = [];
@@ -1985,7 +1998,7 @@ function compileTemplate(t){
   var src = "";
   parts.forEach(function(part){
     var m = part.match(/^\{(blank|name|num|short|place|freq|year)\}$/);
-    if(m){ slots.push(m[1]); src += SLOT_SRC[m[1]]; }
+    if(m){ slots.push(m[1]); src += slotSource(m[1], slotLimit); }
     else src += literalToRe(part);
   });
   var startsSlot = /^\{/.test(t);
@@ -2005,7 +2018,7 @@ function compileTemplate(t){
      "I am 30 years" continuar sendo corrigido, não aceito.
      {blank} já é guloso e não ganha sufixo. */
   var suffix = "";
-  if(!endsSlot && !endsAux && !startsSlot && !bareYesNo)
+  if(!endsSlot && !endsAux && !bareYesNo)
     suffix = "(?:\\s+.+|\\s*[,.;]\\s*.+)?";
   else if(endSlot && endSlot !== "blank")
     suffix = "(?:\\s*[,.;]\\s*.+|\\s+(?:and|but|because|so)\\b.*)?";
@@ -2017,17 +2030,39 @@ function compileTemplate(t){
   };
 }
 function templateMatch(compiled, text){
-  var m = compiled.re.exec(text);
-  if(!m && compiled.reSearch && compiled.literalWords >= 2)
-    m = compiled.reSearch.exec(text);
-  if(!m) return false;
-  for(var i=0;i<compiled.slots.length;i++){
-    var v = m[i+1] || "", kind = compiled.slots[i];
-    if(kind === "name" && !nameSlotValid(v)) return false;
-    if((kind === "short" || kind === "place") && !shortSlotValid(v)) return false;
-    if(kind === "blank" && !blankSlotValid(v)) return false;
+  function tryMatch(c){
+    var m = c.re.exec(text);
+    if(!m && c.reSearch && c.literalWords >= 2)
+      m = c.reSearch.exec(text);
+    if(!m) return null;
+    for(var i=0;i<c.slots.length;i++){
+      var v = m[i+1] || "", kind = c.slots[i];
+      if(kind === "name" && !nameSlotValid(v)) return false;
+      if((kind === "short" || kind === "place") && !shortSlotValid(v)) return false;
+      if(kind === "blank" && !blankSlotValid(v)) return false;
+    }
+    return true;
   }
-  return true;
+  var first = tryMatch(compiled);
+  if(first !== false) return !!first;
+  /* Slot guloso engoliu a cláusula extra e a validação rejeitou:
+     "My name is Pedro and I live in Santos and I am a teacher" —
+     o slot capturou "Pedro and I live in Santos" (termina bem
+     antes do segundo "and", então a regex casa) e o nome válido
+     curto nunca era tentado. Re-tenta com o slot limitado a
+     1, 2, 3… palavras: o menor slot que ainda casa a frase
+     inteira (extra incluída) é o valor do aluno; a cláusula
+     extra continua extra, nunca vira parte do valor. */
+  if(!compiled.t || !compiled.slots.some(function(k){
+       return k === "name" || k === "short" || k === "place"; }))
+    return false;
+  compiled.variants = compiled.variants || {};
+  for(var limit = 1; limit <= 5; limit++){
+    if(!compiled.variants[limit])
+      compiled.variants[limit] = compileTemplate(compiled.t, limit);
+    if(tryMatch(compiled.variants[limit])) return true;
+  }
+  return false;
 }
 function matchPatternTemplate(text, info){
   if(!info || !text) return null;
@@ -2127,7 +2162,7 @@ function patternsFor(prompt){
          /* negativa + afirmativa responde: "My mother's name is
             not Ana, it is Priscilla" — nunca inverter a negativa
             sozinha para afirmativa com o nome negado */
-         {re:"^(?:my " + m[1] + "'s name|her name|his name) (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's|her name is|his name is) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}$"}];
+         {re:"^(?:my " + m[1] + "'s name|her name|his name) (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's|her name is|his name is) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}(?:\\s*[,.;]\\s*.+|\\s+(?:and|but|because|so)\\b.*)?$"}];
     info.display = "My " + m[1] + "'s name is ___";
     info.fill = "My " + m[1] + "'s name is {value}";
     info.explain = "Para dizer o nome, usa o possessivo <b>'s</b>: <b>My " + m[1] +
@@ -2137,7 +2172,7 @@ function patternsFor(prompt){
   else if(/what is your name/.test(ql)){
     info.type = "ownName"; info.strict = true;
     T = ["My name is {name}","I am {name}","I am called {name}","{name} is my name","{name}",
-         {re:"^my name (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}$"}];
+         {re:"^my name (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}(?:\\s*[,.;]\\s*.+|\\s+(?:and|but|because|so)\\b.*)?$"}];
     info.display = "My name is ___";
     info.fill = "My name is {value}";
     info.explain = "O padrão é <b>My name is ___</b> — completa com o seu nome.";
@@ -2153,7 +2188,7 @@ function patternsFor(prompt){
   else if(/where are you from/.test(ql)){
     info.type = "from"; info.strict = true;
     T = ["I am from {blank}","I come from {blank}","From {place}","{short}",
-         {re:"^i am (brazilian|american|english|portuguese|spanish|french|italian|japanese|chinese|german|korean|mexican|argentinian|canadian|australian|indian|russian)$"}];
+         {re:"^i am (brazilian|american|english|portuguese|spanish|french|italian|japanese|chinese|german|korean|mexican|argentinian|canadian|australian|indian|russian)(?:\\s*[,.;]\\s*.+|\\s+(?:and|but|because|so)\\b.*)?$"}];
     info.display = "I am from ___";
     info.fill = "I am from {value}";
     info.explain = "Origem usa <b>I am from ___</b> — a cidade/país é o seu, só muda a estrutura.";
@@ -2439,7 +2474,7 @@ function patternsFor(prompt){
     seen[k] = true;
     return true;
   });
-  info.compiled = info.templates.map(compileTemplate);
+  info.compiled = info.templates.map(function(t){ return compileTemplate(t); });
   if(!info.display){
     /* sim/não e escolha mostram os dois padrões (sim e não, ou as
        duas opções), nunca só o afirmativo/primeira opção */
@@ -2555,16 +2590,97 @@ function typeRelevant(orig, info){
 }
 
 /* Extrai o VALOR do aluno (nome, número, comida...) para montar a
-   frase do padrão com a informação dele — nunca um valor-modelo. */
-function extractNameValue(orig){
-  var seqs = orig.match(/[A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*(?: (?:de|da|do|das|dos|e|van|von|der|di|del) [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*| [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*){0,5}/g) || [];
-  for(var i=seqs.length-1;i>=0;i--){
+   frase do padrão com a informação dele — nunca um valor-modelo.
+   O valor é ANCORADO na cláusula que responde à pergunta
+   ("my name is Pedro and I live in Santos…" -> Pedro): cláusula
+   posterior (live in Santos, favorite food is pizza) nunca
+   fornece o valor do slot, e valor inválido na âncora
+   ("my name is beautiful and I live in Santos") não cai para a
+   cidade da cláusula seguinte. */
+function extractNameValue(orig, info){
+  var t = String(orig || "").trim().replace(/[.?!]+$/, "");
+  var type = info && info.type;
+  var BOUNDARY = /^(and|but|because|so|or|i|you|he|she|it|we|they|is|are|am|was|were|isn't|aren't|wasn't|weren't|live|lives|lived|like|likes|love|loves|work|works|worked|study|studies|studied|has|have|had|do|does|did|can|could|will|would|should|must|in|from|at|with|for|of|to|near|very|really|now|today|yesterday|tomorrow|my|your|his|her|our|their|the|a|an|this|that|there|here|when|where|why|how|who|which|not|no|never|please|thanks|thank)$/;
+  function trimValue(capture){
+    if(capture == null) return null;
+    var words = String(capture).trim().split(/\s+/), out = [];
+    for(var i = 0; i < words.length && out.length < 6; i++){
+      var raw = words[i], low = raw.toLowerCase().replace(/[^a-zà-ÿ'-]/g, "");
+      if(!low) break;
+      if(BOUNDARY.test(low)) break;
+      out.push(raw.replace(/[,.;:!?]+$/, ""));
+      if(/[,.;:!?]$/.test(raw)) break;
+    }
+    while(out.length > 1 && TITLE_WORDS[out[0].toLowerCase()]) out.shift();
+    if(!out.length || !nameSlotValid(out.join(" "))) return null;
+    return capName(out.join(" "));
+  }
+  function anchored(re){
+    var m = t.match(re);
+    return m ? {found:true, value:trimValue(m[1])} : null;
+  }
+  var hit = null, who = info && info.who;
+  if(type === "nameOf" && who){
+    hit = (/\bname\s+(?:is\s+not|isn't)\b/i.test(t)
+        ? anchored(new RegExp("\\b(?:it is|it's|her name is|his name is)\\s+(.+)$", "i")) : null) ||
+      anchored(new RegExp("\\b(?:my\\s+)?" + who + "(?:'s|s)?\\s+name\\s+(?:is|are|am|was|were)\\s+(?:an?\\s+)?(.+)$", "i")) ||
+      anchored(/\b(?:her|his|she|he)\s+name\s+(?:is|are|am|was|were)\s+(?:an?\s+)?(.+)$/i) ||
+      anchored(new RegExp("\\bname\\s+of\\s+my\\s+" + who + "\\s+(?:is|are|am|was|were)\\s+(?:an?\\s+)?(.+)$", "i")) ||
+      anchored(new RegExp("\\b(?:my\\s+)?" + who + "\\s+name\\s+(.+)$", "i")) ||
+      anchored(new RegExp("\\bmy\\s+" + who + "\\s+(?:is|are|am|was|were)\\s+(?:an?\\s+)?(.+)$", "i")) ||
+      anchored(new RegExp("^(?:my\\s+)?" + who + "\\s+(.+)$", "i"));
+    if(hit) return hit.value;
+    /* nome de outra pessoa não é o valor desta pergunta */
+    if(/\bname\s+(?:is|are|am|was|were)\b/i.test(t)) return null;
+  } else if(type === "ownName"){
+    hit = (/\bname\s+(?:is\s+not|isn't)\b/i.test(t)
+        ? anchored(/\b(?:it is|it's)\s+(.+)$/i) : null) ||
+      anchored(/\b(?:my|i|me)\s+name\s+(?:is|are|am|was|were)\s+(?:an?\s+)?(.+)$/i) ||
+      anchored(/(?:^|[.;,]\s*|\b(?:and|but|because|so)\s+)name\s+(?:is|are|am|was|were)\s+(?:an?\s+)?(.+)$/i) ||
+      anchored(/\bi\s+am\s+called\s+(.+)$/i) ||
+      anchored(/\b(?:i\s+am|i'm)\s+(.+)$/i);
+    if(hit) return hit.value;
+    var seg = t.split(/\s+(?:and|but|because|so)\s+|[,.;]\s*/i);
+    for(var s = 0; s < seg.length; s++){
+      var mm = seg[s].match(/^(.+?)\s+is\s+my\s+name$/i);
+      if(mm) return trimValue(mm[1]);
+    }
+    if(/\bname\s+(?:is|are|am|was|were)\b/i.test(t)) return null;
+  } else if(type === "from"){
+    hit = anchored(/\b(?:i\s+am|i'm|i\s+come|come|comes)\s+from\s+(?:the\s+)?(.+)$/i) ||
+      anchored(/(?:^|[.;,]\s*|\b(?:and|but|because|so)\s+)from\s+(?:the\s+)?(.+)$/i) ||
+      anchored(/\b(?:live|lives|lived)\s+in\s+(?:the\s+)?(.+)$/i) ||
+      anchored(/\b(?:i\s+am|i'm)\s+(.+)$/i);
+    if(hit) return hit.value;
+  } else {
+    hit = anchored(/\bname\s+(?:is|are|am|was|were)\s+(?:an?\s+)?(.+)$/i) ||
+      anchored(/\b(?:i\s+am|i'm)\s+(.+)$/i);
+    if(hit && hit.value) return hit.value;
+  }
+  /* valor solto no começo, com cláusula extra depois ("Pedro and
+     I live in Santos") ou valor solto inteiro ("Pedro Henrique") */
+  var bare = t.match(/^(.+?)(?:\s+(?:and|but|because|so)\s+(?:i|you|he|she|it|we|they|my|your|his|her|our|their|there)\b|[,.;]\s+.+)$/i);
+  if(bare){
+    var bv = trimValue(bare[1]);
+    if(bv) return bv;
+    if(type === "ownName" || type === "nameOf") return null;
+  }
+  if(slotWords(t).length <= 6){
+    var whole = trimValue(t);
+    if(whole) return whole;
+  }
+  if(type === "ownName" || type === "nameOf") return null;
+  /* sem âncora (origem/lugar): primeira sequência própria da
+     frase, nunca a última — a última costuma ser de outra
+     cláusula ("from Brazil and I live in Santos" -> Brazil) */
+  var seqs = t.match(/[A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*(?: (?:de|da|do|das|dos|e|van|von|der|di|del) [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*| [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*){0,5}/g) || [];
+  for(var i = 0; i < seqs.length; i++){
     var words = seqs[i].split(/\s+/);
     while(words.length && TITLE_WORDS[words[0].toLowerCase()]) words.shift();
     if(words.length && nameSlotValid(words.join(" "))) return capName(words.join(" "));
   }
-  var w = slotWords(orig);
-  for(var j=w.length-1;j>=0;j--){
+  var w = slotWords(t);
+  for(var j = 0; j < w.length; j++){
     if(nameSlotValid(w[j]) && !/^(yes|no)$/.test(w[j])) return capName(w[j]);
   }
   return null;
@@ -2580,9 +2696,12 @@ function extractPatternValue(orig, info){
        !/,\s*(?:it is|it's|her name is|his name is)\b/i.test(t) &&
        !/\bname\s+(?:is\s+not|isn't)\b[^,]*\b(?:it is|it's)\b/i.test(t))
       return null;
-    if(!/\b(name|mother|father|brother|sister|friend|teacher|son|daughter|husband|wife|is|am)\b/i.test(t) && w.length > 3) return null;
-    if(/\b(like|love|live|work|study|eat|drink|play|watch|travel|want|need)\b/i.test(t) && !/\bname\b/i.test(t)) return null;
-    return extractNameValue(t);
+    /* cláusula extra válida não desqualifica a resposta: o valor
+       vem ancorado na cláusula do nome ("I am Pedro and I live in
+       Santos and I am a teacher" -> Pedro), nunca da cláusula
+       posterior. Sem âncora de nome, extractNameValue devolve
+       null e o modelo sai com blank. */
+    return extractNameValue(t, info);
   }
   if(info.type === "favorite" || info.type === "dreamJob"){
     if(m = t.match(/\b(?:like|love|prefer)\s+(.+)$/i)){
@@ -2610,7 +2729,7 @@ function extractPatternValue(orig, info){
   }
   if(info.type === "from"){
     if(/\b(from|am|come|comes|live|lives)\b/i.test(t) || w.length <= 4){
-      var name = extractNameValue(t);
+      var name = extractNameValue(t, info);
       if(name) return name;
       var rest2 = w.filter(function(x){
         return !/^(i|am|is|are|from|come|live|in|the|a|an|yes|no)$/.test(x);
@@ -2824,10 +2943,14 @@ function patternNearMiss(cleaned, prompt, info){
       return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "missingVerb");
   }
   if(info.type === "from"){
-    if(m = t.match(/^i am ([A-ZÀ-Þ][a-zà-ÿ]+(?: [A-ZÀ-Þ][a-zà-ÿ]+){0,2})$/)){
+    /* lugar ancorado logo depois do "I am", cláusula extra depois
+       preservada inteira: "I am Santos and I live in Brazil…"
+       -> "I am from Santos and I live in Brazil…" (nunca o lugar
+       da cláusula posterior no lugar do primeiro) */
+    if(m = t.match(/^[Ii] am ([A-ZÀ-Þ][a-zà-ÿ]+(?: (?:de|da|do|das|dos|e) [A-ZÀ-Þ][a-zà-ÿ]+| [A-ZÀ-Þ][a-zà-ÿ]+){0,2})(\s*[,.;]\s*.+|\s+(?:and|but|because|so)\b.+)?$/)){
       var place = m[1], low = place.toLowerCase();
       if(!ADJ_WORDS[low] && !JOB_WORDS[low] && !NATIONALITY_RE.test(low))
-        return done("I am from " + capName(place), info.explain, "preposition");
+        return done("I am from " + capName(place) + (m[2] || ""), info.explain, "preposition");
     }
   }
   if(info.type === "job"){
@@ -3279,6 +3402,36 @@ function invalidAnswerExplain(orig, prompt, info){
   return null;
 }
 
+/* Cauda de cláusulas extras da frase já corrigida palavra por
+   palavra ("…and I live in Santos and I am a teacher",
+   ". She lives in Santos", ", and it is very good"): quando a
+   frase é convertida para o padrão da pergunta com o valor do
+   aluno, a cauda vai junto — informação extra válida nunca é
+   cortada. Só vale quando a cláusula principal (antes da cauda)
+   contém o valor, para não duplicar cláusula de outra parte. */
+function extraClauseTail(corrected, filled, value){
+  var text = String(corrected || "").trim().replace(/[.]+$/, "");
+  if(!text || !filled) return "";
+  var valueWord = String(value || "").toLowerCase().split(/\s+/)[0];
+  var re = /(\s*[,;]\s+|\s+)(and|but|because|so)\s+(?=(?:i|you|he|she|it|we|they|my|your|his|her|our|their|there)\b|[A-ZÀ-Þ][a-zà-ÿ]+\s+(?:is|are|was|were|has|have|lives|works|studies)\b|(?:very|really|so)\s+[a-zà-ÿ]+\b)|\s*[.;]\s+(?=[A-ZÀ-Þ])/gi;
+  var m;
+  while((m = re.exec(text))){
+    var head = text.slice(0, m.index).toLowerCase();
+    if(valueWord && head.indexOf(valueWord) < 0) continue;
+    var tail;
+    if(m[2]){
+      var conj = m[2].toLowerCase();
+      var rest = text.slice(m.index + m[0].length);
+      tail = (/[,;]/.test(m[1]) ? ", " : " ") + conj + " " + rest;
+    } else {
+      tail = ". " + text.slice(m.index + m[0].length);
+    }
+    if(filled.toLowerCase().indexOf(tail.trim().toLowerCase()) >= 0) return "";
+    return tail;
+  }
+  return "";
+}
+
 function patternPostCheck(orig, corrected, errors, prompt, info){
   if(!info) return {corrected:corrected, errors:errors};
   var invalid = invalidAnswerExplain(orig, prompt, info);
@@ -3461,16 +3614,15 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
   if(info.strict){
     if(value){
       var filled = fillPattern(info, value, orig);
-      /* cláusula extra válida ("…, and it is very good") não é
-         cortada na conversão para o padrão da pergunta */
+      /* cláusulas extras válidas ("…and I live in Santos and I am
+         a teacher", "…, and it is very good") não são cortadas na
+         conversão para o padrão da pergunta, em nenhum tipo */
       var extraOK = /^(favorite|from|dreamJob)$/.test(info.type);
-      var extraClause = extraOK
-        ? String(corrected).match(/(?:,\s+|\s+)(and it is .+?)\.?$/i) : null;
-      if(filled && extraClause && !/and it is/i.test(filled))
-        filled += ", " + extraClause[1];
+      var tail = filled ? extraClauseTail(corrected, filled, value) : "";
+      if(filled && tail) filled += tail;
       /* predicado curto solto ("Pizza is very delicious") também
          sobrevive como cláusula extra do padrão */
-      var extraPred = extraOK && !extraClause && slotWords(corrected).length <= 6
+      var extraPred = extraOK && !tail && slotWords(corrected).length <= 6
         ? String(corrected).match(/\bis ((?:very|really|so) [a-zà-ÿ]+(?: and (?:very |really |so )?[a-zà-ÿ]+)?)\.?$/i)
         : null;
       if(filled && extraPred && filled.toLowerCase().indexOf(extraPred[1].toLowerCase()) < 0)
@@ -3485,6 +3637,7 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
   }
   if(value && slotWords(orig).length <= 6){
     var filled2 = fillPattern(info, value, orig);
+    if(filled2) filled2 += extraClauseTail(corrected, filled2, value);
     if(filled2 && filled2.toLowerCase() !== corrected.toLowerCase().replace(/[.]+$/,""))
       return {corrected:prettySentence(filled2),
         errors:mergeErrors(errors, [{cat:info.cat || "pattern", explain:info.explain}])};
@@ -3583,7 +3736,7 @@ function analyzeAnswer(raw, student, prompt){
      priscilla silva", "my name is not pedro" -> Pedro, nunca
      "Not pedro") */
   cleaned = normalizePersonNames(cleaned);
-  cleaned = cleaned.replace(/\b(favorite city is|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
+  cleaned = cleaned.replace(/\b(favorite city (?:is|are|was|were)|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
       if(/^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really)$/i.test(word)) return m;
       return prefix + " " + capFirst(word);
@@ -3756,6 +3909,21 @@ function analyzeAnswer(raw, student, prompt){
     "vocabulary","<b>Disagree</b> já é verbo: <b>I disagree</b> (sem “am”).");
   apply(/\bI have (a )?doubt\b/gi, function(){return "I have a question";},
     "falseFriend","“Dúvida” em aula é <b>question</b>: <b>I have a question</b>. <b>Doubt</b> é incerteza profunda.");
+  /* reported speech: say não leva a pessoa direto ("said me"),
+     quem leva é tell ("told me"); said vai sem pessoa ("said
+     that…") ou com to ("said to me that…"). "Her" só entra
+     antes de to/that, para não quebrar o possessivo ("said her
+     car was red"). E tell leva a pessoa sem to antes dela
+     ("told to me" -> "told me"). */
+  apply(/\bsaid (me|him|us|them)\b/gi, function(m,pron){
+      return (/^S/.test(m) ? "Told " : "told ") + pron.toLowerCase();
+    },"vocabulary","<b>Say</b> não leva a pessoa direto: com pessoa, usa <b>tell</b> — <b>told me</b> (não “said me”). <b>Said</b> vai sem pessoa (<b>said that…</b>) ou com <b>to</b> (<b>said to me that…</b>).");
+  apply(/\bsaid her (?=(?:to|that)\b)/gi, function(m){
+      return /^S/.test(m) ? "Told her " : "told her ";
+    },"vocabulary","<b>Say</b> não leva a pessoa direto: com pessoa, usa <b>tell</b> — <b>told her</b> (não “said her”). <b>Said</b> vai sem pessoa (<b>said that…</b>) ou com <b>to</b> (<b>said to her that…</b>).");
+  apply(/\btold to (me|him|her|us|them|you)\b/gi, function(m,pron){
+      return (/^T/.test(m) ? "Told " : "told ") + pron.toLowerCase();
+    },"vocabulary","<b>Tell</b> leva a pessoa direto, sem <b>to</b> antes dela: <b>told me to…</b> (não “told to me”).");
 
   /* ===== Informação pessoal = blank livre =====
      Nome, idade, cidade, profissão, comida/cor favorita, familiar/pet,
@@ -3850,7 +4018,7 @@ function analyzeAnswer(raw, student, prompt){
       return "I live in "+place;
     },"preposition","Cidade/país usa <b>in</b>: <b>I live in Santos</b> (a cidade é a sua — só muda a preposição).");
   apply(/\bI live ([A-ZÀ-Þ][\wÀ-ÿ]*(?: [A-ZÀ-Þ][\wÀ-ÿ]*)*)/g, function(m,place){
-      if(/^(with|in|at|on|near|now|today)$/i.test(place)) return m;
+      if(/^(with|in|at|on|near|now|today|anywhere|somewhere|everywhere|nowhere)$/i.test(place)) return m;
       return "I live in "+place;
     },"preposition","Cidade usa <b>in</b>: <b>I live in Santos</b>.");
   apply(/\b(wake up|get up) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*$/gi,
@@ -4755,7 +4923,10 @@ function analyzeAnswer(raw, student, prompt){
     "preposition","Em casa é <b>at home</b>: <b>I live at home</b>.");
   apply(/\b(live|lives|lived|stay|stays|stayed) ([a-zà-ÿ]+)\b/gi, function(m,verb,word){
       var w = word.toLowerCase();
-      if(/^(in|at|on|near|with|by|for|here|there|home|alone|together|now|today|tomorrow|yesterday|and|but|very|really|always|usually|often|sometimes|never|every|close|far|downtown|upstairs|downstairs|outside|inside|abroad|happily|well|better|long|anymore)$/.test(w)) return m;
+      /* anywhere/somewhere/everywhere/nowhere são advérbios: sem
+         preposição e sem maiúscula ("live anywhere", "live
+         somewhere quiet" já estão certos) */
+      if(/^(in|at|on|near|with|by|for|here|there|home|alone|together|now|today|tomorrow|yesterday|and|but|very|really|always|usually|often|sometimes|never|every|close|far|downtown|upstairs|downstairs|outside|inside|abroad|happily|well|better|long|anymore|anywhere|somewhere|everywhere|nowhere)$/.test(w)) return m;
       if(BASE_VERBS.indexOf(w) >= 0) return m;
       if(new RegExp("^("+ADJ+")$").test(w)) return m;
       return verb+" in "+capFirst(w);
@@ -5260,7 +5431,7 @@ function analyzeAnswer(raw, student, prompt){
       return "my name was";
     },"subjectVerb","Você usou <b>were</b>, mas <b>name</b> é singular: no passado troca <b>were</b> por <b>was</b> — <b>My name was…</b> (não falta verbo, é trocar o verbo).");
   apply(/\bmy name\s+([A-Za-zÀ-ÿ]+(?:'[a-z]+)?)\b/gi, function(m,name){
-      if(/^(is|isn't|was|wasn't|are|am|were|aren't|weren't)$/i.test(name)) return m;
+      if(/^(is|isn't|was|wasn't|are|am|were|aren't|weren't|and|but|because|so|or|i|you|he|she|it|we|they|in|from|at|with|for|of|to|very|really|now|today|please|thanks)$/i.test(name)) return m;
       return "my name is "+name;
     },"missingVerb","Falta o <b>is</b>: <b>My name is…</b>");
 
@@ -5284,9 +5455,12 @@ function analyzeAnswer(raw, student, prompt){
       if(BASE_VERBS.indexOf(v)<0) return m;
       return "would like to "+v;
     },"gerund","<b>Would like</b> pede <b>to</b> + verbo: <b>I would like to travel</b>.");
-  /* take up + atividade: take up to dance / take up dance -> dancing */
-  apply(/\btake up\s+(?:to\s+)?(\w+)\b/gi, function(m,verb){
+  /* take up + atividade: take up to dance / take up swim -> dancing/swimming.
+     "take up dance" (sem to) fica: dance ali é substantivo, hobby
+     válido igual a yoga/chess — só o "to dance" vira dancing */
+  apply(/\btake up\s+(to\s+)?(\w+)\b/gi, function(m,to,verb){
       var v = verb.toLowerCase();
+      if(!to && v==="dance") return m;
       if(BASE_VERBS.indexOf(v)<0) return m;
       return "take up "+ingOf(v);
     },"gerund","Depois de <b>take up</b> a atividade ganha <b>-ing</b>: <b>take up dancing</b>.");
@@ -5465,11 +5639,38 @@ function analyzeAnswer(raw, student, prompt){
       if(!base || base === verb.toLowerCase()) return m;
       return modal+" "+base;
     },"verbTense","Depois de <b>can/will/would/should</b>, o verbo fica na forma base, sem <b>-s</b>: <b>I would go</b>, <b>she should be</b>.");
-  apply(/\b(going to|want to|wants to|need to|needs to|like to|have to|has to|plan to) (\w+)\b/gi, function(m,aux,verb){
-      var base = baseFromSForm(verb);
-      if(!base || base === verb.toLowerCase()) return m;
+  /* depois de going to / want to / would like to… o verbo fica na
+     forma base: -s, passado e -ing voltam à base ("going to
+     bought/studied" -> buy/study, "want to studying" -> study).
+     Lugar sem verbo fica ("going to school/the beach"), e o "to"
+     preposição de "look forward to seeing" / "used to working"
+     não está na lista, então o -ing certo não é tocado */
+  apply(/\b(going to|would like to|want to|wants to|need to|needs to|like to|likes to|love to|hate to|prefer to|have to|has to|had to|plan to|plans to|try to|tries to|hope to|hopes to|decide to|learn to) (\w+)\b/gi, function(m,aux,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)>=0) return m;
+      var base = baseFromSForm(v);
+      if(!base && IRREGULAR_PAST[v]) base = IRREGULAR_PAST[v];
+      if(!base && WRONG_PAST[v]) base = IRREGULAR_PAST[WRONG_PAST[v]];
+      if(!base) base = {gone:"go",eaten:"eat",seen:"see",done:"do",taken:"take",
+        written:"write",spoken:"speak",drunk:"drink",broken:"break",chosen:"choose",
+        driven:"drive",forgotten:"forget",given:"give",grown:"grow",known:"know",
+        ridden:"ride",sung:"sing",swum:"swim",worn:"wear",begun:"begin",flown:"fly",
+        drawn:"draw",fallen:"fall",been:"be"}[v];
+      if(!base && /ing$/.test(v) && v.length>4){
+        var stem = v.slice(0,-3);
+        var cand = [stem, stem+"e", stem.slice(0,-1), v.replace(/ying$/,"ie")];
+        for(var i=0;i<cand.length;i++)
+          if(BASE_VERBS.indexOf(cand[i])>=0){ base = cand[i]; break; }
+      }
+      if(!base && /ed$/.test(v) && v.length>3){
+        var stem2 = v.replace(/ied$/,"y").replace(/ed$/,"");
+        var cand2 = [stem2, stem2+"e", stem2.slice(0,-1)];
+        for(var j=0;j<cand2.length;j++)
+          if(BASE_VERBS.indexOf(cand2[j])>=0){ base = cand2[j]; break; }
+      }
+      if(!base || base === v) return m;
       return aux+" "+base;
-    },"verbTense","Depois de <b>going to / want to</b>, o verbo fica na forma base, sem <b>-s</b>: <b>I am going to eat</b>.");
+    },"verbTense","Depois de <b>going to / want to</b>, o verbo fica na forma base, sem <b>-s</b>, sem passado e sem <b>-ing</b>: <b>I am going to eat</b>.");
   apply(/\b(don't|doesn't|didn't|do not|does not|did not) (\w+)\b/gi, function(m,aux,verb){
       var base = baseFromSForm(verb);
       if(!base || base === verb.toLowerCase()) return m;
@@ -5604,9 +5805,37 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\bspend time (my|your|his|her|our|their)\b/gi,
     function(m,poss){ return "spend time with "+poss.toLowerCase(); },
     "preposition","Passar tempo com alguém é <b>spend time with</b>: <b>with my family</b>.");
-  apply(/\bif (it|you|he|she|we|they|i) will (rain|feel|study|practice|work|travel|come|go)\b/gi,
-    function(m,subj,verb){ return "if "+subj.toLowerCase()+" "+(verb.toLowerCase()==="rain" ? "rains" : verb.toLowerCase()); },
+  /* first conditional: na parte do if não vai will nem would —
+     o verbo fica no presente simples (he/she/it ganha -s), com
+     will na oração principal. "would like" educado fica, e a
+     second conditional ("If I had…, I would…") não tem will */
+  function ifPresentForm(subj, verb){
+    var s = subj.toLowerCase(), v = verb.toLowerCase();
+    if(v !== "be" && BASE_VERBS.indexOf(v)<0) return null;
+    if(v === "be") return beFor(s);
+    return /^(he|she|it)$/.test(s) ? thirdPerson(v) : v;
+  }
+  apply(/\bif (it|you|he|she|we|they|i) will (\w+)\b/gi,
+    function(m,subj,verb){
+      var form = ifPresentForm(subj, verb);
+      if(!form) return m;
+      return "if "+subj.toLowerCase()+" "+form;
+    },
     "verbTense","Na parte do <b>if</b> (first conditional), o verbo fica no presente: <b>If it rains, I will…</b>");
+  apply(/\bif (it|you|he|she|we|they|i) would (\w+)\b/gi,
+    function(m,subj,verb){
+      if(verb.toLowerCase() === "like") return m; /* would like educado */
+      var form = ifPresentForm(subj, verb);
+      if(!form) return m;
+      /* só com will na oração principal: sem will pode ser
+         hipótese/second conditional, que não se mexe aqui */
+      var str = String(arguments[arguments.length-1]);
+      var offset = arguments[arguments.length-2];
+      var rest = str.slice(0, offset) + " " + str.slice(offset + m.length);
+      if(!/\bwill\b/i.test(rest)) return m;
+      return "if "+subj.toLowerCase()+" "+form;
+    },
+    "verbTense","Na parte do <b>if</b> (first conditional) não vai <b>would</b> — o verbo fica no presente: <b>If I study hard, I will…</b>");
   /* profissão sem artigo depois de be/as */
   apply(new RegExp("\\b(be|become|as) ("+JOBS+")\\b","gi"), function(m,prep,job){
       if(articleWouldHitProperName(arguments,m,job)) return m;
@@ -5690,6 +5919,15 @@ function analyzeAnswer(raw, student, prompt){
        !/\b(every day|usually|always|often|never|sometimes)\b/i.test(text)){
       apply(new RegExp("\\b(I|you|we|they)\\s+("+V+")\\b","gi"), function(m,subj,verb){
           if(precededBy(arguments, AUX_BEFORE.concat(["to"]))) return m;
+          /* cláusula extra com sujeito repetido mantém o tempo
+             dela: "I slept well and I live in Santos and I am a
+             teacher" — só a cláusula principal responde ao did */
+          var off1 = arguments[arguments.length-2], str1 = arguments[arguments.length-1];
+          var before1 = (typeof off1 === "number" && typeof str1 === "string")
+            ? str1.slice(0, off1).trim() : "";
+          if(/\b(and|but|because|so)$/i.test(before1)) return m;
+          if(/[.;]/.test(before1) &&
+             /\b(didn't|did|was|were|had)\b|\w+ed\b/i.test(before1)) return m;
           /* "I hope so / I think so" é presente de verdade, não vira passado */
           if(/^(hope|think)$/i.test(verb) && nextWord(arguments, m) === "so") return m;
           return subj+" "+pastOf(verb.toLowerCase());
@@ -5698,6 +5936,10 @@ function analyzeAnswer(raw, student, prompt){
     /* pergunta "What were you doing?" pede was/were + -ing */
     if(/\b(was|were)\b[^?]*\b\w+ing\b/i.test(effectiveQuestion(prompt.q)) && errors.length===0){
       apply(/\b(I|you|he|she|it|we|they)\s+(am|is|are)\s+(\w+ing)\b/gi, function(m,subj,be,verb){
+          var off2 = arguments[arguments.length-2], str2 = arguments[arguments.length-1];
+          var before2 = (typeof off2 === "number" && typeof str2 === "string")
+            ? str2.slice(0, off2).trim() : "";
+          if(/\b(and|but|because|so)$/i.test(before2)) return m;
           return subj+" "+wasFor(subj)+" "+verb.toLowerCase();
         },"verbTense","A pergunta é sobre o passado em andamento: <b>I was sleeping</b>.");
     }
@@ -5905,7 +6147,7 @@ function analyzeAnswer(raw, student, prompt){
         var last = gateLastWord(before);
         if(before.trim().split(/\s+/).length < 3) return m;
         if(!gateHasFiniteVerb(before)) return m;
-        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|me|him|us|them|you|it|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
           return m;
         /* complemento do objeto é certo: "I like my coffee very hot" */
         if(/^(hot|cold|clean|ready)$/i.test(adj) &&
@@ -5929,7 +6171,9 @@ function analyzeAnswer(raw, student, prompt){
         if(!/\b(am|is|are|was|were|live|lives|lived)\b/i.test(before)) return m;
         if(/\b(like|likes|want|wants|keep|keeps|make|makes|prefer|prefers)\b/i.test(before))
           return m;
-        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|make|makes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|me|him|us|them|you|it|years|year|most|more|less|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+        /* adjetivo depois de somewhere/anywhere… é certo:
+           "live somewhere quiet" não vira frase nova */
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|make|makes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|years|year|most|more|less|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
           return m;
         if(/\byears?\s*$/i.test(before.trim())) return m;
         return ", and " + tailPronoun(before, adj) + " " +
@@ -6087,6 +6331,30 @@ function analyzeAnswer(raw, student, prompt){
       });
     }
     corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
+  }
+  /* Maiúsculas ensinadas junto da correção (nome de pessoa,
+     cidade/país e o pronome I), sem punir caixa sozinha: resposta
+     falada/digitada toda em minúsculas e certa continua certa
+     (transcrição de áudio não tem caixa); havendo correção, a
+     explicação de maiúsculas entra palavra por palavra. */
+  if(errors.length && corrected && !/___/.test(corrected)){
+    var capExamples = [], capSeen = {};
+    var capRe = /\b(name is|i am|i'm|live in|lives in|lived in|from|favorite city is|in|to) ([a-zà-ÿ]+)/gi, capM;
+    while((capM = capRe.exec(raw))){
+      var capWord = capM[2];
+      if(capWord !== capWord.toLowerCase()) continue;
+      if(/^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really|school|work|home|house|class|bed|night|morning|afternoon|evening|english|portuguese)$/.test(capWord)) continue;
+      var capFixed = capFirst(capWord);
+      if(corrected.indexOf(capFixed) >= 0 && !capSeen[capFixed]){
+        capSeen[capFixed] = 1; capExamples.push(capFixed);
+      }
+    }
+    if(/\bi\b/.test(raw) && /\bI\b/.test(corrected) && !capSeen.I)
+      capExamples.push("I");
+    if(capExamples.length)
+      errors.push({cat:"capitalization",
+        explain:"Maiúsculas: nome de pessoa, cidade/país e o pronome <b>I</b> sempre com maiúscula — <b>" +
+          capExamples.join("</b>, <b>") + "</b>."});
   }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
