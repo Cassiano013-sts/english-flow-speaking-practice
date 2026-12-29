@@ -1359,6 +1359,138 @@ function prettySentence(s){
   return s;
 }
 
+/* Nomes próprios conhecidos (países/cidades) ganham maiúscula — e
+   o acento certo — na frase exibida, mesmo quando o resto da frase
+   está errado ("I is from brazil and i lives in sao paulo" nunca
+   vira modelo com "brazil"/"sao paulo" minúsculos sem acento).
+   É normalização de exibição, igual à maiúscula de nome/cidade:
+   não vira "erro" novo nem muda o valor que o aluno disse. */
+var PROPER_PLACES = [
+  ["sao jose do rio preto","São José do Rio Preto"],
+  ["sao bernardo do campo","São Bernardo do Campo"],
+  ["sao jose dos campos","São José dos Campos"],
+  ["mato grosso do sul","Mato Grosso do Sul"],
+  ["rio grande do norte","Rio Grande do Norte"],
+  ["rio grande do sul","Rio Grande do Sul"],
+  ["ribeirao preto","Ribeirão Preto"],
+  ["belo horizonte","Belo Horizonte"],
+  ["rio de janeiro","Rio de Janeiro"],
+  ["espirito santo","Espírito Santo"],
+  ["santa catarina","Santa Catarina"],
+  ["minas gerais","Minas Gerais"],
+  ["mato grosso","Mato Grosso"],
+  ["santo andre","Santo André"],
+  ["porto alegre","Porto Alegre"],
+  ["campo grande","Campo Grande"],
+  ["joao pessoa","João Pessoa"],
+  ["sao vicente","São Vicente"],
+  ["porto velho","Porto Velho"],
+  ["dominican republic","Dominican Republic"],
+  ["united kingdom","United Kingdom"],
+  ["united states","United States"],
+  ["great britain","Great Britain"],
+  ["south africa","South Africa"],
+  ["new zealand","New Zealand"],
+  ["costa rica","Costa Rica"],
+  ["puerto rico","Puerto Rico"],
+  ["south korea","South Korea"],
+  ["san francisco","San Francisco"],
+  ["los angeles","Los Angeles"],
+  ["boa vista","Boa Vista"],
+  ["rio branco","Rio Branco"],
+  ["sao paulo","São Paulo"],
+  ["sao luis","São Luís"],
+  ["praia grande","Praia Grande"],
+  ["new york","New York"],
+  ["las vegas","Las Vegas"],
+  ["florianopolis","Florianópolis"],
+  ["uberlandia","Uberlândia"],
+  ["itanhaem","Itanhaém"],
+  ["mongagua","Mongaguá"],
+  ["peruibe","Peruíbe"],
+  ["guaruja","Guarujá"],
+  ["cubatao","Cubatão"],
+  ["goiania","Goiânia"],
+  ["brasilia","Brasília"],
+  ["maceio","Maceió"],
+  ["cuiaba","Cuiabá"],
+  ["macapa","Macapá"],
+  ["vitoria","Vitória"],
+  ["belem","Belém"],
+  ["maua","Mauá"],
+  ["manaus","Manaus"],
+  ["curitiba","Curitiba"],
+  ["campinas","Campinas"],
+  ["guarulhos","Guarulhos"],
+  ["osasco","Osasco"],
+  ["sorocaba","Sorocaba"],
+  ["bertioga","Bertioga"],
+  ["teresina","Teresina"],
+  ["aracaju","Aracaju"],
+  ["brazil","Brazil"],
+  ["portugal","Portugal"],
+  ["spain","Spain"],
+  ["france","France"],
+  ["italy","Italy"],
+  ["germany","Germany"],
+  ["japan","Japan"],
+  ["mexico","Mexico"],
+  ["argentina","Argentina"],
+  ["canada","Canada"],
+  ["australia","Australia"],
+  ["india","India"],
+  ["russia","Russia"],
+  ["england","England"],
+  ["scotland","Scotland"],
+  ["ireland","Ireland"],
+  ["wales","Wales"],
+  ["korea","Korea"],
+  ["america","America"],
+  ["chile","Chile"],
+  ["peru","Peru"],
+  ["colombia","Colombia"],
+  ["venezuela","Venezuela"],
+  ["uruguay","Uruguay"],
+  ["paraguay","Paraguay"],
+  ["bolivia","Bolivia"],
+  ["ecuador","Ecuador"]
+];
+/* cidade/país de uma palavra que também é palavra comum ou
+   sobrenome: só ganha maiúscula em contexto de lugar
+   ("from santos", "live in lisbon", "go to china") */
+var PROPER_PLACES_CONTEXT = {
+  santos:"Santos", salvador:"Salvador", fortaleza:"Fortaleza",
+  recife:"Recife", natal:"Natal", palmas:"Palmas",
+  lisbon:"Lisbon", lisboa:"Lisboa", london:"London", paris:"Paris",
+  madrid:"Madrid", rome:"Rome", berlin:"Berlin", tokyo:"Tokyo",
+  miami:"Miami", orlando:"Orlando", china:"China", turkey:"Turkey"
+};
+function properPlacePattern(key){
+  return key.split("").map(function(c){
+    if(c === " ") return "\\s+";
+    if(c === "a") return "[aáàâã]";
+    if(c === "e") return "[eéê]";
+    if(c === "i") return "[ií]";
+    if(c === "o") return "[oóôõ]";
+    if(c === "u") return "[uú]";
+    if(c === "c") return "[cç]";
+    return c;
+  }).join("");
+}
+function normalizeProperPlaces(s){
+  var out = String(s == null ? "" : s);
+  PROPER_PLACES.forEach(function(pair){
+    out = out.replace(new RegExp("\\b" + properPlacePattern(pair[0]) + "\\b", "gi"),
+      pair[1]);
+  });
+  out = out.replace(/\b(from|in|to|near|at|visit|visiting|visited|go to|going to|went to|travel to|traveling to|move to|moved to|live in|lives in|lived in) ([a-zà-ÿ]+)/gi,
+    function(m, prefix, word){
+      var hit = PROPER_PLACES_CONTEXT[word.toLowerCase()];
+      return hit ? prefix + " " + hit : m;
+    });
+  return out;
+}
+
 /* Apóstrofo curvo do teclado do celular (’ ‘ ` ´) é o mesmo
    apóstrofo reto ('): normaliza logo na entrada, antes de
    qualquer análise de padrão — "I’m", "name’s", "isn’t" e
@@ -2363,6 +2495,11 @@ function extractPatternValue(orig, info){
         return !/^(my|your|his|her|our|their|favorite|is|are|was|the|a|an|i|like|love|really|very|much|job|dream)$/.test(x) &&
                whatWords.indexOf(x) < 0;
       });
+      /* adjetivo solto no final é trecho sem verbo, não parte do
+         valor: "pizza delicious" -> valor "pizza" */
+      if(rest.length > 1 &&
+         /^(delicious|beautiful|good|great|nice|fun|interesting|popular|wonderful|amazing|big|small|expensive|cheap|difficult|easy|happy|kind|healthy|strong|funny|boring|exciting|calm|clean|quiet|lovely|pretty|cool|safe)$/.test(rest[rest.length-1]))
+        rest.pop();
       if(rest.length && rest.length <= 4 && shortSlotValid(rest.join(" "))){
         var val = rest.join(" ");
         if(info.what && /city|store|song|subject/.test(info.what)) val = capName(val);
@@ -2372,7 +2509,7 @@ function extractPatternValue(orig, info){
     return null;
   }
   if(info.type === "from"){
-    if(/\b(from|am|come|live)\b/i.test(t) || w.length <= 4){
+    if(/\b(from|am|come|comes|live|lives)\b/i.test(t) || w.length <= 4){
       var name = extractNameValue(t);
       if(name) return name;
       var rest2 = w.filter(function(x){
@@ -3190,6 +3327,18 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
         explain:"Essa frase não responde à pergunta. Tenta com este padrão: <b>" +
           info.display + "</b> — completa com a sua informação e repete comigo."}]};
   }
+  /* horário não é adjetivo solto: "very good" nunca vira
+     "I start work at very good" — mostra o padrão com blank */
+  if(info.type === "whatTime" &&
+     (/\bat (very|really|so) [a-zà-ÿ]+\.?$/i.test(String(corrected)) ||
+      /^\s*(very|really|so) [a-zà-ÿ]+\s*$/i.test(String(orig)))){
+    return {corrected:modelForPrompt(prompt, info, orig),
+      errors:mergeErrors(errors.filter(function(e){
+        return !/Mantive o que você disse/.test(e.explain);
+      }), [{cat:"pattern",
+        explain:"A pergunta é <b>que horas</b> — responde com o horário: <b>" +
+          info.display + "</b>."}])};
+  }
   if(matchPatterns(corrected, info)) return {corrected:corrected, errors:errors};
   if(matchPatterns(orig, info)){
     /* a resposta já batia no padrão: só desfaz artigo inserido antes
@@ -3205,6 +3354,20 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
   if(info.strict){
     if(value){
       var filled = fillPattern(info, value, orig);
+      /* cláusula extra válida ("…, and it is very good") não é
+         cortada na conversão para o padrão da pergunta */
+      var extraOK = /^(favorite|from|dreamJob)$/.test(info.type);
+      var extraClause = extraOK
+        ? String(corrected).match(/(?:,\s+|\s+)(and it is .+?)\.?$/i) : null;
+      if(filled && extraClause && !/and it is/i.test(filled))
+        filled += ", " + extraClause[1];
+      /* predicado curto solto ("Pizza is very delicious") também
+         sobrevive como cláusula extra do padrão */
+      var extraPred = extraOK && !extraClause && slotWords(corrected).length <= 6
+        ? String(corrected).match(/\bis ((?:very|really|so) [a-zà-ÿ]+(?: and (?:very |really |so )?[a-zà-ÿ]+)?)\.?$/i)
+        : null;
+      if(filled && extraPred && filled.toLowerCase().indexOf(extraPred[1].toLowerCase()) < 0)
+        filled += ", and it is " + extraPred[1];
       if(filled) return {corrected:prettySentence(filled),
         errors:mergeErrors(errors, [{cat:info.cat || "pattern", explain:info.explain}])};
     }
@@ -3303,13 +3466,17 @@ function analyzeAnswer(raw, student, prompt){
     .replace(/\bgrey\b/gi,britToUs("gray"))
     .replace(/\bcheque\b/gi,britToUs("check"));
   /* Informação pessoal é blank livre: nome/cidade/dia/mês ganham
-     maiúscula na exibição, sem virar "erro" por vocabulário pessoal. */
-  cleaned = cleaned.replace(/\b(my name is|mother's name is|father's name is|her name is|his name is|favorite city is|i live in|i am from) ([a-zà-ÿ]+)/gi,
+     maiúscula na exibição, sem virar "erro" por vocabulário pessoal.
+     País/cidade conhecido ganha maiúscula e acento mesmo com o
+     verbo errado ao redor ("I is from brazil", "i lives in sao
+     paulo" -> Brazil / São Paulo no modelo). */
+  cleaned = normalizeProperPlaces(cleaned);
+  cleaned = cleaned.replace(/\b(my name is|mother's name is|father's name is|her name is|his name is|favorite city is|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
       if(/^(the|a|an|my|your|his|her|our|their|this|that)$/i.test(word)) return m;
       return prefix + " " + capFirst(word);
     });
-  cleaned = cleaned.replace(/\b(i live in [A-Za-zÀ-ÿ]+|i am from [A-Za-zÀ-ÿ]+) ([a-zà-ÿ]+)/gi,
+  cleaned = cleaned.replace(/\b((?:i|he|she|they|we|you) (?:live|lives|lived) in [A-Za-zÀ-ÿ]+|i (?:am|is|are) from [A-Za-zÀ-ÿ]+|i'm from [A-Za-zÀ-ÿ]+) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
       if(/^(with|and|near|now|today|because|but|very|de|da|do|das|dos|e)$/i.test(word)) return m;
       if(/\b(a|an|the)$/i.test(prefix)) return m;
@@ -3327,6 +3494,11 @@ function analyzeAnswer(raw, student, prompt){
     function(m,word,offset,str){
       var before = str.slice(0, offset).trim();
       if(!before || /[.!?]$/.test(before)) return m;
+      /* parte de nome próprio fica: "New York City", "Mexico City" */
+      if(/^(City|Town|Place|School|Street|Park|Beach)$/.test(word) &&
+         /[A-ZÀ-Þ][a-zà-ÿ]+$/.test(before) &&
+         !/\b(Yes|No|My|The|This|That|His|Her|Their|Our|Your|Favorite)$/.test(before))
+        return m;
       return word.toLowerCase();
     });
   /* Correção ancorada no padrão da pergunta: deformação perto do
@@ -5487,6 +5659,141 @@ function analyzeAnswer(raw, student, prompt){
         if(/^(school|bus|coffee|birthday)$/i.test(noun)) return m;
         return noun.toLowerCase()+" in the "+place.toLowerCase();
       },"preposition","Dois substantivos soltos não formam frase: falta a preposição — <b>a beach in the city</b>.");
+    /* ===== Trecho final sem verbo não é frase certa =====
+       "...sao paulo city very good", "...pizza very delicious",
+       "...Santos very good": o trecho solto no final ganha verbo e
+       vira frase completa, mantendo as palavras do aluno — nunca
+       fica grudado na frase-modelo como se estivesse certo. */
+    var TAIL_ADJ = "good|great|nice|beautiful|delicious|fun|interesting|important|big|small|popular|wonderful|amazing|difficult|easy|expensive|cheap|happy|tired|hungry|thirsty|sad|busy|kind|healthy|strong|funny|boring|exciting|calm|clean|quiet|lovely|pretty|cool|safe|new|hot|cold|ready|sick|angry|afraid|proud|shy|glad|sorry";
+    var TAIL_COORD = "( and (?:very |really |so )?(?:" + TAIL_ADJ + "))?";
+    function gateBefore(args, m){
+      var offset = args[args.length-2], str = args[args.length-1];
+      return (typeof offset === "number" && typeof str === "string")
+        ? str.slice(0, offset) : "";
+    }
+    function gateLastWord(s){
+      var w = String(s).trim().toLowerCase().replace(/[^a-zà-ÿ'\s]/g," ")
+        .split(/\s+/).filter(Boolean);
+      return w[w.length-1] || "";
+    }
+    function gateHasFiniteVerb(s){
+      if(/\b(am|is|are|was|were|be|been|do|does|did|have|has|had|can|could|should|must|will|would|live|lives|lived|like|likes|liked|love|loves|loved|work|works|worked|study|studies|studied|play|plays|played|watch|watches|watched|eat|eats|ate|drink|drinks|drank|go|goes|went|come|comes|came|speak|speaks|spoke|teach|teaches|taught|learn|learns|learned|travel|travels|traveled|visit|visits|visited|want|wants|wanted|need|needs|needed|know|knows|knew|think|thinks|thought|feel|feels|felt|look|looks|looked|seem|seems|seemed|get|gets|got|make|makes|made|take|takes|took|give|gives|gave|see|sees|saw|buy|buys|bought|sleep|sleeps|slept|read|reads|write|writes|wrote|run|runs|ran|swim|swims|swam|sing|sings|sang|dance|dances|danced|cook|cooks|cooked|start|starts|started|finish|finishes|finished|help|helps|helped|call|calls|called|ask|asks|asked|listen|listens|listened|talk|talks|talked|walk|walks|walked|drive|drives|drove)\b/i.test(s))
+        return true;
+      /* passado regular/irregular também é verbo: "I liked my
+         coffee very hot" e "I felt very tired" já têm verbo */
+      return String(s).toLowerCase().replace(/[^a-zà-ÿ'\s]/g," ")
+        .split(/\s+/).filter(Boolean).some(function(w){
+          if(IRREGULAR_PAST[w]) return true;
+          return /ed$/.test(w) && w.length > 3 &&
+            !/^(tired|bored|married|interested|excited|worried|surprised|amazed|pleased|scared|prepared|relaxed|used|red|bed)$/.test(w);
+        });
+    }
+    function tailPronoun(before, adj){
+      if(/^(happy|tired|hungry|thirsty|sad|busy|kind|healthy|strong|funny|calm|ready|sick|angry|afraid|proud|shy|glad|sorry)$/i.test(adj)){
+        if(/^\s*(yes,?\s*)?I\b/.test(before) || /\band I\b/.test(before)) return "I am";
+        if(/\bshe\b|my mother|my sister|my wife|my daughter/i.test(before)) return "she is";
+        if(/\bhe\b|my father|my brother|my husband|my son/i.test(before)) return "he is";
+        if(/\bthey\b|my parents|people/i.test(before)) return "they are";
+      }
+      return "it is";
+    }
+    var TAIL_EXPLAIN = "Faltou o verbo no trecho final: ele vira frase completa — " +
+      "<b>…, and it is a very good city</b> (não “…city very good”, sem verbo). " +
+      "Mantive o que você disse e completei a frase.";
+    /* lugar + city/country + very + adjetivo: "São Paulo city very
+       good" -> "São Paulo, and it is a very good city" */
+    gateFix(new RegExp("\\b([A-ZÀ-Þ][A-Za-zÀ-ÿ]*(?: [A-ZÀ-Þ][A-Za-zÀ-ÿ]*)*) (city|town|country|place|City|Town|Country|Place) (very|really|so) (" + TAIL_ADJ + ")" + TAIL_COORD + "\\.?\\s*$"),
+      function(m, place, noun, intens, adj, coord){
+        if(/^(a|an|my|the|this|that|his|her|their|our|your)$/i.test(place)) return m;
+        if(/^(my|the|this|that|his|her|their|our|your)$/.test(gateLastWord(gateBefore(arguments, m))))
+          return m;
+        var tail = " " + intens.toLowerCase() + " " + adj.toLowerCase() +
+          (coord ? coord.toLowerCase() : "") + " ";
+        if(/^[A-ZÀ-Þ]/.test(noun))
+          return place + " " + noun + ", and it is" + tail;
+        return place + ", and it is " + patternArticle(adj) + " " + tail.trim() + " " +
+          noun.toLowerCase() + " ";
+      },"missingVerb",TAIL_EXPLAIN);
+    /* lugar + very + adjetivo + city/country: "São Paulo very good
+       city" -> "São Paulo, and it is a very good city" */
+    gateFix(new RegExp("\\b([A-ZÀ-Þ][A-Za-zÀ-ÿ]*(?: [A-ZÀ-Þ][A-Za-zÀ-ÿ]*)*) (very|really|so) (" + TAIL_ADJ + ") (city|town|country|place)\\.?\\s*$"),
+      function(m, place, intens, adj, noun){
+        if(/^(a|an|my|the|this|that|his|her|their|our|your)$/i.test(place)) return m;
+        if(/^(my|the|this|that|his|her|their|our|your|a|an)$/.test(gateLastWord(gateBefore(arguments, m))))
+          return m;
+        return place + ", and it is " + patternArticle(adj) + " " +
+          intens.toLowerCase() + " " + adj.toLowerCase() + " " +
+          noun.toLowerCase() + " ";
+      },"missingVerb",TAIL_EXPLAIN);
+    /* "and/but very + adjetivo" depois de cláusula sem to be:
+       "I live in Santos and very good" -> "...and it is very good" */
+    gateFix(new RegExp("\\b(and|but) (very|really|so) (" + TAIL_ADJ + ")" + TAIL_COORD + "\\.?\\s*$"),
+      function(m, conj, intens, adj, coord){
+        var before = gateBefore(arguments, m);
+        if(before.trim().split(/\s+/).length < 3) return m;
+        if(!gateHasFiniteVerb(before)) return m;
+        if(/\b(am|is|are|was|were)\b/i.test(before)) return m;
+        return conj.toLowerCase() + " " + tailPronoun(before, adj) + " " +
+          intens.toLowerCase() + " " + adj.toLowerCase() +
+          (coord ? coord.toLowerCase() : "") + " ";
+      },"missingVerb",TAIL_EXPLAIN);
+    /* trecho final "very + adjetivo" depois de frase completa:
+       "My favorite food is pizza very delicious" ->
+       "...pizza, and it is very delicious" */
+    gateFix(new RegExp("\\s(very|really|so) (" + TAIL_ADJ + ")" + TAIL_COORD + "\\.?\\s*$"),
+      function(m, intens, adj, coord){
+        var before = gateBefore(arguments, m);
+        var last = gateLastWord(before);
+        if(before.trim().split(/\s+/).length < 3) return m;
+        if(!gateHasFiniteVerb(before)) return m;
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|me|him|us|them|you|it|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+          return m;
+        /* complemento do objeto é certo: "I like my coffee very hot" */
+        if(/^(hot|cold|clean|ready)$/i.test(adj) &&
+           /\b(like|likes|liked|want|wants|wanted|keep|keeps|kept|make|makes|made|prefer|prefers|preferred)\b/i.test(before))
+          return m;
+        return ", and " + tailPronoun(before, adj) + " " +
+          intens.toLowerCase() + " " + adj.toLowerCase() +
+          (coord ? coord.toLowerCase() : "") + " ";
+      },"missingVerb",TAIL_EXPLAIN);
+    /* trecho final só com adjetivo: "I live in Santos beautiful"
+       -> "...Santos, and it is beautiful" (idade "years old" e
+       "I am happy" / "I feel tired" nunca são tocados) */
+    gateFix(new RegExp("\\s(" + TAIL_ADJ.replace("|new|hot|cold","") + ")( and (?:" + TAIL_ADJ + "))?\\.?\\s*$"),
+      function(m, adj, coord){
+        var before = gateBefore(arguments, m);
+        var last = gateLastWord(before);
+        if(before.trim().split(/\s+/).length < 3) return m;
+        /* só depois de cláusula com to be / live: complemento do
+           objeto ("I like my coffee hot", "I want my room clean")
+           é construção certa e nunca é tocado */
+        if(!/\b(am|is|are|was|were|live|lives|lived)\b/i.test(before)) return m;
+        if(/\b(like|likes|want|wants|keep|keeps|make|makes|prefer|prefers)\b/i.test(before))
+          return m;
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|make|makes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|me|him|us|them|you|it|years|year|most|more|less|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+          return m;
+        if(/\byears?\s*$/i.test(before.trim())) return m;
+        return ", and " + tailPronoun(before, adj) + " " +
+          adj.toLowerCase() + (coord ? coord.toLowerCase() : "") + " ";
+      },"missingVerb",TAIL_EXPLAIN);
+    /* sujeito sem verbo + very + adjetivo: "My house very big",
+       "São Paulo very good", "I very happy" -> ganha o to be */
+    gateFix(new RegExp("^\\s*(.+?) (very|really|so) (" + TAIL_ADJ + ")" + TAIL_COORD + "\\.?\\s*$"),
+      function(m, subject, intens, adj, coord){
+        var subj = subject.trim();
+        if(subj.split(/\s+/).length > 5) return m;
+        if(gateHasFiniteVerb(subj)) return m;
+        if(/^(what|where|when|why|how|who|which)\b/i.test(subj)) return m;
+        if(/^(a|an|the|my|your|his|her|our|their|this|that|in|on|at|to|from|with|for|of|and|but|because)$/i.test(gateLastWord(subj)))
+          return m;
+        var verb = /^I$/i.test(subj) ? "am"
+          : /^(you|we|they)$/i.test(subj) ? "are"
+          : /^(he|she|it)$/i.test(subj) ? "is"
+          : (/s$/i.test(gateLastWord(subj)) &&
+             !/(ss|us|is)$/i.test(gateLastWord(subj)) ? "are" : "is");
+        return " " + subj + " " + verb + " " + intens.toLowerCase() + " " +
+          adj.toLowerCase() + (coord ? coord.toLowerCase() : "") + " ";
+      },"missingVerb","Faltou o verbo <b>to be</b>: <b>My house is very big</b>, <b>São Paulo is very good</b>.");
     /* adjetivo + lugar com possessivo sem preposição: "a big my house" */
     var suspicious = null;
     if(new RegExp("\\b("+(ADJ.replace("far|near|",""))+") (my|your|his|her|our|their) (city|town|country|house|home|room|apartment|school|office|garden|street|neighborhood|classroom)\\b","i").test(text))
@@ -5595,9 +5902,10 @@ function analyzeAnswer(raw, student, prompt){
     corrected = anchored.corrected;
     errors = anchored.errors;
   }
-  /* Trava final: a frase-modelo exibida nunca carrega dois to be,
-     venha o acúmulo de onde vier (regra tardia, padrão, modelo). */
-  corrected = collapseDoubleBe(corrected);
+  /* Trava final: a frase-modelo exibida nunca carrega dois to be
+     nem país/cidade conhecido minúsculo/sem acento, venha de onde
+     vier (regra tardia, padrão, modelo). */
+  corrected = normalizeProperPlaces(collapseDoubleBe(corrected));
   /* Idempotência: a frase-modelo é revalidada como certa antes de
      exibir. Se o conferidor ainda aponta erro nela e sabe corrigir,
      adota a correção dele (sem blank/modelo com ___ e sem punir
@@ -5609,7 +5917,7 @@ function analyzeAnswer(raw, student, prompt){
       var recheck = analyzeAnswer(corrected, student, prompt);
       analyzeRevalidating = false;
       if(recheck.isCorrect) break;
-      var nextCorrected = collapseDoubleBe(recheck.corrected || "");
+      var nextCorrected = normalizeProperPlaces(collapseDoubleBe(recheck.corrected || ""));
       if(!nextCorrected || nextCorrected === corrected ||
          /___|\s\/\s/.test(nextCorrected)) break;
       corrected = nextCorrected;
@@ -5618,7 +5926,7 @@ function analyzeAnswer(raw, student, prompt){
           errors.push(e);
       });
     }
-    corrected = collapseDoubleBe(corrected);
+    corrected = normalizeProperPlaces(collapseDoubleBe(corrected));
   }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
@@ -8852,18 +9160,39 @@ function shortCleanValue(value, maxWords){
   if(/\b(am|is|are|was|were)\s+(am|is|are|was|were)\b/i.test(v)) return null;
   return v;
 }
+/* Idade dita de qualquer jeito certo: "I am 22 years old",
+   "I'm twenty-two years old", "I am twenty two years old",
+   "My age is 22" — número composto com espaço ou hífen conta
+   igual. Idade negada ("I am not 22 years old") não é afirmação
+   de idade e não ganha comemoração deslocada. */
+var AGE_NUM_SRC = "(?:\\d{1,3}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)";
+function ageStatement(text){
+  var t = String(text || "");
+  var m = t.match(new RegExp("\\b(?:i am|i'm|i’m) (" + AGE_NUM_SRC + ") years? old\\b", "i")) ||
+          t.match(new RegExp("\\bmy age is (" + AGE_NUM_SRC + ")(?: years? old)?\\b", "i"));
+  return m ? m[1] : null;
+}
+function ageReaction(text){
+  var age = ageStatement(text);
+  if(!age) return "";
+  return capFirst(age) + ((age === "1" || /^one$/i.test(age))
+    ? " year old" : " years old") + " — nice!";
+}
 /* Memória da conversa: a Flow lembra o que o aluno disse */
 function extractMemory(text, memory){
   var t = " " + text + " ";
   var m;
   if((m = t.match(/\bmy name is ([A-Za-zÀ-ÿ]+)/i))) memory.name = capFirst(m[1].toLowerCase());
   if((m = t.match(/\bi am from ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and |$)/i))){
-    var fromVal = shortCleanValue(m[1], 4); if(fromVal) memory.from = fromVal;
+    var fromVal = shortCleanValue(normalizeProperPlaces(m[1]), 4);
+    if(fromVal) memory.from = fromVal;
   }
   if((m = t.match(/\bi live in ([A-Za-zÀ-ÿ ]+?)(?:\.|,| and| with|$)/i))){
-    var cityVal = shortCleanValue(m[1], 4); if(cityVal) memory.city = cityVal;
+    var cityVal = shortCleanValue(normalizeProperPlaces(m[1]), 4);
+    if(cityVal) memory.city = cityVal;
   }
-  if((m = t.match(/\bi am (\d{1,3}|[a-z]+(?:-[a-z]+)?) years? old/i))) memory.age = m[1];
+  var ageVal = ageStatement(text);
+  if(ageVal) memory.age = ageVal;
   if(!memory.name && (m = t.match(/^\s*I am ([A-ZÀ-Þ][a-zà-ÿ]+)\.?\s*$/)) &&
      !/^(happy|tired|hungry|sad|ready|fine|good|busy|sick|angry|afraid|married|single|Brazilian)$/i.test(m[1]))
     memory.name = m[1];
@@ -8887,8 +9216,8 @@ function memoryFollowUp(student, memory){
      tiver sido gravada por uma versão anterior */
   memory = {
     name: memory.name, age: memory.age, job: memory.job, family: memory.family,
-    city: shortCleanValue(memory.city, 4),
-    from: shortCleanValue(memory.from, 4),
+    city: shortCleanValue(normalizeProperPlaces(memory.city || ""), 4),
+    from: shortCleanValue(normalizeProperPlaces(memory.from || ""), 4),
     likes: shortCleanValue(memory.likes, 5),
     favorite: (memory.favorite && shortCleanValue(memory.favorite.value, 6))
       ? {what: memory.favorite.what, value: shortCleanValue(memory.favorite.value, 6)}
@@ -8936,20 +9265,26 @@ var REACTIONS = [
   [/\b(english)\b/i,"English! You are doing great."],
   [/\b(work|job|office)\b/i,"Interesting!"],
   [/\b(school|study|studying|university|college)\b/i,"Studying is power!"],
-  [/\b(brazil|brazilian|são paulo|santos|são vicente)\b/i,"Brazil! Beautiful country."]
+  [/\b(brazil|brazilian|são paulo|sao paulo|santos|são vicente|sao vicente)\b/i,"Brazil! Beautiful country."]
 ];
 function personalReaction(text){
+  var m;
+  /* fato pessoal afirmativo ganha comentário coerente com ele,
+     mesmo com negação em outra cláusula ("I am twenty two years
+     old and I don't have brothers" comenta a idade, nunca um
+     "I see. That's okay." deslocado). Fato negado ("I am not 22
+     years old", "My name is not Pedro") não casa aqui. */
+  var ageRx = ageReaction(text);
+  if(ageRx) return ageRx;
+  if((m = text.match(/\bmy name is (?!not\b)([A-ZÀ-Þ][a-zà-ÿ]+)/i)))
+    return "Nice to meet you, "+capFirst(m[1].toLowerCase())+"!";
+  if((m = text.match(/\bI live in ([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}?)(?:\.|,| and\b| with\b|$)/i)) &&
+     !/^(a|an|the|my|your|his|her|our|their)$/i.test(m[1].trim().split(/\s+/)[0]))
+    return normalizeProperPlaces(m[1].trim())+"! Nice place.";
   /* frase negada não vira comemoração: quem responde é o
      reactionFor, com tom coerente com o "não" */
   if(/\b(not|never|don't|doesn't|didn't|can't|cannot|isn't|aren't|wasn't|weren't|haven't|hasn't)\b/i.test(text))
     return "";
-  var m;
-  if((m = text.match(/\bmy name is ([A-ZÀ-Þ][a-zà-ÿ]+)/i)))
-    return "Nice to meet you, "+capFirst(m[1].toLowerCase())+"!";
-  if((m = text.match(/\bI am (\d{1,3}|[a-z]+(?:-[a-z]+)?) years? old/i)))
-    return capFirst(m[1])+" years old — nice!";
-  if((m = text.match(/\bI live in ([A-ZÀ-Þ][\wÀ-ÿ]*(?: [A-ZÀ-Þ][\wÀ-ÿ]*)*)/)))
-    return m[1].trim()+"! Nice place.";
   if((m = text.match(/\bmy favorite (\w+) is (.+?)\.?$/i)) &&
      !/^(not|no)\b/i.test(m[2].trim())){
     var favShort = shortCleanValue(m[2], 6);
@@ -8973,6 +9308,10 @@ function reactionFor(text){
       ? "Oh no. I hope you feel better soon." : "Good to hear!";
   if(/\b(sad|sick|ill|tired|hungry|thirsty|afraid|angry|worried|stressed|bored|lonely|hurt)\b/i.test(t))
     return "Oh no. I hope you feel better soon.";
+  /* idade afirmativa comenta a idade, mesmo com "no"/negação em
+     outra cláusula — nunca "I see. That's okay." deslocado */
+  var ageRx = ageReaction(t);
+  if(ageRx) return ageRx;
   /* negativa ("No, I don't like pizza") nunca comemora o tema */
   if(/^\s*no\b/i.test(t) ||
      /\b(not|never|don't|doesn't|didn't|can't|cannot|isn't|aren't|wasn't|weren't|haven't|hasn't|no longer)\b/i.test(t))
