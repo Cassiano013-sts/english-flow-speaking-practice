@@ -1373,7 +1373,10 @@ function normalizeApostrophes(s){
 function answerPolarity(text){
   var t = normalizeApostrophes(text).trim().toLowerCase();
   if(!t) return null;
-  var clause = t.replace(/^(yes|no),?\s+/,"").split(/\bbut\b|;/)[0];
+  /* a polaridade é a da cláusula principal: negação só depois de
+     "because" ("Yes, I am hungry because I did not eat lunch")
+     não inverte o Yes */
+  var clause = t.replace(/^(yes|no),?\s+/,"").split(/\bbut\b|\bbecause\b|;/)[0];
   if(/\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/.test(clause) ||
      /\bthere (is|are) no\b/.test(clause) || /\bhave no\b/.test(clause) ||
      (/^no\b/.test(t) && /\bno\s+[a-z]/.test(clause)))
@@ -1771,9 +1774,23 @@ function compileTemplate(t){
   var startsYesNo = /^(yes|no)\b/i.test(t);
   var prefix = (!startsSlot && !startsYesNo) ? "(?:(?:yes|no),?\\s+)?" : "";
   var endsSlot = /\}$/.test(t);
+  var endSlot = endsSlot ? slots[slots.length-1] : null;
   var endsAux = /\b(do|does|did|am|is|are|can|could|should|must|will|would|have|has)$/i.test(String(t).trim());
   var bareYesNo = /^(yes|no)$/i.test(String(t).trim());
-  var suffix = (!endsSlot && !endsAux && !startsSlot && !bareYesNo) ? "(?:\\s+.+)?" : "";
+  /* informação extra depois da resposta certa ("…, and my birthday
+     is in May", ". My birthday is in May") continua sendo resposta
+     certa, sem truncar: template que termina em literal aceita
+     extra com ou sem pontuação antes; template que termina em
+     slot limitado ({num}, {year}, {name}, {freq}, {short},
+     {place}) só aceita extra começando com pontuação ou
+     and/but/because/so — nunca extra livre qualquer, para
+     "I am 30 years" continuar sendo corrigido, não aceito.
+     {blank} já é guloso e não ganha sufixo. */
+  var suffix = "";
+  if(!endsSlot && !endsAux && !startsSlot && !bareYesNo)
+    suffix = "(?:\\s+.+|\\s*[,.;]\\s*.+)?";
+  else if(endSlot && endSlot !== "blank")
+    suffix = "(?:\\s*[,.;]\\s*.+|\\s+(?:and|but|because|so)\\b.*)?";
   return {
     t: t, slots: slots,
     re: new RegExp("^" + prefix + src + suffix + "$", "i"),
@@ -2380,7 +2397,9 @@ function normalizeClause(s){
     .replace(/\s+/g," ").trim() + " ";
 }
 function clauseHasExplicitNegation(clause){
-  var first = normalizeApostrophes(clause).split(/\bbut\b|;/)[0];
+  /* negação só na cláusula do "because" não nega a principal:
+     "Yes, I like pizza because I do not like hamburgers" fica Yes */
+  var first = normalizeApostrophes(clause).split(/\bbut\b|\bbecause\b|;/)[0];
   return /\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/i.test(first) ||
     /\bthere (is|are) no\b/i.test(first) || /\bhave no\b/i.test(first);
 }
@@ -2436,6 +2455,10 @@ function patternNearMiss(cleaned, prompt, info){
   if(!prompt || !info) return null;
   var t = String(cleaned).trim(), m;
   function done(text, explain, cat){ return {text:text, explain:explain, cat:cat || "pattern"}; }
+  /* cláusula extra depois da parte corrigida (", and I like it",
+     ". My birthday is in May", " because I rest"): a correção é
+     palavra por palavra, o extra do aluno fica inteiro */
+  var EXTRA = "(\\s*(?:[,.;]\\s*.+|(?:and|but|because|so)\\b.+))?";
 
   if(info.type === "nameOf"){
     var who = info.who;
@@ -2473,10 +2496,10 @@ function patternNearMiss(cleaned, prompt, info){
   }
   if(info.type === "age"){
     /* "I am 30" é resposta certa (curta) — não vira erro */
-    if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ") years$","i")))
-      return done("I am " + m[1] + " years old", info.explain);
-    if(m = t.match(new RegExp("^my age (" + NUM_RE_SRC + ")$","i")))
-      return done("I am " + m[1] + " years old", info.explain);
+    if(m = t.match(new RegExp("^i am (" + NUM_RE_SRC + ") years" + EXTRA + "$","i")))
+      return done("I am " + m[1] + " years old" + (m[2] || ""), info.explain);
+    if(m = t.match(new RegExp("^my age (" + NUM_RE_SRC + ")" + EXTRA + "$","i")))
+      return done("I am " + m[1] + " years old" + (m[2] || ""), info.explain);
   }
   if(info.type === "favorite"){
     if(m = t.match(/^my (\w+) favorite (?:is|are)\s+(.+)$/i))
@@ -2535,20 +2558,20 @@ function patternNearMiss(cleaned, prompt, info){
     var part = info.verb;
     var base = part === "lived" ? "live" : part === "worked" ? "work" : null;
     if(base){
-      if(m = t.match(new RegExp("^i " + base + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years", info.explain, "verbTense");
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""), info.explain, "verbTense");
       var ing = base === "live" ? "living" : "working";
-      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years", info.explain, "verbTense");
+      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""), info.explain, "verbTense");
       /* presente + since/for duração: "I live here since five years"
          (o "ago" cai: duração até hoje é for + tempo, nunca
          "for five years ago") */
-      if(m = t.match(new RegExp("^i " + base + " (here|in .+?|there) (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years",
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?|there) (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""),
           "Duração até hoje usa <b>have " + part + " + for</b>: <b>I have " + part +
           " here for " + m[2] + " years</b> (<b>for</b> + tempo, não “since” nem “ago”).", "verbTense");
-      if(m = t.match(new RegExp("^i " + base + " (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?$","i")))
-        return done("I have " + part + " here for " + m[1] + " years", info.explain, "verbTense");
+      if(m = t.match(new RegExp("^i " + base + " (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " here for " + m[1] + " years" + (m[2] || ""), info.explain, "verbTense");
     }
   }
   if(info.type === "howOften"){
@@ -4496,6 +4519,14 @@ function analyzeAnswer(raw, student, prompt){
          substituindo — inserir outro criaria "is are" */
       if(["am","is","are","was","were","be","been"].indexOf(w)>=0 ||
          BASE_VERBS.indexOf(w)>=0) return m;
+      /* conjunção depois do substantivo não é o valor: "Sunday is
+         my favorite day because I rest" não ganha "is because" */
+      if(["because","and","but","or","so","when"].indexOf(w)>=0) return m;
+      /* já tem to be logo antes ("Sunday is my favorite day
+         today"): "my favorite…" é complemento, não falta verbo */
+      if(precededBy(arguments, ["am","is","are","was","were","isn't","aren't",
+         "wasn't","weren't","i'm","you're","he's","she's","it's","we're","they're"]))
+        return m;
       /* "my favorite weekend activity is…" — o verbo já vem depois
          do substantivo de duas palavras */
       var after = nextWord(arguments, m);
