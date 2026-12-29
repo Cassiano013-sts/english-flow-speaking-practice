@@ -606,7 +606,7 @@ footer.site a{color:var(--blue);font-weight:900}
         <button class="guest-link" id="go-guest">Quer só testar? Pratique agora sem&nbsp;conta&nbsp;→</button>
       </div>
       <div class="hero-visual">
-        <div class="float-chip float-xp"><svg class="ic sm"><use href="#i-star"/></svg> +10 XP</div>
+        <div class="float-chip float-xp"><svg class="ic sm"><use href="#i-star"/></svg> até +10 XP</div>
         <div class="float-chip float-streak"><svg class="ic sm"><use href="#i-flame"/></svg> 7 dias seguidos</div>
         <div class="phone-mock" aria-hidden="true">
           <div class="mascot-row">
@@ -1818,7 +1818,15 @@ function capPersonNameValue(value){
   }
   return out.join(" ");
 }
-function normalizePersonNames(s){
+/* Pergunta do próprio nome ("What is your name?"): só nela o valor
+   depois de "I am/I'm" é nome de pessoa por definição. Fora dela,
+   "I am happy/teacher/from Santos" continua adjetivo/profissão/
+   origem e nunca ganha maiúscula de nome. */
+function isOwnNameQuestion(prompt){
+  return !!(prompt && /what is your name/.test(
+    effectiveQuestion(prompt.q || "").toLowerCase()));
+}
+function normalizePersonNames(s, prompt){
   var out = String(s == null ? "" : s);
   /* com verbo — certo, errado ou negativo: "my name is/are/am/
      were/isn't pedro", "my mother's name is not priscilla",
@@ -1844,6 +1852,30 @@ function normalizePersonNames(s){
         return m;
       return prefix + capPersonNameValue(value);
     });
+  /* pergunta de nome, nome depois de "I am/I'm" — com o verbo
+     certo, errado ou negativo, e com cláusula extra depois:
+     "i is pedro and i live in santos" -> "I am Pedro and I live
+     in Santos" (o verbo quem corrige é a regra de concordância;
+     aqui só o nome ganha maiúscula, igual a "my name is pedro").
+     Adjetivo/profissão/título/nacionalidade/origem/verbo em
+     andamento não são nome: "I am happy/teacher/from Santos/
+     studying" fica como está (capPersonNameValue + trava abaixo). */
+  if(isOwnNameQuestion(prompt)){
+    out = out.replace(new RegExp(
+      "\\b((?:i\\s+(?:am|is|are|was|were|isn't|aren't|wasn't|weren't)|i'm)" +
+      "(?:\\s+not)?(?:\\s+called)?\\s+)" + NAME_VALUE_SRC, "gi"),
+      function(m, prefix, value){
+        var first = value.split(/\s+/)[0].toLowerCase();
+        /* -ing de verbo (studying/working), nunca nome curto
+           terminado em ing: King, Ling, Ming */
+        if((first.length > 4 && /ing$/.test(first)) ||
+           BASE_VERBS.indexOf(first) >= 0)
+          return m;
+        /* a cauda pode trazer outro nome ("…and i am joao"):
+           normaliza a cauda também, sem consumir o segundo nome */
+        return prefix + normalizePersonNames(capPersonNameValue(value), prompt);
+      });
+  }
   return out;
 }
 /* Exemplos de maiúscula que a correção aplicou em nome de pessoa e
@@ -1930,6 +1962,17 @@ function capitalizationExamples(raw, corrected, prompt){
     NAME_VALUE_SRC, "gi");
   while((m = negRe.exec(source)))
     addNameValue(m[1], m.index + m[0].indexOf(m[1]));
+  /* pergunta de nome, nome depois de "I am/I'm" (verbo certo,
+     errado ou negativo): "i is pedro and i live in santos" explica
+     "pedro → Pedro" junto com "santos → Santos" — nunca
+     capitalizar em silêncio nem deixar o nome minúsculo no modelo */
+  if(isOwnNameQuestion(prompt)){
+    var iamRe = new RegExp(
+      "\\b(?:i\\s+(?:am|is|are|was|were|isn't|aren't|wasn't|weren't)|i'm)" +
+      "(?:\\s+not)?(?:\\s+called)?\\s+" + NAME_VALUE_SRC, "gi");
+    while((m = iamRe.exec(source)))
+      addNameValue(m[1], m.index + m[0].indexOf(m[1]));
+  }
   /* cidade/país conhecido, com acento certo na correção:
      "sao paulo" → São Paulo, "brazil" → Brazil */
   PROPER_PLACES.forEach(function(pair){
@@ -3882,7 +3925,7 @@ function analyzeAnswer(raw, student, prompt, source){
      negativo ou faltando ("my name are pedro", "my mother's name
      priscilla silva", "my name is not pedro" -> Pedro, nunca
      "Not pedro") */
-  cleaned = normalizePersonNames(cleaned);
+  cleaned = normalizePersonNames(cleaned, prompt);
   cleaned = cleaned.replace(/\b(favorite city (?:is|are|was|were)|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
       if(/^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really)$/i.test(word)) return m;
@@ -6456,7 +6499,7 @@ function analyzeAnswer(raw, student, prompt, source){
      país/cidade conhecido minúsculo/sem acento nem nome de pessoa
      minúsculo no padrão de nome ("My name is pedro"), venha de
      onde vier (regra tardia, padrão, modelo). */
-  corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
+  corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)), prompt);
   /* Idempotência: a frase-modelo é revalidada como certa antes de
      exibir. Se o conferidor ainda aponta erro nela e sabe corrigir,
      adota a correção dele (sem blank/modelo com ___ e sem punir
@@ -6468,7 +6511,7 @@ function analyzeAnswer(raw, student, prompt, source){
       var recheck = analyzeAnswer(corrected, student, prompt, source);
       analyzeRevalidating = false;
       if(recheck.isCorrect) break;
-      var nextCorrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(recheck.corrected || "")));
+      var nextCorrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(recheck.corrected || "")), prompt);
       if(!nextCorrected || nextCorrected === corrected ||
          /___|\s\/\s/.test(nextCorrected)) break;
       corrected = nextCorrected;
@@ -6477,7 +6520,7 @@ function analyzeAnswer(raw, student, prompt, source){
           errors.push(e);
       });
     }
-    corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
+    corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)), prompt);
   }
   /* Maiúsculas ensinadas com explicação, nunca em silêncio: nome de
      pessoa e cidade/país que a correção capitalizou ("pedro →
@@ -10289,6 +10332,13 @@ $("help-phrase-btn").addEventListener("click", function(){
   clearConvTimers();
   handleHelpRequest("understand");
 });
+/* XP de resposta certa conforme a ajuda revelada — fonte única:
+   o mesmo valor é creditado (sessão + perfil) e mostrado no
+   banner. Só ouvindo = +10; texto revelado = +8; tradução/dica
+   = +6. Banner nunca promete +10 quando o crédito é menor. */
+function xpGainForHelp(helpCat){
+  return helpCat === "listening" ? 10 : helpCat === "revealed" ? 8 : 6;
+}
 function submitAnswer(rawText, source){
   if(!session || session.finished) return;
   var s = currentStudent(); if(!s) return;
@@ -10429,8 +10479,9 @@ function submitAnswer(rawText, source){
   updateConvTools();
 
   if(result.isCorrect){
-    /* XP cheio só no listening; revelar texto/tradução vale um pouco menos */
-    var xpGain = helpCat === "listening" ? 10 : helpCat === "revealed" ? 8 : 6;
+    /* XP cheio só no listening; revelar texto/tradução vale um
+       pouco menos — banner e crédito usam o MESMO xpGain */
+    var xpGain = xpGainForHelp(helpCat);
     session.correct++;
     session.xp += xpGain;
     if(!isPreview()){ s.totalCorrect++; s.xp += xpGain; }
@@ -10442,8 +10493,10 @@ function submitAnswer(rawText, source){
       icon("i-check")+" "+praise2+" +"+xpGain+" XP",
       '<p class="said-line">Você disse: <span class="right">'+esc(result.corrected)+'</span></p>'+
       (helpCat === "listening"
-        ? '<p class="explain">'+icon("i-volume","sm")+' <b>Só no listening!</b> Você entendeu sem ler — XP cheio.</p>'
-        : '<p class="explain">Da próxima, tenta responder só ouvindo: vale o XP cheio.</p>')+
+        ? '<p class="explain">'+icon("i-volume","sm")+' <b>Só no listening!</b> Você entendeu sem ler — +'+xpGain+' XP (XP cheio).</p>'
+        : helpCat === "revealed"
+        ? '<p class="explain">'+icon("i-eye","sm")+' Com o texto da pergunta visível: <b>+'+xpGain+' XP</b>. Só ouvindo vale +'+xpGainForHelp("listening")+' XP.</p>'
+        : '<p class="explain">'+icon("i-lang","sm")+' Com tradução/dica visível: <b>+'+xpGain+' XP</b>. Só ouvindo vale +'+xpGainForHelp("listening")+' XP.</p>')+
       (tip ? '<div class="tip-box">'+icon("i-bulb","sm")+' <b>Dica:</b> '+tip+'</div>' : ""));
     $("tutor-text").textContent = praise2 + (reaction ? " " + reaction : "");
     speakText(praise2 + (reaction ? " " + reaction : ""), tutorRate(s));
