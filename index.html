@@ -1359,11 +1359,19 @@ function prettySentence(s){
   return s;
 }
 
+/* Apóstrofo curvo do teclado do celular (’ ‘ ` ´) é o mesmo
+   apóstrofo reto ('): normaliza logo na entrada, antes de
+   qualquer análise de padrão — "I’m", "name’s", "isn’t" e
+   "don’t" valem igual a "I'm", "name's", "isn't" e "don't". */
+function normalizeApostrophes(s){
+  return String(s == null ? "" : s).replace(/[‘’`´]/g, "'");
+}
+
 /* Polaridade explícita da frase do aluno: "negative", "affirmative"
    ou null. Serve para o modelo NUNCA inverter o sentido: resposta
    negativa só é corrigida para padrão negativo, e vice-versa. */
 function answerPolarity(text){
-  var t = String(text || "").trim().toLowerCase();
+  var t = normalizeApostrophes(text).trim().toLowerCase();
   if(!t) return null;
   var clause = t.replace(/^(yes|no),?\s+/,"").split(/\bbut\b|;/)[0];
   if(/\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/.test(clause) ||
@@ -1437,7 +1445,7 @@ function simplifyQuestion(q){
    frase inteira (ou quase), para não engolir uma resposta de verdade. */
 function helpRequestKind(raw){
   if(!raw) return null;
-  var t = " " + raw.toLowerCase()
+  var t = " " + normalizeApostrophes(raw).toLowerCase()
     .replace(/[áàâã]/g,"a").replace(/[éê]/g,"e").replace(/[í]/g,"i")
     .replace(/[óôõ]/g,"o").replace(/[ú]/g,"u").replace(/ç/g,"c")
     .replace(/[^a-z0-9'\s]/g," ").replace(/\s+/g," ").trim() + " ";
@@ -2366,13 +2374,13 @@ function articleBeforeProper(s){
    Mas "No, I am a teacher" / "No, it is easy" são respostas
    negativas válidas com frase afirmativa alternativa — não mexer. */
 function normalizeClause(s){
-  return " " + String(s).toLowerCase().replace(/[.?!]+$/,"")
+  return " " + normalizeApostrophes(s).toLowerCase().replace(/[.?!]+$/,"")
     .replace(/\bi'm\b/g,"i am").replace(/\bit's\b/g,"it is")
     .replace(/\bthere's\b/g,"there is").replace(/\bthey're\b/g,"they are")
     .replace(/\s+/g," ").trim() + " ";
 }
 function clauseHasExplicitNegation(clause){
-  var first = String(clause).split(/\bbut\b|;/)[0];
+  var first = normalizeApostrophes(clause).split(/\bbut\b|;/)[0];
   return /\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/i.test(first) ||
     /\bthere (is|are) no\b/i.test(first) || /\bhave no\b/i.test(first);
 }
@@ -3157,6 +3165,7 @@ function britToUs(us){
   return function(m){ return /^[A-ZÀ-Þ]/.test(m) ? capFirst(us) : us; };
 }
 function analyzeAnswer(raw, student, prompt){
+  raw = normalizeApostrophes(raw);
   var cleaned = raw.replace(/\s+/g," ").trim().replace(/[.]+$/,"")
     .replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't")
     .replace(/\bdidnt\b/gi,"didn't").replace(/\bcant\b/gi,"can't")
@@ -5214,7 +5223,7 @@ function looksPortuguese(text){
   return hits && hits.length >= 2;
 }
 function normalizeForCompare(s){
-  return s.toLowerCase().replace(/[^a-z0-9\s']/g," ").replace(/\s+/g," ").trim();
+  return normalizeApostrophes(s).toLowerCase().replace(/[^a-z0-9\s']/g," ").replace(/\s+/g," ").trim();
 }
 function similarity(a,b){
   var wa = normalizeForCompare(a).split(" ").filter(Boolean);
