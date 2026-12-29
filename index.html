@@ -1365,7 +1365,8 @@ function prettySentence(s){
    está errado ("I is from brazil and i lives in sao paulo" nunca
    vira modelo com "brazil"/"sao paulo" minúsculos sem acento).
    É normalização de exibição, igual à maiúscula de nome/cidade:
-   não vira "erro" novo nem muda o valor que o aluno disse. */
+   não muda o valor que o aluno disse, e a troca é explicada em
+   português na correção (ver capitalizationExamples). */
 var PROPER_PLACES = [
   ["sao jose do rio preto","São José do Rio Preto"],
   ["sao bernardo do campo","São Bernardo do Campo"],
@@ -1785,8 +1786,9 @@ function capName(v){
    correção, venha o verbo certo, errado ou faltando:
    "my name are pedro" / "my name pedro" / "my mother's name is
    priscilla silva" -> Pedro / Priscilla Silva. É normalização de
-   exibição, igual a cidade/país: não vira "erro" novo nem muda o
-   valor que o aluno disse. A cauda depois do nome ("…and I live
+   exibição, igual a cidade/país: não muda o valor que o aluno
+   disse, e a troca é explicada em português na correção (ver
+   capitalizationExamples). A cauda depois do nome ("…and I live
    in…", "…from Brazil") fica como está — só o nome (até 6
    palavras, com partícula) ganha maiúscula. */
 var NAME_SUBJECT_SRC = "(?:(?:my|your|his|her|our|their)(?:\\s+(?:mother|father|brother|sister|friend|teacher|dog|cat|son|daughter|husband|wife)(?:'s|s)?)?\\s+name|(?:mother|father|brother|sister|friend|teacher|dog|cat|son|daughter|husband|wife)(?:'s|s)\\s+name|the\\s+name\\s+of\\s+(?:my|your|his|her|our|their)\\s+(?:mother|father|brother|sister|friend|teacher|son|daughter|husband|wife)|(?:i|me|she|he)\\s+name)";
@@ -1843,6 +1845,146 @@ function normalizePersonNames(s){
       return prefix + capPersonNameValue(value);
     });
   return out;
+}
+/* Exemplos de maiúscula que a correção aplicou em nome de pessoa e
+   cidade/país, para a explicação em português mostrar a troca
+   ("pedro → Pedro", "sao paulo → São Paulo") em vez de capitalizar
+   em silêncio. Só entra exemplo cuja forma corrigida aparece de
+   fato na frase-modelo — nada é inventado — e cada nome/lugar entra
+   uma vez só, na ordem em que o aluno escreveu/falou. */
+function capitalizationExamples(raw, corrected, prompt){
+  var source = String(raw == null ? "" : raw);
+  var target = String(corrected == null ? "" : corrected);
+  var found = [];
+  function fold(s){
+    return String(s).toLowerCase()
+      .replace(/[áàâã]/g,"a").replace(/[éê]/g,"e").replace(/í/g,"i")
+      .replace(/[óôõ]/g,"o").replace(/ú/g,"u").replace(/ç/g,"c")
+      .replace(/\s+/g," ").trim();
+  }
+  function inTarget(to){
+    var esc = to.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    return new RegExp("(^|[^A-Za-zÀ-ÿ])" + esc + "(?=$|[^A-Za-zÀ-ÿ])").test(target);
+  }
+  function add(from, to, index){
+    from = String(from || "").replace(/\s+/g," ").trim();
+    to = String(to || "").replace(/\s+/g," ").trim();
+    if(!from || !to || from === to || fold(from) !== fold(to) || !inTarget(to)) return;
+    var start = (typeof index === "number" && index >= 0) ? index : source.indexOf(from);
+    if(start < 0) start = 0;
+    var end = start + from.length;
+    for(var i = found.length - 1; i >= 0; i--){
+      if(fold(found[i].to) === fold(to)) return;
+      if(start < found[i].end && end > found[i].index){
+        /* trecho sobreposto ("mato grosso" dentro de "mato grosso
+           do sul"): fica só o exemplo mais completo */
+        if(from.length > found[i].from.length) found.splice(i,1);
+        else return;
+      }
+    }
+    found.push({from:from, to:to, index:start, end:end});
+  }
+  var NAME_STOP = /^(and|but|because|so|or|from|in|on|at|with|for|of|to|near|very|really|now|today|yesterday|tomorrow|i|you|he|she|it|we|they|my|your|his|her|our|their|is|are|am|was|were|isn't|aren't|wasn't|weren't|live|lives|lived|like|likes|liked|love|loves|work|works|worked|study|studies|studied|has|have|had|do|does|did|can|could|will|would|should|must|not|no|yes|please|thanks|thank|a|an|the|this|that|there|here|when|where|why|how|who|which|sounds|seems|looks|means|starts|ends|comes|goes)$/;
+  var PARTICLE = /^(de|da|do|das|dos|e|van|von|der|di|del)$/;
+  function namePortion(value){
+    var words = String(value).split(/\s+/).filter(Boolean);
+    var start = (words.length > 1 && TITLE_WORDS[words[0].toLowerCase()]) ? 1 : 0;
+    var out = [], nameWords = 0;
+    for(var i = start; i < words.length; i++){
+      var low = words[i].toLowerCase();
+      if(nameWords > 0 && PARTICLE.test(low) && i + 1 < words.length &&
+         !NAME_STOP.test(words[i+1].toLowerCase())){
+        out.push(words[i]); continue;
+      }
+      if(NAME_STOP.test(low)) break;
+      if(nameWords === 0 && (ADJ_WORDS[low] || JOB_WORDS[low] ||
+         TITLE_WORDS[low] || NATIONALITY_RE.test(low))) break;
+      if(nameWords >= 6) break;
+      out.push(words[i]); nameWords++;
+    }
+    while(out.length && PARTICLE.test(out[out.length-1].toLowerCase())) out.pop();
+    return out.join(" ");
+  }
+  function addNameValue(value, index){
+    var portion = namePortion(value);
+    if(!portion) return;
+    var words = portion.split(/\s+/);
+    for(var len = words.length; len >= 1; len--){
+      var cand = words.slice(0, len).join(" ");
+      if(PARTICLE.test(words[len-1].toLowerCase())) continue;
+      var to = capName(cand);
+      if(inTarget(to)){ add(cand, to, index + value.indexOf(cand)); return; }
+    }
+  }
+  /* nome de pessoa, com verbo certo, errado, negativo ou faltando:
+     "my name is pedro silva", "my name are pedro", "my name pedro",
+     "my mother's name is priscilla silva" */
+  var nameRe = new RegExp("\\b(?:" + NAME_SUBJECT_SRC +
+    ")(?:'s|\\s+(?:is|are|am|was|were|isn't|aren't|wasn't|weren't)(?:\\s+not)?)?" +
+    "(?:\\s+(?:a|an))?\\s+" + NAME_VALUE_SRC, "gi");
+  var m;
+  while((m = nameRe.exec(source)))
+    addNameValue(m[1], m.index + m[0].indexOf(m[1]));
+  var negRe = new RegExp("\\bname\\s+(?:is\\s+not|isn't)\\s+" +
+    "[A-Za-zÀ-ÿ]+(?:\\s+[A-Za-zÀ-ÿ]+){0,2},?\\s+(?:it\\s+is|it's)\\s+" +
+    NAME_VALUE_SRC, "gi");
+  while((m = negRe.exec(source)))
+    addNameValue(m[1], m.index + m[0].indexOf(m[1]));
+  /* cidade/país conhecido, com acento certo na correção:
+     "sao paulo" → São Paulo, "brazil" → Brazil */
+  PROPER_PLACES.forEach(function(pair){
+    var re = new RegExp("\\b" + properPlacePattern(pair[0]) + "\\b", "gi");
+    var hit;
+    while((hit = re.exec(source))) add(hit[0], pair[1], hit.index);
+  });
+  /* cidade de uma palavra que também é palavra comum/sobrenome: só
+     em contexto de lugar, ou sozinha como resposta curta */
+  var contextKeys = Object.keys(PROPER_PLACES_CONTEXT).join("|");
+  var contextRe = new RegExp("\\b(?:from|in|to|near|at|visit|visiting|visited|" +
+    "favorite city (?:is|are|was|were)|my city is|the city is)\\s+(" +
+    contextKeys + ")\\b", "gi");
+  while((m = contextRe.exec(source)))
+    add(m[1], PROPER_PLACES_CONTEXT[m[1].toLowerCase()],
+        m.index + m[0].length - m[1].length);
+  /* lugar desconhecido depois de live in / am from / favorite city
+     is: "nova iguacu" → Nova Iguacu (substantivo comum, adjetivo e
+     idioma nunca viram exemplo de cidade) */
+  var PLACE_COMMON = /^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really|house|home|city|town|room|apartment|school|work|class|bed|night|morning|afternoon|evening|english|portuguese|spanish|french|italian|japanese|chinese|german|korean|brazilian|american)$/;
+  var placeRe = /\b(?:favorite city (?:is|are|was|were)|(?:i|he|she|they|we|you|my mother|my father) (?:live|lives|lived) in|i (?:am|is|are) from|i'm from)\s+([A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*(?:\s+[A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*){0,3})/gi;
+  while((m = placeRe.exec(source))){
+    var value = m[1], words = value.split(/\s+/);
+    var first = words[0].toLowerCase();
+    if(PLACE_COMMON.test(first) || ADJ_WORDS[first] || JOB_WORDS[first] ||
+       TITLE_WORDS[first]) continue;
+    for(var len = Math.min(3, words.length); len >= 1; len--){
+      var candWords = words.slice(0, len);
+      if(PARTICLE.test(candWords[len-1].toLowerCase())) continue;
+      var bad = candWords.some(function(w, i){
+        var low = w.toLowerCase();
+        return i > 0 && !PARTICLE.test(low) &&
+          (NAME_STOP.test(low) || PLACE_COMMON.test(low) || ADJ_WORDS[low]);
+      });
+      if(bad) continue;
+      var cand = candWords.join(" "), to = capName(cand);
+      if(inTarget(to)){ add(cand, to, m.index + m[0].indexOf(value)); break; }
+    }
+  }
+  /* resposta curta só com o valor: "pedro", "santos", "xanxere" */
+  var trimmed = source.trim().replace(/[.?!]+$/,"").trim();
+  if(trimmed && prompt){
+    var q = prompt.q || "";
+    if(/name/i.test(q) && nameSlotValid(trimmed))
+      add(trimmed, capName(trimmed), source.indexOf(trimmed));
+    else if(/(where.*\blive\b|where are you from|favorite city|which city|which country)/i.test(q) &&
+            trimmed.split(/\s+/).length <= 4 &&
+            !PLACE_COMMON.test(trimmed.split(/\s+/)[0].toLowerCase()) &&
+            !ADJ_WORDS[trimmed.split(/\s+/)[0].toLowerCase()]){
+      var alone = PROPER_PLACES_CONTEXT[trimmed.toLowerCase()] || capName(trimmed);
+      add(trimmed, alone, source.indexOf(trimmed));
+    }
+  }
+  found.sort(function(a, b){ return a.index - b.index; });
+  return found;
 }
 function patternArticle(w){
   w = String(w).toLowerCase();
@@ -3697,7 +3839,12 @@ function collapseDoubleBe(sentence){
 function britToUs(us){
   return function(m){ return /^[A-ZÀ-Þ]/.test(m) ? capFirst(us) : us; };
 }
-function analyzeAnswer(raw, student, prompt){
+/* source: "typed" quando o aluno digitou (a caixa é escolha dele e
+   maiúscula de nome/cidade é ensinada); sem source é voz/transcrição
+   de áudio, que não tem caixa — resposta falada certa em minúsculas
+   continua certa. */
+function analyzeAnswer(raw, student, prompt, source){
+  var typed = source === "typed" || !!(source && source.typed);
   raw = normalizeApostrophes(raw);
   var cleaned = raw.replace(/\s+/g," ").trim().replace(/[.]+$/,"")
     .replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't")
@@ -6318,7 +6465,7 @@ function analyzeAnswer(raw, student, prompt){
      !/___|\s\/\s/.test(corrected)){
     for(var rv = 0; rv < 3; rv++){
       analyzeRevalidating = true;
-      var recheck = analyzeAnswer(corrected, student, prompt);
+      var recheck = analyzeAnswer(corrected, student, prompt, source);
       analyzeRevalidating = false;
       if(recheck.isCorrect) break;
       var nextCorrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(recheck.corrected || "")));
@@ -6332,29 +6479,33 @@ function analyzeAnswer(raw, student, prompt){
     }
     corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
   }
-  /* Maiúsculas ensinadas junto da correção (nome de pessoa,
-     cidade/país e o pronome I), sem punir caixa sozinha: resposta
-     falada/digitada toda em minúsculas e certa continua certa
-     (transcrição de áudio não tem caixa); havendo correção, a
-     explicação de maiúsculas entra palavra por palavra. */
-  if(errors.length && corrected && !/___/.test(corrected)){
-    var capExamples = [], capSeen = {};
-    var capRe = /\b(name is|i am|i'm|live in|lives in|lived in|from|favorite city is|in|to) ([a-zà-ÿ]+)/gi, capM;
-    while((capM = capRe.exec(raw))){
-      var capWord = capM[2];
-      if(capWord !== capWord.toLowerCase()) continue;
-      if(/^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really|school|work|home|house|class|bed|night|morning|afternoon|evening|english|portuguese)$/.test(capWord)) continue;
-      var capFixed = capFirst(capWord);
-      if(corrected.indexOf(capFixed) >= 0 && !capSeen[capFixed]){
-        capSeen[capFixed] = 1; capExamples.push(capFixed);
-      }
+  /* Maiúsculas ensinadas com explicação, nunca em silêncio: nome de
+     pessoa e cidade/país que a correção capitalizou ("pedro →
+     Pedro", "sao paulo → São Paulo") ganham UMA explicação em
+     português, sem duplicar dica. Havendo outra correção, ela entra
+     junto (falando ou digitando); digitando, ela é a correção mesmo
+     quando é o único deslize. Falando, caixa sozinha não pune:
+     transcrição de áudio não tem maiúscula. */
+  if(corrected && (errors.length || typed) &&
+     !errors.some(function(e){
+       return e.cat === "capitalization" || /maiúscula/i.test(e.explain);
+     })){
+    var capExamples = capitalizationExamples(raw, corrected, prompt);
+    if(/\bi\b/.test(raw) && /\bI\b/.test(corrected) &&
+       (capExamples.length || errors.length))
+      capExamples.push({from:"i", to:"I"});
+    if(capExamples.length && (errors.length || typed)){
+      var capExplain = "Maiúsculas: nome de pessoa, cidade/país e o pronome <b>I</b> " +
+        "sempre com letra maiúscula — " +
+        capExamples.map(function(e){
+          return "<b>" + e.from + " → " + e.to + "</b>";
+        }).join(", ") + ".";
+      var capError = {cat:"capitalization", explain:capExplain};
+      /* dentro dos itens exibidos na correção (a tela mostra até 6),
+         para a explicação nunca ficar escondida no fim da lista */
+      if(errors.length > 5) errors.splice(5, 0, capError);
+      else errors.push(capError);
     }
-    if(/\bi\b/.test(raw) && /\bI\b/.test(corrected) && !capSeen.I)
-      capExamples.push("I");
-    if(capExamples.length)
-      errors.push({cat:"capitalization",
-        explain:"Maiúsculas: nome de pessoa, cidade/país e o pronome <b>I</b> sempre com maiúscula — <b>" +
-          capExamples.join("</b>, <b>") + "</b>."});
   }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
@@ -9965,9 +10116,11 @@ $("type-form").addEventListener("submit", function(ev){
   ev.preventDefault();
   var text = $("type-input").value.trim();
   if(!text){ toast("Digite sua resposta em inglês primeiro."); return; }
-  /* digitado passa pelo MESMO motor da voz; mas não apaga o texto
-     se a pergunta ainda não liberou ou já foi respondida — antes
-     o texto sumia sem correção nenhuma */
+  /* digitado passa pelo MESMO motor da voz (com source "typed":
+     nome/cidade em minúscula digitado ganha explicação de
+     maiúscula); mas não apaga o texto se a pergunta ainda não
+     liberou ou já foi respondida — antes o texto sumia sem
+     correção nenhuma */
   if(session && !session.awaitingRepeat && !session.questionReady){
     toast("Ouça a pergunta primeiro — sua resposta ficou guardada aqui.");
     return;
@@ -9981,7 +10134,7 @@ $("type-form").addEventListener("submit", function(ev){
      a rolagem para o cartão é feita pelo observador do feedback */
   if(document.activeElement && document.activeElement.blur)
     document.activeElement.blur();
-  submitAnswer(text);
+  submitAnswer(text, "typed");
   scrollFeedbackIntoView();
 });
 /* teclado do celular não pode cobrir o campo de resposta */
@@ -10136,7 +10289,7 @@ $("help-phrase-btn").addEventListener("click", function(){
   clearConvTimers();
   handleHelpRequest("understand");
 });
-function submitAnswer(rawText){
+function submitAnswer(rawText, source){
   if(!session || session.finished) return;
   var s = currentStudent(); if(!s) return;
   var text = rawText.trim();
@@ -10161,8 +10314,8 @@ function submitAnswer(rawText){
     var promptNow = currentPrompt();
     /* a repetição é REVALIDADA na pergunta: repetir com erro
        restante (ex.: "every days") não conta como fixado */
-    var recheck = promptNow ? analyzeAnswer(text, s, promptNow)
-                            : analyzeAnswer(text, s, null);
+    var recheck = promptNow ? analyzeAnswer(text, s, promptNow, source)
+                            : analyzeAnswer(text, s, null, source);
     var filledPattern = /___|\s\/\s/.test(target) && promptNow && recheck.isCorrect;
     /* palavra EXTRA fora da frase certa (ex.: repetir a frase
        original errada, ou acrescentar "yesterday") não conta como
@@ -10241,7 +10394,7 @@ function submitAnswer(rawText){
     return;
   }
 
-  var result = analyzeAnswer(text, s, currentPrompt());
+  var result = analyzeAnswer(text, s, currentPrompt(), source);
   var words = normalizeForCompare(text).split(" ").filter(Boolean);
 
   /* --- resposta curtinha: pede frase completa (uma vez) --- */
