@@ -1751,6 +1751,19 @@ var NATIONALITY_RE = /^(brazilian|american|english|portuguese|spanish|french|ita
 function slotWords(v){
   return String(v).toLowerCase().replace(/[^a-zà-ÿ0-9'\s-]/g," ").split(/\s+/).filter(Boolean);
 }
+function capPersonWord(w){
+  return String(w).split("-").map(function(part){
+    return part.split("'").map(function(seg, i, arr){
+      if(!seg) return seg;
+      /* contração/possessivo não ganha maiúscula depois do
+         apóstrofo: can't, don't, mother's, I'm — só nome com
+         inicial curta: O'Brien, D'Angelo */
+      if(i > 0 && (/^(t|s|m|d|re|ve|ll)$/i.test(seg) || arr[0].length > 1))
+        return seg.toLowerCase();
+      return capFirst(seg.toLowerCase());
+    }).join("'");
+  }).join("-");
+}
 function capName(v){
   var s = String(v).trim();
   /* cauda depois do nome ("Priscilla and she is very kind…") fica
@@ -1759,7 +1772,76 @@ function capName(v){
   var m = s.match(/^(.+?)(\s+(?:and|but|because)\s+.+)$/i);
   if(m) return capName(m[1]) + m[2].replace(/^(\s+)(and|but|because)\b/i,
     function(_, sp, conj){ return sp + conj.toLowerCase(); });
-  return s.split(/\s+/).map(function(w){ return capFirst(w.toLowerCase()); }).join(" ");
+  return s.split(/\s+/).map(function(w, i){
+    var low = w.toLowerCase();
+    /* partícula de sobrenome fica minúscula: Pedro dos Santos,
+       Maria de Lourdes, Rio de Janeiro */
+    if(i > 0 && /^(de|da|do|das|dos|e|van|von|der|di|del)$/.test(low)) return low;
+    return capPersonWord(w);
+  }).join(" ");
+}
+/* Nome próprio de pessoa no padrão de nome ganha maiúscula na
+   correção, venha o verbo certo, errado ou faltando:
+   "my name are pedro" / "my name pedro" / "my mother's name is
+   priscilla silva" -> Pedro / Priscilla Silva. É normalização de
+   exibição, igual a cidade/país: não vira "erro" novo nem muda o
+   valor que o aluno disse. A cauda depois do nome ("…and I live
+   in…", "…from Brazil") fica como está — só o nome (até 6
+   palavras, com partícula) ganha maiúscula. */
+var NAME_SUBJECT_SRC = "(?:(?:my|your|his|her|our|their)(?:\\s+(?:mother|father|brother|sister|friend|teacher|dog|cat|son|daughter|husband|wife)(?:'s|s)?)?\\s+name|(?:mother|father|brother|sister|friend|teacher|dog|cat|son|daughter|husband|wife)(?:'s|s)\\s+name|the\\s+name\\s+of\\s+(?:my|your|his|her|our|their)\\s+(?:mother|father|brother|sister|friend|teacher|son|daughter|husband|wife)|(?:i|me|she|he)\\s+name)";
+var NAME_VALUE_SRC = "([A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*(?:\\s+(?:de|da|do|das|dos|e|van|von|der|di|del)\\s+[A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*|\\s+[A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*){0,5})";
+function capPersonNameValue(value){
+  var words = String(value).split(/\s+/), out = [], nameWords = 0;
+  for(var i=0;i<words.length;i++){
+    var low = words[i].toLowerCase();
+    if(nameWords > 0 && i + 1 < words.length &&
+       /^(de|da|do|das|dos|e|van|von|der|di|del)$/.test(low)){
+      out.push(low); continue;
+    }
+    /* função/conjunção/preposição/verbo depois do nome é cauda da
+       frase, não sobrenome: fica como o aluno escreveu */
+    if(/^(and|but|because|so|or|from|in|on|at|with|for|of|to|near|very|really|now|today|yesterday|tomorrow|i|you|he|she|it|we|they|my|your|his|her|our|their|is|are|am|was|were|isn't|aren't|wasn't|weren't|live|lives|lived|like|likes|liked|love|loves|work|works|worked|study|studies|studied|has|have|had|do|does|did|can|could|will|would|should|must|not|no|yes|please|thanks|thank|a|an|the|this|that|there|here|when|where|why|how|who|which|sounds|seems|looks|means|starts|ends|comes|goes)$/.test(low)){
+      out.push.apply(out, words.slice(i)); break;
+    }
+    /* adjetivo/profissão/título/nacionalidade depois de "name is"
+       não é nome de pessoa: "My name is beautiful" não ganha
+       maiúscula no adjetivo */
+    if(nameWords === 0 && (ADJ_WORDS[low] || JOB_WORDS[low] ||
+       TITLE_WORDS[low] || NATIONALITY_RE.test(low))){
+      out.push.apply(out, words.slice(i)); break;
+    }
+    if(nameWords >= 6){ out.push.apply(out, words.slice(i)); break; }
+    out.push(capPersonWord(words[i])); nameWords++;
+  }
+  return out.join(" ");
+}
+function normalizePersonNames(s){
+  var out = String(s == null ? "" : s);
+  /* com verbo — certo, errado ou negativo: "my name is/are/am/
+     were/isn't pedro", "my mother's name is not priscilla",
+     "her name's ana" (o artigo errado fica para a regra de
+     artigo tirar: "name is a pedro" -> nome já maiúsculo) */
+  out = out.replace(new RegExp("\\b(" + NAME_SUBJECT_SRC +
+      "(?:'s|\\s+(?:is|are|am|was|were|isn't|aren't|wasn't|weren't)(?:\\s+not)?)(?:\\s+(?:a|an))?\\s+)" +
+      NAME_VALUE_SRC, "gi"),
+    function(m, prefix, value){ return prefix + capPersonNameValue(value); });
+  /* negativa + afirmativa: "my name is not pedro, it is joao" —
+     os dois nomes ganham maiúscula */
+  out = out.replace(new RegExp("(\\bname\\s+(?:is\\s+not|isn't)\\s+" +
+      "[A-Za-zÀ-ÿ]+(?:\\s+[A-Za-zÀ-ÿ]+){0,2},?\\s+(?:it\\s+is|it's)\\s+)" +
+      NAME_VALUE_SRC, "gi"),
+    function(m, prefix, value){ return prefix + capPersonNameValue(value); });
+  /* sem verbo: "my name pedro", "my mother's name priscilla
+     silva" — quem insere o "is" é a regra de verbo faltando */
+  out = out.replace(new RegExp("\\b(" + NAME_SUBJECT_SRC + "\\s+)" +
+      NAME_VALUE_SRC, "gi"),
+    function(m, prefix, value){
+      var first = value.split(/\s+/)[0].toLowerCase();
+      if(/^(is|are|am|was|were|isn't|aren't|wasn't|weren't)$/.test(first))
+        return m;
+      return prefix + capPersonNameValue(value);
+    });
+  return out;
 }
 function patternArticle(w){
   w = String(w).toLowerCase();
@@ -1767,7 +1849,7 @@ function patternArticle(w){
   if(/^(hour|honest|heir|honor)/.test(w)) return "an";
   return /^[aeiou]/.test(w) ? "an" : "a";
 }
-/* blank de nome: 1-3 palavras, sem verbo/artigo/título/profissão —
+/* blank de nome: 1-6 palavras (nome completo), sem verbo/artigo/título/profissão —
    "Mother Priscilla" não é nome (é título + nome, caso de correção
    em direção ao padrão), "Priscilla" é. */
 /* palavra sem vogal nenhuma ("asdf", "qwer") não é nome nem resposta:
@@ -1779,13 +1861,16 @@ function gibberishWord(x){
 }
 function nameSlotValid(v){
   var w = slotWords(v);
-  if(!w.length || w.length > 3) return false;
+  if(!w.length || w.length > 6) return false;
   for(var i=0;i<w.length;i++){
     var x = w[i];
     if(gibberishWord(x)) return false;
+    /* contração/possessivo não é nome: "It's blue" não responde
+       qual é o nome, "mother's" sozinho não é valor */
+    if(/(n't|'re|'ve|'ll|'d|'m|'s)$/.test(x)) return false;
     if(SLOT_AUX[x] || TITLE_WORDS[x] || JOB_WORDS[x] || ADJ_WORDS[x]) return false;
     if(BASE_VERBS.indexOf(x) >= 0) return false;
-    if(/^(i|you|he|she|it|we|they|my|your|his|her|our|their|the|a|an|name|favorite|yes|no|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$/.test(x)) return false;
+    if(/^(i|you|he|she|it|we|they|my|your|his|her|our|their|the|a|an|name|favorite|yes|no|not|never|very|really|so|too|much|many|more|most|just|also|only|even|still|already|yet|please|thanks|thank|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$/.test(x)) return false;
     if(NATIONALITY_RE.test(x)) return false;
     if(/\d/.test(x)) return false;
   }
@@ -1885,7 +1970,7 @@ function literalToRe(lit){
 }
 var SLOT_SRC = {
   blank: "(.+)",
-  name: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2})",
+  name: "([A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*(?: [A-Za-zÀ-ÿ]+(?:[-'][A-Za-zÀ-ÿ]+)*){0,5})",
   num: "(" + NUM_RE_SRC + ")",
   short: "([A-Za-zÀ-ÿ0-9]+(?: [A-Za-zÀ-ÿ0-9]+){0,3})",
   place: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,3})",
@@ -2038,7 +2123,11 @@ function patternsFor(prompt){
     T = ["My " + m[1] + "'s name is {name}", pron + " name is {name}",
          (pron === "Her" ? "His" : "Her") + " name is {name}",
          "The name of my " + m[1] + " is {name}",
-         "{name} is my " + m[1] + "'s name", "{name}"];
+         "{name} is my " + m[1] + "'s name", "{name}",
+         /* negativa + afirmativa responde: "My mother's name is
+            not Ana, it is Priscilla" — nunca inverter a negativa
+            sozinha para afirmativa com o nome negado */
+         {re:"^(?:my " + m[1] + "'s name|her name|his name) (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's|her name is|his name is) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}$"}];
     info.display = "My " + m[1] + "'s name is ___";
     info.fill = "My " + m[1] + "'s name is {value}";
     info.explain = "Para dizer o nome, usa o possessivo <b>'s</b>: <b>My " + m[1] +
@@ -2047,7 +2136,8 @@ function patternsFor(prompt){
   }
   else if(/what is your name/.test(ql)){
     info.type = "ownName"; info.strict = true;
-    T = ["My name is {name}","I am {name}","I am called {name}","{name} is my name","{name}"];
+    T = ["My name is {name}","I am {name}","I am called {name}","{name} is my name","{name}",
+         {re:"^my name (?:is not|isn't) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2},? (?:it is|it's) [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,2}$"}];
     info.display = "My name is ___";
     info.fill = "My name is {value}";
     info.explain = "O padrão é <b>My name is ___</b> — completa com o seu nome.";
@@ -2338,6 +2428,9 @@ function patternsFor(prompt){
     T = ["{short}"];
   }
   var hints = hintTemplates(prompt.hint);
+  /* padrão de nome já é estrito com {name}: o blank genérico da
+     dica ("My name is {blank}") aceitaria "not Pedro" como nome */
+  if(info.type === "nameOf" || info.type === "ownName") hints = [];
   info.templates = T.concat(hints);
   var seen = {};
   info.templates = info.templates.filter(function(t){
@@ -2464,7 +2557,7 @@ function typeRelevant(orig, info){
 /* Extrai o VALOR do aluno (nome, número, comida...) para montar a
    frase do padrão com a informação dele — nunca um valor-modelo. */
 function extractNameValue(orig){
-  var seqs = orig.match(/[A-ZÀ-Þ][a-zà-ÿ]+(?: [A-ZÀ-Þ][a-zà-ÿ]+){0,2}/g) || [];
+  var seqs = orig.match(/[A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*(?: (?:de|da|do|das|dos|e|van|von|der|di|del) [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*| [A-ZÀ-Þ][a-zà-ÿ]+(?:[-'][A-ZÀ-Þ][a-zà-ÿ]+)*){0,5}/g) || [];
   for(var i=seqs.length-1;i>=0;i--){
     var words = seqs[i].split(/\s+/);
     while(words.length && TITLE_WORDS[words[0].toLowerCase()]) words.shift();
@@ -2480,6 +2573,13 @@ function extractPatternValue(orig, info){
   var t = String(orig).trim().replace(/[.?!]+$/,"");
   var w = slotWords(t), m, i;
   if(info.type === "nameOf" || info.type === "ownName"){
+    /* nome negado sozinho ("My name isn't Pedro") não é o valor:
+       preencher o padrão afirmativo com ele inverteria o sentido.
+       Sem valor, o modelo sai com blank para o aluno completar. */
+    if(/\bname\s+(?:is\s+not|isn't|aren't|wasn't|weren't)\b/i.test(t) &&
+       !/,\s*(?:it is|it's|her name is|his name is)\b/i.test(t) &&
+       !/\bname\s+(?:is\s+not|isn't)\b[^,]*\b(?:it is|it's)\b/i.test(t))
+      return null;
     if(!/\b(name|mother|father|brother|sister|friend|teacher|son|daughter|husband|wife|is|am)\b/i.test(t) && w.length > 3) return null;
     if(/\b(like|love|live|work|study|eat|drink|play|watch|travel|want|need)\b/i.test(t) && !/\bname\b/i.test(t)) return null;
     return extractNameValue(t);
@@ -2676,17 +2776,20 @@ function patternNearMiss(cleaned, prompt, info){
       return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
     if(m = t.match(new RegExp("^" + who + " name is\\s+(.+)$","i")))
       return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
-    if((m = t.match(new RegExp("^my " + who + " name\\s+(.+)$","i"))) && !/^is\b/i.test(m[1]))
+    /* verbo errado ("her name are priscilla") NÃO é valor faltando
+       verbo: não capturar "are priscilla" como nome — quem troca
+       are->is, com a explicação certa, é a regra genérica */
+    if((m = t.match(new RegExp("^my " + who + " name\\s+(.+)$","i"))) && !/^(is|are|am|was|were|isn't|aren't|wasn't|weren't)\b/i.test(m[1]))
       return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
     if((m = t.match(/^she name is\s+(.+)$/i)) && pron === "Her")
       return done("Her name is " + capName(m[1].trim()), info.explain);
     if((m = t.match(/^he name is\s+(.+)$/i)) && pron === "His")
       return done("His name is " + capName(m[1].trim()), info.explain);
-    if((m = t.match(/^(?:her|she) name\s+(.+)$/i)) && pron === "Her" && !/^is\b/i.test(m[1]))
+    if((m = t.match(/^(?:her|she) name\s+(.+)$/i)) && pron === "Her" && !/^(is|are|am|was|were|isn't|aren't|wasn't|weren't)\b/i.test(m[1]))
       return done("Her name is " + capName(m[1].trim()), info.explain);
-    if((m = t.match(/^(?:his|he) name\s+(.+)$/i)) && pron === "His" && !/^is\b/i.test(m[1]))
+    if((m = t.match(/^(?:his|he) name\s+(.+)$/i)) && pron === "His" && !/^(is|are|am|was|were|isn't|aren't|wasn't|weren't)\b/i.test(m[1]))
       return done("His name is " + capName(m[1].trim()), info.explain);
-    if((m = t.match(new RegExp("^the name of my " + who + "\\s+(.+)$","i"))) && !/^is\b/i.test(m[1]))
+    if((m = t.match(new RegExp("^the name of my " + who + "\\s+(.+)$","i"))) && !/^(is|are|am|was|were|isn't|aren't|wasn't|weren't)\b/i.test(m[1]))
       return done("The name of my " + who + " is " + capName(m[1].trim()), info.explain);
     if(m = t.match(new RegExp("^name of my " + who + " is\\s+(.+)$","i")))
       return done("My " + who + "'s name is " + capName(m[1].trim()), info.explain);
@@ -2712,7 +2815,11 @@ function patternNearMiss(cleaned, prompt, info){
     if(m = t.match(/^my (\w+) favorite (?:is|are)\s+(.+)$/i))
       return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "wordOrder");
     if(m = t.match(/^my favorite (\w+) are\s+(.+)$/i))
-      return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "subjectVerb");
+      return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(),
+        "Você usou <b>are</b>, mas <b>my favorite " + m[1].toLowerCase() +
+        "</b> é singular: troca <b>are</b> por <b>is</b> — <b>My favorite " +
+        m[1].toLowerCase() + " is…</b> (não falta verbo, é trocar o verbo).",
+        "subjectVerb");
     if(m = t.match(/^favorite (\w+(?: \w+)?) is\s+(.+)$/i))
       return done("My favorite " + m[1].toLowerCase() + " is " + m[2].trim(), info.explain, "missingVerb");
   }
@@ -3471,9 +3578,14 @@ function analyzeAnswer(raw, student, prompt){
      verbo errado ao redor ("I is from brazil", "i lives in sao
      paulo" -> Brazil / São Paulo no modelo). */
   cleaned = normalizeProperPlaces(cleaned);
-  cleaned = cleaned.replace(/\b(my name is|mother's name is|father's name is|her name is|his name is|favorite city is|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
+  /* nome de pessoa no padrão de nome, com verbo certo, errado,
+     negativo ou faltando ("my name are pedro", "my mother's name
+     priscilla silva", "my name is not pedro" -> Pedro, nunca
+     "Not pedro") */
+  cleaned = normalizePersonNames(cleaned);
+  cleaned = cleaned.replace(/\b(favorite city is|i (?:live|lives|lived) in|i (?:am|is|are) from|i'm from|he (?:live|lives|lived) in|she (?:live|lives|lived) in|they (?:live|lives|lived) in|we (?:live|lives|lived) in|you (?:live|lives|lived) in|my mother (?:live|lives|lived) in|my father (?:live|lives|lived) in) ([a-zà-ÿ]+)/gi,
     function(m, prefix, word){
-      if(/^(the|a|an|my|your|his|her|our|their|this|that)$/i.test(word)) return m;
+      if(/^(the|a|an|my|your|his|her|our|their|this|that|not|no|very|really)$/i.test(word)) return m;
       return prefix + " " + capFirst(word);
     });
   cleaned = cleaned.replace(/\b((?:i|he|she|they|we|you) (?:live|lives|lived) in [A-Za-zÀ-ÿ]+|i (?:am|is|are) from [A-Za-zÀ-ÿ]+|i'm from [A-Za-zÀ-ÿ]+) ([a-zà-ÿ]+)/gi,
@@ -3661,7 +3773,7 @@ function analyzeAnswer(raw, student, prompt){
     "missingVerb","Falta o sujeito: <b>I wake up at…</b>");
   apply(/\bme name is\b/gi, function(){return "my name is";},
     "wordOrder","O certo é <b>My name is…</b>");
-  apply(/\b(name is) (a|an) ([A-ZÀ-Þ][a-zà-ÿ]+)/g, function(m,prefix,art,name){
+  apply(/\b(name (?:is|are|am|was|were|isn't|aren't|wasn't|weren't)) (a|an) ([A-ZÀ-Þ][a-zà-ÿ]+)/g, function(m,prefix,art,name){
       return prefix+" "+name;
     },"article","Nome próprio não usa <b>a/an</b>: <b>My mother's name is Priscilla</b> (sem artigo antes do nome).");
   apply(/\b(mother|father|brother|sister|friend|teacher|son|daughter|husband|wife)s name is\b/gi,
@@ -3682,6 +3794,44 @@ function analyzeAnswer(raw, student, prompt){
     "vocabulary","Basta <b>My name is…</b> (sem “called”).");
   apply(/^\s*name is ([A-ZÀ-Þ][a-zà-ÿ]+)\b/g, function(m,name){return " My name is "+name;},
     "missingVerb","Comece com <b>My name is…</b>");
+  /* Verbo do padrão de nome: errado é TROCAR, faltando é INSERIR —
+     a explicação distingue os dois. "My name are Pedro" não falta
+     verbo: ele escreveu "are" no lugar de "is" (name é singular).
+     Vale para todo sujeito de nome: my/her/his name, my mother's
+     name, the name of my mother, she/he/i/me name. O nome já vem
+     maiúsculo de normalizePersonNames e continua o do aluno. */
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+are\\b","gi"),
+    function(m,subj){ return subj+" is"; },
+    "subjectVerb","Você usou <b>are</b>, mas <b>name</b> é singular: troca <b>are</b> por <b>is</b> — <b>My name is…</b> (não falta verbo, é trocar o verbo).");
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+am\\b","gi"),
+    function(m,subj){ return subj+" is"; },
+    "subjectVerb","Você usou <b>am</b>, mas <b>name</b> é singular (he/she/it): troca <b>am</b> por <b>is</b> — <b>My name is…</b> (não falta verbo, é trocar o verbo).");
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+were\\b","gi"),
+    function(m,subj){ return subj+" was"; },
+    "subjectVerb","Você usou <b>were</b>, mas <b>name</b> é singular: no passado troca <b>were</b> por <b>was</b> — <b>My name was…</b> (não falta verbo, é trocar o verbo).");
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+aren't\\b","gi"),
+    function(m,subj){ return subj+" isn't"; },
+    "subjectVerb","Você usou <b>aren't</b>, mas <b>name</b> é singular: troca <b>aren't</b> por <b>isn't</b> — <b>My name isn't…</b> (a negativa continua, só troca o verbo).");
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+weren't\\b","gi"),
+    function(m,subj){ return subj+" wasn't"; },
+    "subjectVerb","Você usou <b>weren't</b>, mas <b>name</b> é singular: no passado troca <b>weren't</b> por <b>wasn't</b> — <b>My name wasn't…</b> (a negativa continua, só troca o verbo).");
+  /* sem verbo nenhum antes do nome: aí sim falta o "is" */
+  apply(new RegExp("\\b(" + NAME_SUBJECT_SRC + ")\\s+([A-ZÀ-Þ][a-zà-ÿ]+)\\b","g"),
+    function(m,subj,name){
+      if(/^(Is|Are|Am|Was|Were)$/.test(name)) return m;
+      return subj+" is "+name;
+    },"missingVerb","Falta o <b>is</b>: <b>My name is…</b> / <b>My mother's name is…</b> (o nome continua o que você disse).");
+  /* o verbo corrigido/inserido pode revelar possessivo faltando
+     ("my mother name are Priscilla" -> "my mother name is…" ->
+     "my mother's name is…"), cada palavra explicada */
+  apply(/\b(my|your|his|her|our|their) (mother|father|brother|sister|friend|teacher|dog|cat|son|daughter|husband|wife) name is\b/gi,
+    function(m,poss,who){return poss+" "+who.toLowerCase()+"'s name is";},
+    "missingVerb","Falta o <b>'s</b> de posse: <b>My mother's name is…</b> (o nome continua o que você disse).");
+  apply(/\bme name is\b/gi, function(){return "my name is";},
+    "wordOrder","O certo é <b>My name is…</b>");
+  apply(/\b(she|he|i) name is\b/gi, function(m,pron){
+      return {she:"her",he:"his",i:"my"}[pron.toLowerCase()]+" name is";
+    },"wordOrder","Antes de <b>name</b> vai o possessivo: <b>Her name is…</b>, <b>His name is…</b>, <b>My name is…</b>");
   apply(/\b(my|your|his|her|our|their|mine|yours|hers|ours|theirs) favorite (\w+(?: \w+)?) (am|is|are|was|were)\b/gi,
     function(m,poss,what,be){
       var words = what.toLowerCase().split(" ");
@@ -5069,11 +5219,12 @@ function analyzeAnswer(raw, student, prompt){
          !/^(work|name|family|morning|job|house|home|city|school|life|day)$/i.test(noun)) return m;
       return poss+" "+noun.toLowerCase()+" is "+adj.toLowerCase();
     },"missingVerb","Falta o verbo <b>is</b>: <b>My family is big</b>.");
-  apply(/\b((?:my|your|his|her|our|their|mine|yours|hers|ours|theirs) favorite (?!am\b|is\b|are\b|was\b|were\b)\w+)\s+(\w+)\b/gi, function(m,subj,word){
+  apply(/\b((?:my|your|his|her|our|their|mine|yours|hers|ours|theirs) favorite (?!am\b|is\b|are\b|was\b|were\b)\w+)\s+([A-Za-zÀ-ÿ]+(?:'[a-z]+)?)\b/gi, function(m,subj,word){
       var w = word.toLowerCase();
-      /* já tem to be (certo ou errado): quem corrige é a concordância,
-         substituindo — inserir outro criaria "is are" */
-      if(["am","is","are","was","were","be","been"].indexOf(w)>=0 ||
+      /* já tem to be (certo, errado ou negativo): quem corrige é a
+         concordância, substituindo — inserir outro criaria
+         "is are" / "is isn't" e a dica "falta o is" seria falsa */
+      if(["am","is","are","was","were","be","been","isn't","aren't","wasn't","weren't","not"].indexOf(w)>=0 ||
          BASE_VERBS.indexOf(w)>=0) return m;
       /* conjunção depois do substantivo não é o valor: "Sunday is
          my favorite day because I rest" não ganha "is because" */
@@ -5099,9 +5250,17 @@ function analyzeAnswer(raw, student, prompt){
       if(precededBy(arguments, ["is","are","was","were","isn't","aren't"])) return m;
       return "there are "+q.toLowerCase(); },
     "missingVerb","Falta o <b>are</b>: <b>There are many people</b>.");
-  apply(/\bmy name\s+(\w+)\b/gi, function(m,name){
-      if(/^(is|isn't|was)$/i.test(name)) return m;
-      if(/^(are|am|were)$/i.test(name)) return "my name is";
+  /* rede de segurança do padrão de nome (a regra cedo já cobre):
+     verbo errado troca, verbo faltando insere — nunca "falta o
+     is" para quem escreveu are/am/were/isn't */
+  apply(/\bmy name\s+(are|am)\b/gi, function(m,be){
+      return "my name is";
+    },"subjectVerb","Você usou <b>are/am</b>, mas <b>name</b> é singular: troca por <b>is</b> — <b>My name is…</b> (não falta verbo, é trocar o verbo).");
+  apply(/\bmy name\s+were\b/gi, function(){
+      return "my name was";
+    },"subjectVerb","Você usou <b>were</b>, mas <b>name</b> é singular: no passado troca <b>were</b> por <b>was</b> — <b>My name was…</b> (não falta verbo, é trocar o verbo).");
+  apply(/\bmy name\s+([A-Za-zÀ-ÿ]+(?:'[a-z]+)?)\b/gi, function(m,name){
+      if(/^(is|isn't|was|wasn't|are|am|were|aren't|weren't)$/i.test(name)) return m;
       return "my name is "+name;
     },"missingVerb","Falta o <b>is</b>: <b>My name is…</b>");
 
@@ -5884,7 +6043,7 @@ function analyzeAnswer(raw, student, prompt){
       if(!salvaged){
         var nameOnly = blank.match(/^(?:my )?name (?:is )?([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+)?)$/i);
         var favOnly = blank.match(/^(?:my )?favorite (\w+) (.+)$/i);
-        if(nameOnly) salvaged = "My name is "+capFirst(nameOnly[1]);
+        if(nameOnly) salvaged = "My name is "+capName(nameOnly[1]);
         else if(favOnly) salvaged = "My favorite "+favOnly[1].toLowerCase()+" is "+favOnly[2];
       }
       var model = salvaged || (prompt ? modelForPrompt(prompt, patternInfo, originalCleaned) : null);
@@ -5902,10 +6061,11 @@ function analyzeAnswer(raw, student, prompt){
     corrected = anchored.corrected;
     errors = anchored.errors;
   }
-  /* Trava final: a frase-modelo exibida nunca carrega dois to be
-     nem país/cidade conhecido minúsculo/sem acento, venha de onde
-     vier (regra tardia, padrão, modelo). */
-  corrected = normalizeProperPlaces(collapseDoubleBe(corrected));
+  /* Trava final: a frase-modelo exibida nunca carrega dois to be,
+     país/cidade conhecido minúsculo/sem acento nem nome de pessoa
+     minúsculo no padrão de nome ("My name is pedro"), venha de
+     onde vier (regra tardia, padrão, modelo). */
+  corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
   /* Idempotência: a frase-modelo é revalidada como certa antes de
      exibir. Se o conferidor ainda aponta erro nela e sabe corrigir,
      adota a correção dele (sem blank/modelo com ___ e sem punir
@@ -5917,7 +6077,7 @@ function analyzeAnswer(raw, student, prompt){
       var recheck = analyzeAnswer(corrected, student, prompt);
       analyzeRevalidating = false;
       if(recheck.isCorrect) break;
-      var nextCorrected = normalizeProperPlaces(collapseDoubleBe(recheck.corrected || ""));
+      var nextCorrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(recheck.corrected || "")));
       if(!nextCorrected || nextCorrected === corrected ||
          /___|\s\/\s/.test(nextCorrected)) break;
       corrected = nextCorrected;
@@ -5926,7 +6086,7 @@ function analyzeAnswer(raw, student, prompt){
           errors.push(e);
       });
     }
-    corrected = normalizeProperPlaces(collapseDoubleBe(corrected));
+    corrected = normalizePersonNames(normalizeProperPlaces(collapseDoubleBe(corrected)));
   }
   var said = prettySentence(raw);
   var isCorrect = errors.length === 0;
