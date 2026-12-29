@@ -1608,7 +1608,8 @@ function decodeStudentLink(hash){
    pela gramática; as demais agrupam por tipo de pergunta. */
 var PATTERN_CACHE = {};
 var NUM_WORDS_SRC = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
-var NUM_RE_SRC = "(?:\\d{1,3}|" + NUM_WORDS_SRC + ")(?:-(?:one|two|three|four|five|six|seven|eight|nine))?";
+/* número composto com hífen OU espaço: twenty-one / twenty one */
+var NUM_RE_SRC = "(?:\\d{1,3}|" + NUM_WORDS_SRC + ")(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?";
 var TITLE_WORDS = {mother:1,father:1,brother:1,sister:1,friend:1,teacher:1,doctor:1,son:1,daughter:1,husband:1,wife:1,dog:1,cat:1,mom:1,dad:1,grandmother:1,grandfather:1,aunt:1,uncle:1,cousin:1,professor:1,student:1};
 var JOB_WORDS = {student:1,teacher:1,doctor:1,nurse:1,driver:1,singer:1,player:1,worker:1,writer:1,cook:1,farmer:1,lawyer:1,pilot:1,dentist:1,mechanic:1,designer:1,manager:1,programmer:1,hairdresser:1,baker:1,salesperson:1,businessman:1,businesswoman:1,housewife:1,plumber:1,photographer:1,journalist:1,psychologist:1,veterinarian:1,firefighter:1,engineer:1,artist:1,architect:1,electrician:1,actor:1,actress:1,author:1,officer:1,retired:1};
 var ADJ_WORDS = {happy:1,tired:1,hungry:1,thirsty:1,sad:1,ready:1,fine:1,good:1,busy:1,sick:1,angry:1,afraid:1,hot:1,cold:1,late:1,early:1,young:1,old:1,tall:1,short:1,big:1,small:1,beautiful:1,important:1,difficult:1,easy:1,fun:1,popular:1,delicious:1,expensive:1,cheap:1,new:1,married:1,single:1,free:1,right:1,wrong:1,healthy:1,strong:1,weak:1,fast:1,slow:1,far:1,near:1,open:1,closed:1,full:1,empty:1,sure:1,glad:1,sorry:1,proud:1,shy:1,kind:1,nice:1,great:1,wonderful:1,amazing:1,interesting:1,boring:1,exciting:1,calm:1,funny:1,retired:1};
@@ -1756,7 +1757,7 @@ var SLOT_SRC = {
   num: "(" + NUM_RE_SRC + ")",
   short: "([A-Za-zÀ-ÿ0-9]+(?: [A-Za-zÀ-ÿ0-9]+){0,3})",
   place: "([A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+){0,3})",
-  freq: "(every day|every week|every weekend|every month|every year|every morning|every night|always|usually|often|sometimes|never|rarely|twice a week|once a week|three times a week|two times a week|on weekends|at night|in the morning|in the afternoon|in the evening)",
+  freq: "(every day|every week|every weekend|every month|every year|every morning|every night|always|usually|often|sometimes|never|rarely|seldom|hardly ever|frequently|occasionally|generally|normally|regularly|twice a week|once a week|three times a week|two times a week|twice per week|once per week|two times per week|three times per week|four times per week|five times per week|two times per month|three times per month|on the weekend|at the weekend|on weekends|at weekends|on weekdays|weekdays|at night|in the morning|in the afternoon|in the evening)",
   year: "((?:19|20)\\d\\d)"
 };
 function compileTemplate(t){
@@ -1826,7 +1827,7 @@ function matchPatterns(text, info){ return !!matchPatternTemplate(text, info); }
 function literalPatternMatch(text, info){
   var c = matchPatternTemplate(text, info);
   if(!c) return false;
-  return c.slots.every(function(k){ return k === "num" || k === "name" || k === "place" || k === "freq"; });
+  return c.slots.every(function(k){ return k === "num" || k === "name" || k === "place" || k === "freq" || k === "year"; });
 }
 function isBareShortAnswer(text){
   return /^\s*(yes|no)?,?\s*(i|it|they|there|people|we|he|she)\s+(am|is|are|do|does|did|can|could|have|has|should|will|would)(n't| not)?\s*$/i.test(String(text||"")) ||
@@ -2005,10 +2006,60 @@ function patternsFor(prompt){
   }
   else if(m = ql.match(/how long have you (\w+)/)){
     info.type = "howLong"; info.strict = true; info.verb = m[1];
-    T = ["For {num} years","For {num} year","Since {blank}","{num} years","For {blank}",
+    /* duração na unidade do aluno: years/months/weeks/days,
+       a/an + unidade, a few + unidade, a long time, since +
+       last week/month/year, since + mês, since + ano — nunca
+       trocar a unidade dita por years */
+    T = ["Since {blank}","Since {year}","For {blank}",
          "I have " + m[1] + " here since {year}","I have " + m[1] + " since {year}",
          "I have " + m[1] + " in {blank} since {year}",
          "I have " + m[1] + " at {blank} since {year}"];
+    var durVerb = m[1];
+    ["years","months","weeks","days","hours"].forEach(function(u){
+      T.push("For {num} " + u, "{num} " + u,
+        "I have " + durVerb + " here for {num} " + u,
+        "I have " + durVerb + " for {num} " + u,
+        "I have " + durVerb + " in {blank} for {num} " + u,
+        "I have " + durVerb + " at {blank} for {num} " + u,
+        "For a few " + u, "A few " + u,
+        "I have " + durVerb + " here for a few " + u,
+        "I have " + durVerb + " for a few " + u);
+    });
+    ["year","month","week","day"].forEach(function(u){
+      T.push("For {num} " + u, "{num} " + u,
+        "I have " + durVerb + " here for {num} " + u,
+        "I have " + durVerb + " for {num} " + u,
+        "For a " + u, "A " + u,
+        "I have " + durVerb + " here for a " + u,
+        "I have " + durVerb + " for a " + u,
+        "I have " + durVerb + " in {blank} for a " + u,
+        "I have " + durVerb + " at {blank} for a " + u);
+    });
+    T.push("For an hour","An hour",
+      "I have " + durVerb + " here for an hour",
+      "I have " + durVerb + " for an hour",
+      "For a long time","A long time",
+      "I have " + durVerb + " here for a long time",
+      "I have " + durVerb + " for a long time",
+      "I have " + durVerb + " in {blank} for a long time",
+      "I have " + durVerb + " at {blank} for a long time");
+    ["week","month","year"].forEach(function(u){
+      T.push("Since last " + u,
+        "I have " + durVerb + " here since last " + u,
+        "I have " + durVerb + " since last " + u,
+        "I have " + durVerb + " in {blank} since last " + u,
+        "I have " + durVerb + " at {blank} since last " + u);
+    });
+    ["January","February","March","April","May","June","July","August",
+     "September","October","November","December",
+     "Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday",
+     "yesterday"].forEach(function(mon){
+      T.push("Since " + mon,
+        "I have " + durVerb + " here since " + mon,
+        "I have " + durVerb + " since " + mon,
+        "I have " + durVerb + " in {blank} since " + mon,
+        "I have " + durVerb + " at {blank} since " + mon);
+    });
     info.explain = "Duração usa <b>have + particípio + for</b>: <b>I have " + m[1] + " here for ___ years</b>.";
   }
   else if(m = ql.match(/is there an? (\w+) (near|in) your (house|city)/)){
@@ -2273,7 +2324,7 @@ function typeRelevant(orig, info){
   }
   if(info.type === "howOften")
     return w.some(function(x){
-      return x === info.verb || /^(always|usually|often|sometimes|never|every|twice|once|rarely|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|times|week|day|morning|night)$/.test(x);
+      return x === info.verb || /^(always|usually|often|sometimes|never|every|twice|once|rarely|seldom|hardly|ever|frequently|occasionally|generally|normally|regularly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekend|weekends|weekdays|times|week|day|morning|night)$/.test(x);
     });
   return false;
 }
@@ -2351,6 +2402,25 @@ function extractPatternValue(orig, info){
   return null;
 }
 function fillPattern(info, value, orig){
+  if(info.type === "howLong"){
+    /* monta com a duração do aluno, na unidade dele — nunca
+       trocar months/weeks/days por years */
+    var dur = String(orig).match(new RegExp("\\b(for|since)\\s+((?:" + NUM_RE_SRC +
+      ")\\s+(?:years?|months?|weeks?|days?|hours?)|an?\\s+(?:year|month|week|day|hour)|" +
+      "a few\\s+(?:years|months|weeks|days)|a long time|last\\s+(?:week|month|year)|" +
+      "(?:19|20)\\d{2}|yesterday|january|february|march|april|may|june|july|august|september|october|november|december|" +
+      "monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b","i"));
+    if(dur){
+      var prep = dur[1].toLowerCase(), amount = dur[2];
+      if(prep === "since" && new RegExp("^(?:" + NUM_RE_SRC + ")\\s+(?:years?|months?|weeks?|days?|hours?)$","i").test(amount))
+        prep = "for";
+      if(prep === "for" && /^(?:19|20)\d{2}$/.test(amount)) prep = "since";
+      return "I have " + info.verb + " here " + prep + " " + amount;
+    }
+    var bare = String(orig).match(new RegExp("\\b((?:" + NUM_RE_SRC +
+      ")\\s+(?:years|months|weeks|days|hours))\\b","i"));
+    if(bare) return "I have " + info.verb + " here for " + bare[1];
+  }
   if(info.type === "howManyHave"){
     var b = orig.match(new RegExp("(" + NUM_RE_SRC + ")\\s+brothers?","i"));
     var s = orig.match(new RegExp("(" + NUM_RE_SRC + ")\\s+sisters?","i"));
@@ -2441,7 +2511,7 @@ function directAffirmativeClause(prompt, clause){
   /* afirmativa direta sem o adjunto final da pergunta também é
      afirmativa: "No, I slept well" (last night), "No, I am going
      to travel" (this year) */
-  var stripped = direct.replace(/\s+(last night|last weekend|last week|last sunday|last saturday|yesterday|every day|every week|in the morning|in the afternoon|in the evening|at night|on saturdays|on sundays|on the weekend|today|now|this year|this weekend|tomorrow|near my house|near my city|with my family|with my teacher|in the future|at work|at home)$/,"");
+  var stripped = direct.replace(/\s+(last night|last weekend|last week|last sunday|last saturday|yesterday|every day|every week|in the morning|in the afternoon|in the evening|at night|on saturdays|on sundays|on the weekend|at the weekend|on weekends|at weekends|on weekdays|today|now|this year|this weekend|tomorrow|near my house|near my city|with my family|with my teacher|in the future|at work|at home)$/,"");
   /* só se a frase for exatamente a afirmativa sem adjunto — "No, I
      live alone" e "No, I work on Mondays" são negativas válidas */
   return stripped !== direct && c.trim() === stripped;
@@ -2558,20 +2628,32 @@ function patternNearMiss(cleaned, prompt, info){
     var part = info.verb;
     var base = part === "lived" ? "live" : part === "worked" ? "work" : null;
     if(base){
-      if(m = t.match(new RegExp("^i " + base + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""), info.explain, "verbTense");
+      /* quantidade na unidade do aluno (months/weeks/days/a year/
+         a few months/a long time) — preservada, nunca vira years */
+      var AMOUNT = "((?:" + NUM_RE_SRC + ") (?:years?|months?|weeks?|days?|hours?)|" +
+        "an? (?:year|month|week|day|hour)|a few (?:years|months|weeks|days)|a long time)";
+      var POINT = "(last (?:week|month|year)|(?:19|20)\\d{2}|yesterday|" +
+        "january|february|march|april|may|june|july|august|september|october|november|december|" +
+        "monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?) for " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + (m[3] || ""), info.explain, "verbTense");
       var ing = base === "live" ? "living" : "working";
-      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""), info.explain, "verbTense");
+      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + (m[3] || ""), info.explain, "verbTense");
       /* presente + since/for duração: "I live here since five years"
          (o "ago" cai: duração até hoje é for + tempo, nunca
          "for five years ago") */
-      if(m = t.match(new RegExp("^i " + base + " (here|in .+?|there) (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
-        return done("I have " + part + " " + m[1] + " for " + m[2] + " years" + (m[3] || ""),
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?|there) (?:since|for) " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + (m[3] || ""),
           "Duração até hoje usa <b>have " + part + " + for</b>: <b>I have " + part +
-          " here for " + m[2] + " years</b> (<b>for</b> + tempo, não “since” nem “ago”).", "verbTense");
-      if(m = t.match(new RegExp("^i " + base + " (?:since|for) (" + NUM_RE_SRC + ") years?(?: ago)?" + EXTRA + "$","i")))
-        return done("I have " + part + " here for " + m[1] + " years" + (m[2] || ""), info.explain, "verbTense");
+          " here for " + m[2] + "</b> (<b>for</b> + tempo, não “since” nem “ago”).", "verbTense");
+      if(m = t.match(new RegExp("^i " + base + " (?:since|for) " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " here for " + m[1] + (m[2] || ""), info.explain, "verbTense");
+      /* presente + since ponto no tempo: "I live here since last year" */
+      if(m = t.match(new RegExp("^i " + base + " (here|in .+?|there) since " + POINT + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " since " + m[2] + (m[3] || ""), info.explain, "verbTense");
+      if(m = t.match(new RegExp("^i " + base + " since " + POINT + EXTRA + "$","i")))
+        return done("I have " + part + " here since " + m[1] + (m[2] || ""), info.explain, "verbTense");
     }
   }
   if(info.type === "howOften"){
@@ -2609,7 +2691,7 @@ function patternNearMiss(cleaned, prompt, info){
     var qm = effectiveQuestion(prompt.q).toLowerCase().match(/^do you (\w+) (.+?)\?$/);
     if(qm){
       var verb = qm[1];
-      var obj = qm[2].replace(/\s+(every day|every week|in the morning|in the afternoon|in the evening|at night|on saturdays|on sundays|on the weekend|near your house|near your city)$/,"").trim();
+      var obj = qm[2].replace(/\s+(every day|every week|in the morning|in the afternoon|in the evening|at night|on saturdays|on sundays|on the weekend|at the weekend|on weekends|at weekends|on weekdays|near your house|near your city)$/,"").trim();
       var am = t.match(new RegExp("^(yes,?\\s+|no,?\\s+)?i (don't )?" + verb + "$","i"));
       if(am && obj && !/^(or|in|on|at|with)\b/.test(obj) && obj.split(/\s+/).length <= 4){
         var prefix = am[1] ? (capFirst(am[1].trim().replace(/,$/,"")) + ", ") : "";
@@ -2891,7 +2973,7 @@ function knownWords(){
   });
   ("i you he she it we they my your his her our their mine yours hers ours theirs me him us them this that these those " +
    "the a an and but or because so very really too much many more most less few some any no not " +
-   "yes never always usually often sometimes rarely every day week month year morning afternoon evening night today tomorrow yesterday " +
+   "yes never always usually often sometimes rarely seldom hardly ever frequently occasionally generally normally regularly every day week month year morning afternoon evening night today tomorrow yesterday " +
    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december " +
    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand " +
    "blue red green yellow black white pink purple orange brown gray grey gold silver turquoise beige violet " +
@@ -2968,8 +3050,13 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
       ((info.yesNo || info.type === "thereIs") && isBareShortAnswer(orig)))){
     return {corrected:corrected, errors:errors};
   }
+  /* "at the weekend" (britânico) e "on the weekend" (americano)
+     são frequência válida, igual a "at weekends/on weekends" —
+     nunca viram "every day". Weekend sozinho, sem preposição,
+     continua não contando. */
   if(info.type === "howOften" && errors.length === 0 &&
-     !/\b(always|usually|often|sometimes|never|rarely|every|twice|once|times|daily|weekly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|morning|night|week|day)\b/i.test(String(orig))){
+     !/\b(always|usually|often|sometimes|never|rarely|seldom|hardly ever|frequently|occasionally|generally|normally|regularly|every|twice|once|times|daily|weekly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|weekdays|morning|night|week|day)\b/i.test(String(orig)) &&
+     !/\b(?:at|on) the weekend\b/i.test(String(orig))){
     return {corrected:modelForPrompt(prompt, info, orig),
       errors:[{cat:"pattern",
         explain:"A pergunta é <b>com que frequência</b> — responde com <b>every day</b>, <b>sometimes</b>, <b>never</b>… Padrão: <b>" + info.display + "</b>."}]};
@@ -3289,6 +3376,14 @@ function analyzeAnswer(raw, student, prompt){
     var before = str.slice(0, offset).trim().split(/\s+/).pop().toLowerCase();
     return words.indexOf(before) >= 0;
   }
+  /* "one" final de número composto (twenty-one / twenty one
+     years) não é o número 1: o substantivo fica no plural */
+  function compoundOne(args){
+    var offset = args[args.length-2], str = args[args.length-1];
+    if(typeof offset !== "number" || typeof str !== "string") return false;
+    return /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ]$/i
+      .test(str.slice(0, offset));
+  }
   /* Caixa do sujeito corrigido: maiúscula só no começo da frase
      (ou nome próprio/dia/idioma) — "Yes, exercise is…" nunca vira
      "Yes, Exercise is…" no meio da frase. */
@@ -3301,6 +3396,22 @@ function analyzeAnswer(raw, student, prompt){
     if(PROPER_FIRST.test(low)) return capFirst(low);
     if(!before || /[.!?]$/.test(before)) return capFirst(low);
     return low;
+  }
+  /* marcador de passado definido na mesma frase (yesterday, last
+     night/week/weekend/Sunday/class/trip…)? "since last week" e
+     "in/for the last week" são período até agora, não contam */
+  function hasDefinedPastMarker(args, m){
+    var offset = args[args.length-2], str = args[args.length-1];
+    if(typeof offset !== "number" || typeof str !== "string") return false;
+    var start = Math.max(str.lastIndexOf(".", offset), str.lastIndexOf("!", offset),
+                         str.lastIndexOf("?", offset)) + 1;
+    var rest = str.slice(offset + m.length);
+    var endRel = rest.search(/[.!?]/);
+    var sentence = str.slice(start, endRel < 0 ? str.length : offset + m.length + endRel)
+      .toLowerCase()
+      .replace(/\bsince\s+(?:(?:my|the|our|his|her|their)\s+)?(?:yesterday|last\s+\w+)\b/g, " ")
+      .replace(/\b(?:in|over|for)\s+the\s+last\s+(?:week|weekend|month|year)\b/g, " ");
+    return /\b(?:yesterday|last\s+(?:night|week|weekend|sunday|saturday|monday|tuesday|wednesday|thursday|friday|class|trip))\b/.test(sentence);
   }
   var AUX_BEFORE = ["do","does","did","can","could","should","must","will","would","is","are","was","were","am"];
   var V = BASE_VERBS.join("|");
@@ -3334,7 +3445,7 @@ function analyzeAnswer(raw, student, prompt){
     "vocabulary","Idade em inglês usa o verbo <b>to be</b>: <b>I am 20 years old</b> (não “I have”).");
   apply(/\bI am with (\d{1,3}) years\b/gi, function(m,n){return "I am "+n+" years old";},
     "vocabulary","Idade usa <b>to be</b>: <b>I am … years old</b>.");
-  var AGE_NUM = "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?";
+  var AGE_NUM = "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?";
   apply(new RegExp("\\bI have ("+AGE_NUM+") years?( old)?\\b","gi"), function(m,n){
       return "I am "+n+((n==="1"||/^one$/i.test(n)) ? " year old" : " years old");
     },"vocabulary","Idade em inglês usa o verbo <b>to be</b>: <b>I am 20 years old</b> (não “I have”). O número é o seu — só muda a estrutura.");
@@ -3438,10 +3549,24 @@ function analyzeAnswer(raw, student, prompt){
     "preposition","Horário usa <b>at</b>: <b>I wake up at 7:30</b>.");
   apply(/\bat (\d{1,2}) hours\b/gi, function(m,h){return "at "+h+" o'clock";},
     "preposition","Hora certa é <b>at seven o'clock</b> (não “at 7 hours”).");
-  apply(/\bit cost\b/gi, function(){return "it costs";},
+  apply(/\bit cost\b/gi, function(m){
+      /* com marcador de passado, cost já é o passado: "it cost yesterday" */
+      if(hasDefinedPastMarker(arguments, m)) return m;
+      return "it costs";
+    },
     "subjectVerb","Com <b>it</b>, o verbo ganha <b>-s</b>: <b>It costs…</b> (o preço é livre).");
-  apply(/\b([2-9]|\d{2,}) real\b/gi, function(m,n){return n+" reais";},
-    "plural","Preço acima de 1 é <b>reais</b>: <b>50 reais</b>.");
+  /* moeda: número/quantidade maior que um pede reais, igual a
+     dollars ("two hundred real" -> "two hundred reais", "fifty
+     real" -> "fifty reais"). "One real" fica no singular, e o
+     adjetivo "real" ("many real problems") não é moeda: só vira
+     reais quando depois dele não vem outro substantivo. */
+  apply(/\b(a lot of|lots of|a couple of|many|few|several|both|some|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ]one|[2-9]|\d{2,}|\d+\.\d+) real\b/gi,
+    function(m,n){
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      if(next && !/^(every|per|a|an|and|but|because|so|for|on|in|each|weekly|monthly|daily)$/.test(next))
+        return m;
+      return n+" reais";
+    },"plural","Preço acima de 1 é <b>reais</b>: <b>50 reais</b>, <b>two hundred reais</b> (com 1, fica <b>one real</b>).");
 
   /* passados irregulares regularizados */
   apply(new RegExp("\\b("+WRONGS+")\\b","gi"), function(m,w){
@@ -3476,6 +3601,9 @@ function analyzeAnswer(raw, student, prompt){
   /* he/she/it + verbo base */
   apply(new RegExp("\\b(he|she|it)\\s+("+V+")\\b","gi"), function(m,subj,v){
       if(precededBy(arguments, AUX_BEFORE)) return m;
+      /* read/put/cut/set/cost não mudam no passado: com marcador
+         de passado já estão certos ("she read a book yesterday") */
+      if(/^(read|put|cut|set|cost)$/i.test(v) && hasDefinedPastMarker(arguments, m)) return m;
       return subj+" "+thirdPerson(v.toLowerCase());
     },"subjectVerb","Com <b>he/she/it</b>, o verbo ganha <b>-s</b> no presente: <b>He goes, she works</b>.");
 
@@ -3496,12 +3624,25 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\bpeople is\b/gi, function(){return "people are";},"subjectVerb","<b>People</b> é plural: <b>people are…</b>");
   apply(/\bclothes is\b/gi, function(){return "clothes are";},"subjectVerb","<b>Clothes</b> é plural: <b>clothes are expensive</b>.");
 
-  /* plurais irregulares */
-  var PLURALS = {peoples:"people",childrens:"children",mens:"men",womens:"women",
+  /* plurais irregulares: childs/mans/womans também são o plural
+     regularizado errado ("five childs" -> "five children",
+     "three mans and two womans" -> "three men and two women").
+     As formas certas (children/men/women) não são tocadas. */
+  var PLURALS = {peoples:"people",childrens:"children",childs:"children",
+    mens:"men",womens:"women",womans:"women",
     foots:"feet",tooths:"teeth",mouses:"mice",fishes:"fish",sheeps:"sheep"};
-  apply(/\b(peoples|childrens|mens|womens|foots|tooths|mouses|fishes|sheeps)\b/gi, function(m,w){
-      return PLURALS[w.toLowerCase()];
-    },"plural","Esse plural é irregular — ele não ganha <b>-s</b> no final.");
+  apply(/\b(peoples|childrens|childs|mens|womens|womans|foots|tooths|mouses|fishes|sheeps)\b/gi, function(m,w){
+      return caseSubject(arguments, PLURALS[w.toLowerCase()]);
+    },"plural","Esse plural é irregular — ele não ganha <b>-s</b> no final: <b>children, men, women</b>.");
+  /* "mans" também é verbo ("he mans the desk" = ele cuida da
+     mesa): só vira men quando é substantivo, nunca depois de
+     sujeito nem antes do objeto do verbo. */
+  apply(/\bmans\b/gi, function(m){
+      if(precededBy(arguments, ["i","you","he","she","it","we","they"])) return m;
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      if(/^(the|a|an|this|that|my|your|his|her|our|their)$/.test(next)) return m;
+      return caseSubject(arguments, "men");
+    },"plural","Esse plural é irregular — ele não ganha <b>-s</b> no final: <b>children, men, women</b>.");
   apply(/\b(informations|advices|furnitures|homeworks|moneys|musics|equipments|knowledges)\b/gi,
     function(m,w){return w.toLowerCase().replace(/s$/,"");},
     "uncountable","Essa palavra é incontável em inglês: não tem plural com <b>-s</b>.");
@@ -3510,9 +3651,115 @@ function analyzeAnswer(raw, student, prompt){
     function(m,w){return w.toLowerCase()+" is";},
     "uncountable","Incontáveis usam <b>is</b>: <b>information is…</b>");
 
+  /* comparativos/superlativos: grafia e duplicação.
+     Adjetivo longo com -est vira most + adjetivo, com ou sem o
+     most duplicado ("the most beautifulest" / "the beautifulest"
+     -> "the most beautiful"). Listas explícitas de propósito:
+     "most honest/modest" é certo e nunca é tocado. */
+  var LONG_EST = {beautifulest:"beautiful",beautifullest:"beautiful",
+    interestingest:"interesting",expensiveest:"expensive",expensivest:"expensive",
+    difficultest:"difficult",importantest:"important",deliciousest:"delicious",
+    popularest:"popular",comfortableest:"comfortable",comfortablest:"comfortable",
+    dangerousest:"dangerous",famousest:"famous",usefulest:"useful",
+    carefulest:"careful",seriousest:"serious",excitingest:"exciting",
+    boringest:"boring",relaxingest:"relaxing",wonderfulest:"wonderful",
+    amazingest:"amazing",intelligentest:"intelligent",differentest:"different"};
+  apply(new RegExp("\\b(?:most )?("+Object.keys(LONG_EST).join("|")+")\\b","gi"),
+    function(m,w){ return "most "+LONG_EST[w.toLowerCase()]; },
+    "comparative","Adjetivo longo no superlativo usa <b>most</b> + adjetivo: <b>the most beautiful</b> (sem <b>-est</b> e sem duplicar o <b>most</b>).");
+  /* most + superlativo curto já com -est é duplicação: cai o most
+     ("the most funniest/cheapest" -> "the funniest/cheapest").
+     A grafia errada do superlativo já sai corrigida junto. */
+  var SUPER_MISSPELL = {funnyest:"funniest",happyest:"happiest",easyest:"easiest",
+    busyest:"busiest",prettyest:"prettiest",healthyest:"healthiest",
+    earlyest:"earliest",heavyest:"heaviest",dirtyest:"dirtiest",
+    bigest:"biggest",hotest:"hottest",thinest:"thinnest",fatest:"fattest",
+    wetest:"wettest",sadest:"saddest",redest:"reddest",cheappest:"cheapest",
+    smalest:"smallest",smalllest:"smallest",talllest:"tallest",
+    goodest:"best",badest:"worst",bestest:"best",worsest:"worst"};
+  var SUPER_OK = "funniest|happiest|easiest|busiest|prettiest|healthiest|earliest|" +
+    "heaviest|dirtiest|biggest|smallest|cheapest|tallest|shortest|fastest|slowest|" +
+    "oldest|youngest|strongest|longest|hottest|coldest|nicest|safest|hardest|" +
+    "softest|loudest|quietest|darkest|lightest|thinnest|fattest|wettest|driest|" +
+    "largest|widest|deepest|highest|lowest|nearest|farthest|greatest|weakest|" +
+    "richest|poorest|cleanest|newest|warmest|coolest|brightest|smartest|kindest|" +
+    "sweetest|bravest|cutest|finest|strangest|latest|saddest|reddest|worst";
+  apply(new RegExp("\\bmost ("+SUPER_OK+"|"+Object.keys(SUPER_MISSPELL).join("|")+")\\b","gi"),
+    function(m,w){
+      var low = w.toLowerCase();
+      return SUPER_MISSPELL[low] || low;
+    },"comparative","Superlativo não duplica: ou <b>most</b> ou <b>-est</b>, nunca os dois — <b>the funniest</b>, <b>the cheapest</b>.");
+  /* superlativo curto grafado errado, sem most: y vira i antes do
+     -est (funnyest -> funniest) e a consoante dobra (bigest -> biggest) */
+  apply(new RegExp("\\b("+Object.keys(SUPER_MISSPELL).join("|")+")\\b","gi"),
+    function(m,w){ return SUPER_MISSPELL[w.toLowerCase()]; },
+    "comparative","Grafia do superlativo: <b>funny → funniest</b> (o <b>y</b> vira <b>i</b> antes do <b>-est</b>) e <b>big → biggest</b> (dobra a consoante).");
+  /* comparativo grafado errado: cheapper -> cheaper (sem dobrar),
+     biger -> bigger (dobra o g), funnyer -> funnier (y vira i) */
+  var COMP_MISSPELL = {cheapper:"cheaper",biger:"bigger",hoter:"hotter",
+    thiner:"thinner",fater:"fatter",weter:"wetter",sader:"sadder",reder:"redder",
+    smaler:"smaller",taler:"taller",funnyer:"funnier",happyer:"happier",
+    easyer:"easier",busyer:"busier",prettyer:"prettier",healthyer:"healthier",
+    earlyer:"earlier",heavyer:"heavier",dirtyer:"dirtier",niceer:"nicer",
+    largeer:"larger",safeer:"safer",braveer:"braver",cuteer:"cuter",
+    fineer:"finer",strangeer:"stranger",wideer:"wider",closeer:"closer",
+    simpleer:"simpler"};
+  apply(new RegExp("\\b("+Object.keys(COMP_MISSPELL).join("|")+")\\b","gi"),
+    function(m,w){ return COMP_MISSPELL[w.toLowerCase()]; },
+    "comparative","Grafia do comparativo: <b>cheap → cheaper</b> (sem dobrar o <b>p</b>), <b>big → bigger</b> (dobra o <b>g</b>), <b>funny → funnier</b> (o <b>y</b> vira <b>i</b>).");
+  /* most + comparativo também é duplicação: vira o superlativo
+     ("the most funnier" -> "the funniest", "most better" -> "best") */
+  var COMP_TO_SUPER = {funnier:"funniest",happier:"happiest",easier:"easiest",
+    busier:"busiest",prettier:"prettiest",healthier:"healthiest",
+    earlier:"earliest",heavier:"heaviest",dirtier:"dirtiest",bigger:"biggest",
+    smaller:"smallest",cheaper:"cheapest",taller:"tallest",shorter:"shortest",
+    faster:"fastest",slower:"slowest",older:"oldest",younger:"youngest",
+    stronger:"strongest",longer:"longest",hotter:"hottest",colder:"coldest",
+    nicer:"nicest",safer:"safest",harder:"hardest",softer:"softest",
+    louder:"loudest",quieter:"quietest",darker:"darkest",lighter:"lightest",
+    thinner:"thinnest",fatter:"fattest",wetter:"wettest",drier:"driest",
+    greater:"greatest",better:"best",worse:"worst"};
+  apply(new RegExp("\\bmost ("+Object.keys(COMP_TO_SUPER).join("|")+")\\b","gi"),
+    function(m,w){ return COMP_TO_SUPER[w.toLowerCase()]; },
+    "comparative","Superlativo não duplica: ou <b>most</b> ou <b>-est</b>, nunca os dois — <b>the funniest</b>, <b>the cheapest</b>.");
+  /* pergunta de superlativo ("Who is the funniest person…?") pede
+     superlativo na resposta: "the funnier person" -> "the funniest
+     person". Só nesse padrão — "the bigger house" (comparando duas)
+     fora dele continua certo e não é tocado. */
+  if(patternInfo && patternInfo.type === "whoSuper"){
+    var SUPER_NOUNS = "person|one|man|woman|boy|girl|guy|friend|student|teacher|" +
+      "brother|sister|mother|father|son|daughter|cousin|uncle|aunt|" +
+      "grandmother|grandfather";
+    var superExplain = "A pergunta pede o superlativo: <b>the " +
+      (patternInfo.what || "funniest") + "</b> (o/a mais…), não o comparativo " +
+      "com <b>-er</b> (que compara só dois).";
+    apply(new RegExp("\\b(the) ("+Object.keys(COMP_TO_SUPER).join("|")+") ("+SUPER_NOUNS+")\\b","gi"),
+      function(m,the,comp,noun){
+        return the+" "+COMP_TO_SUPER[comp.toLowerCase()]+" "+noun.toLowerCase();
+      },"comparative",superExplain);
+    apply(new RegExp("\\b(the) ("+Object.keys(COMP_TO_SUPER).join("|")+")(?=\\s*(?:\\.|,|;|$|and\\b|but\\b|because\\b))","gi"),
+      function(m,the,comp){
+        return the+" "+COMP_TO_SUPER[comp.toLowerCase()];
+      },"comparative",superExplain);
+    apply(new RegExp("\\b(the) more (beautiful|interesting|expensive|difficult|important|delicious|popular|comfortable|dangerous|famous) ("+SUPER_NOUNS+")\\b","gi"),
+      function(m,the,adj,noun){
+        return the+" most "+adj.toLowerCase()+" "+noun.toLowerCase();
+      },"comparative",superExplain);
+  }
+  if(patternInfo && patternInfo.type === "superlativePlace"){
+    apply(/\b(the) more (beautiful|interesting|expensive|difficult|important|delicious|popular|comfortable|dangerous|famous) (place|city)\b/gi,
+      function(m,the,adj,noun){
+        return the+" most "+adj.toLowerCase()+" "+noun.toLowerCase();
+      },"comparative","A pergunta pede o superlativo: <b>the most beautiful place</b> (o lugar mais bonito), não o comparativo <b>more beautiful</b> (que compara só dois).");
+  }
+
   /* comparativos */
-  var COMP = {better:"better",faster:"faster",taller:"taller",easier:"easier",happier:"happier",
+  var COMP = {better:"better",worse:"worse",faster:"faster",taller:"taller",easier:"easier",happier:"happier",
     bigger:"bigger",smaller:"smaller",cheaper:"cheaper",older:"older",younger:"younger",
+    funnier:"funnier",healthier:"healthier",hotter:"hotter",colder:"colder",
+    nicer:"nicer",safer:"safer",harder:"harder",softer:"softer",louder:"louder",
+    quieter:"quieter",darker:"darker",lighter:"lighter",thinner:"thinner",
+    fatter:"fatter",wetter:"wetter",drier:"drier",
     stronger:"stronger",longer:"longer",shorter:"shorter",busier:"busier",prettier:"prettier"};
   apply(new RegExp("\\bmore ("+Object.keys(COMP).join("|")+")\\b","gi"), function(m,w){return w.toLowerCase();},
     "comparative","Não use <b>more</b> junto com <b>-er/better</b>: só um dos dois.");
@@ -3571,6 +3818,26 @@ function analyzeAnswer(raw, student, prompt){
     "article","Antes de som de consoante usamos <b>a</b>: <b>a teacher, a doctor</b>.");
   apply(/\ban (university|user|one|once|european|uniform|unit|united|useful|usual)\b/gi, function(m,w){return "a "+w.toLowerCase();},
     "article","<b>University</b> começa com som de “iu”, então é <b>a university</b>.");
+
+  /* dia da semana usa on: in/at + dia vira on + dia, e in/at the +
+     dia plural vira on + dia plural, sem o the ("at Saturdays" ->
+     "on Saturdays", "in the Mondays" -> "on Mondays", "in
+     weekdays" -> "on weekdays"). Roda antes das outras regras de
+     preposição para nenhuma inserir um segundo on. Não toca em
+     "at seven", "in the morning", "at night", "in Santos" nem em
+     "at the weekend" (britânico certo). */
+  apply(/\b(?:in|at)\s+(?:the\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)(s)?\b/gi,
+    function(m,day,plural){
+      /* dia como adjetivo de outro substantivo fica: "at the
+         Saturday market", "in the Monday class" */
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      if(/^(market|class|game|match|party|meeting|lesson|school|edition|newspaper|show|movie|film|group|club|team|service|mass|fair|sale|special|event|workshop|course|training|practice|session|appointment)$/.test(next) &&
+         !plural)
+        return m;
+      return "on "+capFirst(day.toLowerCase())+(plural ? "s" : "");
+    },"preposition","Dia da semana usa <b>on</b>: <b>on Monday</b> (hábito: <b>on Saturdays</b>). Horário é <b>at</b> (<b>at seven</b>), parte do dia é <b>in the morning</b> / <b>at night</b>.");
+  apply(/\b(?:in|at)\s+(?:the\s+)?weekdays\b/gi, function(){ return "on weekdays"; },
+    "preposition","Dias de semana (hábito) usa <b>on weekdays</b>.");
 
   /* preposições e colocações */
   var PREP_RULES = [
@@ -3725,6 +3992,111 @@ function analyzeAnswer(raw, student, prompt){
     function(m,noun,adj){return adj.toLowerCase()+" "+noun.toLowerCase();},
     "wordOrder","Em inglês o adjetivo vem <b>antes</b>: <b>a red car</b>.");
 
+  /* marcador de passado definido + have/has + particípio (ou
+     passado irregular): volta para o past simple, sem have —
+     "Yesterday, I have eaten pizza" -> "Yesterday, I ate pizza"
+     (nunca "had eaten"). Vale com o marcador no começo, no meio
+     ou no fim da frase; sem marcador, o present perfect fica
+     como está, e "since last week/yesterday" também (é ponto de
+     partida, não passado definido). Roda antes da regra abaixo
+     para ela nunca transformar o have em had. */
+  (function(){
+    var FORM_TO_PAST = {}, FORM_TO_BASE = {};
+    BASE_VERBS.forEach(function(v){
+      FORM_TO_PAST[v] = pastOf(v); FORM_TO_BASE[v] = v;
+      FORM_TO_PAST[pastOf(v)] = pastOf(v); FORM_TO_BASE[pastOf(v)] = v;
+    });
+    Object.keys(IRREGULAR_PAST).forEach(function(p){
+      FORM_TO_PAST[p] = p; FORM_TO_BASE[p] = IRREGULAR_PAST[p];
+    });
+    Object.keys(WRONG_PAST).forEach(function(w){
+      FORM_TO_PAST[w] = WRONG_PAST[w];
+      FORM_TO_BASE[w] = IRREGULAR_PAST[WRONG_PAST[w]] || w;
+    });
+    /* particípios irregulares (e passados que o pastOf não sabe) */
+    var PART_PAST = {gone:"went",eaten:"ate",seen:"saw",done:"did",taken:"took",
+      written:"wrote",spoken:"spoke",drunk:"drank",broken:"broke",chosen:"chose",
+      driven:"drove",forgotten:"forgot",given:"gave",grown:"grew",known:"knew",
+      ridden:"rode",sung:"sang",swum:"swam",worn:"wore",begun:"began",flown:"flew",
+      drawn:"drew",fallen:"fell",been:"was",become:"became",come:"came",run:"ran",
+      bought:"bought",brought:"brought",thought:"thought",taught:"taught",
+      caught:"caught",made:"made",had:"had",got:"got",gotten:"got",found:"found",
+      told:"told",left:"left",felt:"felt",met:"met",paid:"paid",sat:"sat",
+      lost:"lost",sent:"sent",built:"built",slept:"slept",understood:"understood",
+      said:"said",read:"read",put:"put",cut:"cut",woken:"woke",shown:"showed",
+      thrown:"threw",heard:"heard",kept:"kept",sold:"sold",spent:"spent",
+      stood:"stood",meant:"meant",cost:"cost",set:"set",learnt:"learnt",
+      preferred:"preferred",throw:"threw",hear:"heard",keep:"kept",sell:"sold",
+      spend:"spent",stand:"stood",mean:"meant",show:"showed",wake:"woke",
+      prefer:"preferred",throwed:"threw",heared:"heard",keeped:"kept",
+      selled:"sold",spended:"spent",standed:"stood",meaned:"meant",
+      costed:"cost",seted:"set",prefered:"preferred"};
+    var PART_BASE = {gone:"go",eaten:"eat",seen:"see",done:"do",taken:"take",
+      written:"write",spoken:"speak",drunk:"drink",broken:"break",chosen:"choose",
+      driven:"drive",forgotten:"forget",given:"give",grown:"grow",known:"know",
+      ridden:"ride",sung:"sing",swum:"swim",worn:"wear",begun:"begin",flown:"fly",
+      drawn:"draw",fallen:"fall",been:"be",gotten:"get",woken:"wake",shown:"show",
+      thrown:"throw",learnt:"learn",throwed:"throw",heared:"hear",keeped:"keep",
+      selled:"sell",spended:"spend",standed:"stand",meaned:"mean",
+      costed:"cost",seted:"set",prefered:"prefer"};
+    Object.keys(PART_PAST).forEach(function(f){
+      FORM_TO_PAST[f] = PART_PAST[f];
+      if(PART_BASE[f]) FORM_TO_BASE[f] = PART_BASE[f];
+      else if(!FORM_TO_BASE[f]) FORM_TO_BASE[f] = IRREGULAR_PAST[PART_PAST[f]] || f;
+    });
+    delete FORM_TO_PAST.be; delete FORM_TO_BASE.be;
+    function wereSubject(subj){
+      var s = subj.toLowerCase();
+      if(/^(you|we|they|people|children|men|women)$/.test(s)) return true;
+      var last = s.split(/\s+/).pop();
+      return /s$/.test(last) && !/(ss|us|is)$/.test(last);
+    }
+    function toPastSimple(m, subj, advBefore, advAfter, form){
+      /* modal + have + particípio é certo com yesterday
+         ("I should have eaten pizza yesterday"): não mexe */
+      if(/^(should|would|could|can|must|may|might|will|shall)$/i.test(subj)) return m;
+      var f = form.toLowerCase();
+      if(!FORM_TO_PAST[f]) return m;
+      if(!hasDefinedPastMarker(arguments, m)) return m;
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      /* have + substantivo que também é verbo base ("have dance
+         class", "have work") não é present perfect: não mexe */
+      if(/^(work|play)$/.test(f)) return m;
+      if(BASE_VERBS.indexOf(f) >= 0 && FORM_TO_BASE[f] === f &&
+         /^(class|lesson|meeting|time|group|practice)$/.test(next)) return m;
+      var past = FORM_TO_PAST[f];
+      if(f === "been") past = next === "to" ? "went" :
+        (wereSubject(subj) ? "were" : "was");
+      if(f === "was" || f === "were")
+        past = wereSubject(subj) ? "were" : "was";
+      var adv = advBefore || advAfter;
+      return subj + " " + (adv ? adv.toLowerCase() + " " : "") + past;
+    }
+    function toDidnt(m, subj, form){
+      var f = form.toLowerCase();
+      if(!FORM_TO_BASE[f] || /^(been|was|were|work|play)$/.test(f)) return m;
+      if(!hasDefinedPastMarker(arguments, m)) return m;
+      return subj + " didn't " + FORM_TO_BASE[f];
+    }
+    var SUBJ = "(I|you|he|she|it|we|they|my\\s+\\w+|the\\s+\\w+|people|students|" +
+      "friends|parents|teachers|children|men|women|mother|father|brother|" +
+      "sister|friend|teacher|student)";
+    var EXPLAIN_PAST = "Com <b>yesterday/last…</b> usa o passado simples, sem <b>have</b>: <b>Yesterday, I ate pizza</b> (não “I have eaten” nem “I had eaten”).";
+    var EXPLAIN_NEG = "Com <b>yesterday/last…</b> a negativa usa <b>didn't</b> + forma base: <b>Yesterday, I didn't eat pizza</b>.";
+    apply(new RegExp("\\b" + SUBJ +
+        "(?:\\s+(already|never|just))?(?:\\s+(?:have|has)|'(?:ve))" +
+        "(?:\\s+(already|never|just))?\\s+(\\w+)\\b", "gi"),
+      toPastSimple, "verbTense", EXPLAIN_PAST);
+    /* nome próprio: "Yesterday, Ana has eaten pizza" */
+    apply(/\b([A-ZÀ-Þ][a-zà-ÿ]+)(?:\s+(already|never|just))?\s+(?:have|has)(?:\s+(already|never|just))?\s+(\w+)\b/g,
+      toPastSimple, "verbTense", EXPLAIN_PAST);
+    apply(new RegExp("\\b" + SUBJ +
+        "\\s+(?:haven't|hasn't|have not|has not)\\s+(\\w+)\\b", "gi"),
+      toDidnt, "verbTense", EXPLAIN_NEG);
+    apply(/\b([A-ZÀ-Þ][a-zà-ÿ]+)\s+(?:haven't|hasn't|have not|has not)\s+(\w+)\b/g,
+      toDidnt, "verbTense", EXPLAIN_NEG);
+  })();
+
   /* yesterday/last + presente -> passado */
   apply(new RegExp("\\b(yesterday|last night|last weekend|last week) I ("+V+")\\b","gi"),
     function(m,when,v){return when+" I "+pastOf(v.toLowerCase());},
@@ -3740,6 +4112,17 @@ function analyzeAnswer(raw, student, prompt){
   var THIRD_TO_BASE = {};
   BASE_VERBS.forEach(function(v){ THIRD_TO_BASE[thirdPerson(v)] = v; });
   THIRD_TO_BASE["has"] = "have"; THIRD_TO_BASE["does"] = "do";
+
+  /* "much" + adjetivo positivo -> "very": much hungry/tired/
+     difficult. Comparativo fica ("much better", "much more"),
+     "very much" fica, e much + incontável fica (much money) */
+  apply(new RegExp("\\bvery much ("+ADJ+"|calm|funny)\\b","gi"), function(m,adj){
+      return "very "+adj.toLowerCase();
+    },"vocabulary","Antes de adjetivo usa <b>very</b>: <b>very hungry</b> (não “much hungry”).");
+  apply(new RegExp("\\bmuch ("+ADJ+"|calm|funny)\\b","gi"), function(m,adj){
+      if(precededBy(arguments, ["very"])) return m;
+      return "very "+adj.toLowerCase();
+    },"vocabulary","Antes de adjetivo usa <b>very</b>: <b>very hungry</b> (não “much hungry”). <b>Much</b> é para incontável (<b>much money</b>) e comparativo (<b>much better</b>).");
 
   /* ===== Possessivos: adjetivo (my/your/her/our/their + substantivo)
      x pronome sozinho (mine/yours/hers/ours/theirs, sem substantivo).
@@ -4024,6 +4407,7 @@ function analyzeAnswer(raw, student, prompt){
   var EXTRA_PLURAL_OF = {};
   EXTRA_COUNT.split("|").forEach(function(n){ EXTRA_PLURAL_OF[pluralOf(n)] = n; });
   apply(new RegExp("\\bone ("+PLURAL_NOUNS+"|"+Object.keys(EXTRA_PLURAL_OF).join("|")+")\\b","gi"), function(m,n){
+      if(compoundOne(arguments)) return m;
       return "one "+(SINGULAR_OF[n.toLowerCase()] || EXTRA_PLURAL_OF[n.toLowerCase()]);
     },"plural","Com <b>one</b>, o substantivo fica no singular: <b>one liter</b>, <b>one brother</b>.");
 
@@ -4388,7 +4772,7 @@ function analyzeAnswer(raw, student, prompt){
   apply(new RegExp("^\\s*(I|you|he|she|it|we|they)\\s+(\\w+)\\s+("+V+")\\s*$","gi"),
     function(m,subj,obj,verb){
       var o = obj.toLowerCase();
-      if(["really","always","usually","often","sometimes","never","very","also","just","now","today","tomorrow","yesterday",
+      if(["really","always","usually","often","sometimes","never","rarely","seldom","hardly","frequently","occasionally","generally","normally","regularly","very","also","just","now","today","tomorrow","yesterday",
           "am","is","are","was","were","do","does","did","have","has","can","could","should","must","will","would","cannot","not","no"].indexOf(o)>=0) return m;
       if(BASE_VERBS.indexOf(o)>=0) return m;
       var form = /^(he|she|it)$/i.test(subj) ? thirdPerson(verb.toLowerCase()) : verb.toLowerCase();
@@ -4397,7 +4781,7 @@ function analyzeAnswer(raw, student, prompt){
   apply(/^\s*(I|you|he|she|it|we|they)\s+(\w+)\s+(\w+)\s*$/gi, function(m,subj,obj,verb){
       var v = verb.toLowerCase(), o = obj.toLowerCase();
       if(!THIRD_TO_BASE[v]) return m;
-      if(["really","always","usually","often","sometimes","never","very","also","just",
+      if(["really","always","usually","often","sometimes","never","rarely","seldom","hardly","frequently","occasionally","generally","normally","regularly","very","also","just",
           "am","is","are","was","were","do","does","did","have","has","can","could","should","must","will","would","cannot","not","no"].indexOf(o)>=0) return m;
       var form = /^(he|she|it)$/i.test(subj) ? v : THIRD_TO_BASE[v];
       return " "+subj+" "+form+" "+obj;
@@ -4618,7 +5002,10 @@ function analyzeAnswer(raw, student, prompt){
     function(m,q,noun){ return q+" "+PLURAL_OF[noun.toLowerCase()]; },
     "plural","Depois de número/quantidade, o substantivo vai para o plural: <b>two brothers</b>.");
   apply(/\b(one|1)\s+(brothers|sisters|friends|students|teachers|dogs|cats|books|cars|days|years|pets|glasses|hours|weeks|months|people)\b/gi,
-    function(m,q,noun){ var n=noun.toLowerCase(); return q+" "+(n==="people"?"person":n.replace(/s$/,"")); },
+    function(m,q,noun){
+      if(compoundOne(arguments)) return m;
+      var n=noun.toLowerCase(); return q+" "+(n==="people"?"person":n.replace(/s$/,""));
+    },
     "plural","Com <b>one</b>, o substantivo fica no singular: <b>one brother</b>.");
 
   /* presente + marcador de passado no fim: "I go to school yesterday" */
@@ -4729,6 +5116,7 @@ function analyzeAnswer(raw, student, prompt){
   apply(new RegExp("\\b(my company|the company|my mother|my father|my teacher|my brother|my sister|my friend|the teacher|the student) ("+V+")\\b","gi"),
     function(m,subj,verb){
       if(precededBy(arguments, AUX_BEFORE)) return m;
+      if(/^(read|put|cut|set|cost)$/i.test(verb) && hasDefinedPastMarker(arguments, m)) return m;
       return subj+" "+thirdPerson(verb.toLowerCase());
     },"subjectVerb","Sujeito singular (he/she/it) pede verbo com <b>-s</b>: <b>my company sells</b>, <b>my mother works</b>.");
   /* modal / to + verbo com -s grafado de qualquer jeito: gos, studys, bes, passs, eats */
@@ -4794,6 +5182,11 @@ function analyzeAnswer(raw, student, prompt){
   /* present perfect + yesterday/last: volta para o passado simples */
   apply(/\b(I|you|we|they) have (tried|visited|traveled|travelled|studied|played|watched|bought|seen|eaten|gone|done|spoken|written|taken|made|met|learned|learnt|worked|lived|cooked|danced|slept|gone|been)\b(?=[^.]*\b(yesterday|last night|last week|last weekend|last sunday|last saturday)\b)/gi,
     function(m,subj,part){
+      /* "since last week/yesterday" é ponto de partida: present
+         perfect fica ("I have lived here since last week") */
+      var restAfter = String(arguments[arguments.length-1])
+        .slice(arguments[arguments.length-2] + m.length);
+      if(/\bsince\s+(last\s+(week|month|year)|yesterday)\b/i.test(restAfter)) return m;
       var past = {seen:"saw",eaten:"ate",gone:"went",done:"did",spoken:"spoke",written:"wrote",
         taken:"took",been:"was"}[part.toLowerCase()] || part.toLowerCase();
       return subj+" "+past;
@@ -5008,14 +5401,20 @@ function analyzeAnswer(raw, student, prompt){
   /* is be -> is to be (dream job) */
   apply(/\b(is|are|was|were) be\b/gi, function(m,be){ return be.toLowerCase()+" to be"; },
     "missingVerb","Falta o <b>to</b>: <b>My dream job is to be a doctor</b>.");
-  /* frequência: two time for week -> twice a week */
-  apply(/\b(two|2) times? (for|per) week\b/gi, function(){ return "twice a week"; },
+  /* frequência: two time for week / two times in week -> twice a
+     week. "per week" é inglês correto e fica como está; o erro é
+     "for week" e "in week/month" sem artigo ("in a week" fica) */
+  apply(/\b(two|2) times? (?:for|in) week\b/gi, function(){ return "twice a week"; },
     "vocabulary","Duas vezes por semana é <b>twice a week</b>.");
-  apply(/\b(one|1) times? (for|per) week\b/gi, function(){ return "once a week"; },
+  apply(/\b(one|1) times? (?:for|in) week\b/gi, function(){ return "once a week"; },
     "vocabulary","Uma vez por semana é <b>once a week</b>.");
-  apply(/\b(three|four|five|\d+) times? (for|per) week\b/gi, function(m,n){
+  apply(/\b(three|four|five|six|seven|\d+) times? (?:for|in) week\b/gi, function(m,n){
       return n.toLowerCase()+" times a week";
     },"vocabulary","Frequência usa <b>times a week</b>: <b>three times a week</b>.");
+  apply(/\b(one|two|three|four|five|six|seven|\d+) (times?) in (month|year|day)\b/gi,
+    function(m,n,times,unit){
+      return n.toLowerCase()+" "+times.toLowerCase()+" a "+unit.toLowerCase();
+    },"vocabulary","Frequência usa <b>times a month</b>: <b>two times a month</b> (sem “in” sem artigo).");
   /* terceira pessoa grafada errada: watchs/studys; e I usually watchs */
   apply(/\b(he|she|it) (watch|teach|wash|fix|pass)s\b/gi, function(m,subj,verb){
       return subj+" "+verb.toLowerCase()+"es";
@@ -5023,7 +5422,7 @@ function analyzeAnswer(raw, student, prompt){
   apply(/\b(he|she|it) (study|try|fly|copy)s\b/gi, function(m,subj,verb){
       return subj+" "+verb.toLowerCase().slice(0,-1)+"ies";
     },"subjectVerb","Com <b>he/she/it</b>: <b>studies, tries</b> (y vira <b>-ies</b>).");
-  apply(new RegExp("\\b(I|you|we|they) (usually|always|often|sometimes|never|really) ("+V+")(s|es|ies)\\b","gi"),
+  apply(new RegExp("\\b(I|you|we|they) (usually|always|often|sometimes|never|rarely|seldom|frequently|occasionally|generally|normally|regularly|really) ("+V+")(s|es|ies)\\b","gi"),
     function(m,subj,adv,verb,suf){
       var base = suf === "ies" ? verb.toLowerCase()+"y" : verb.toLowerCase();
       return subj+" "+adv.toLowerCase()+" "+base;
