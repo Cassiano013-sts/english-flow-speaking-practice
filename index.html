@@ -396,6 +396,65 @@ svg.ic.lg{width:30px;height:30px}
   .lv-steps{display:grid;grid-template-columns:1fr}
   .lv-steps .tool-btn{justify-content:center}
 }
+/* role-play guiado: cena curta, uma fala por vez, ajuda sem punição */
+.rp-card{margin-top:16px;padding:22px;background:linear-gradient(140deg,color-mix(in srgb,#f59e0b 13%,var(--card)),var(--card))}
+.rp-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rp-head .r-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(140deg,#fbbf24,#d97706)}
+.rp-head .r-main{flex:1;min-width:220px}
+.rp-head h3{font-size:1.25rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.rp-head .r-sub{color:var(--muted);font-weight:700;line-height:1.5;margin-top:5px}
+.rp-scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.rp-scene{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:19px;
+  padding:17px;color:var(--ink);box-shadow:0 4px 0 var(--line);min-height:150px;display:flex;flex-direction:column;gap:7px}
+.rp-scene:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.rp-scene[disabled]{opacity:.55;cursor:not-allowed}
+.rp-scene .rp-s-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff}
+.rp-scene h4{font-family:"Baloo 2","Nunito",sans-serif;font-size:1.12rem;margin:0;line-height:1.2}
+.rp-scene .rp-s-goal{color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.45;flex:1}
+.rp-scene .rp-s-meta{font-weight:900;font-size:.84rem;color:var(--blue)}
+.rp-scene.locked .rp-s-meta{color:var(--muted)}
+.rp-resume{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;border:2px dashed #d97706;
+  background:color-mix(in srgb,#f59e0b 10%,var(--card));border-radius:17px;padding:14px 16px;font-weight:800;line-height:1.5}
+.rp-resume .rp-r-main{flex:1;min-width:200px}
+.rp-wrap{max-width:760px;margin:0 auto;padding-top:22px}
+.rp-panel{padding:24px}
+.rp-goal{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:2px solid var(--line);
+  border-radius:18px;padding:15px 17px;margin-bottom:18px;font-weight:800;line-height:1.55}
+.rp-goal svg{flex:0 0 auto;margin-top:2px;color:#d97706}
+.rp-goal .rp-g-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900}
+.rp-log{display:grid;gap:10px;margin-bottom:18px}
+.rp-msg{max-width:86%;border-radius:19px;padding:12px 16px;font-weight:800;line-height:1.5;overflow-wrap:break-word}
+.rp-msg .rp-who{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:900;opacity:.75;margin-bottom:3px}
+.rp-msg.npc{background:var(--soft);border:2px solid var(--line);border-bottom-left-radius:6px;justify-self:start}
+.rp-msg.me{background:linear-gradient(140deg,var(--sky),var(--blue));color:#fff;border-bottom-right-radius:6px;justify-self:end}
+.rp-npc-now{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.rp-npc-face{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800;border:3px solid var(--card);box-shadow:var(--shadow)}
+.rp-npc-bubble{flex:1;min-width:0;background:var(--soft);border:2px solid var(--line);border-radius:20px;
+  border-bottom-left-radius:6px;padding:16px 18px}
+.rp-npc-bubble .rp-who{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:#d97706;font-weight:900;margin-bottom:4px}
+.rp-npc-line{font-size:clamp(1.15rem,3.6vw,1.45rem);font-weight:900;line-height:1.35;color:var(--navy);overflow-wrap:break-word}
+.rp-npc-pt{color:var(--muted);font-weight:800;line-height:1.5;margin-top:8px}
+.rp-turn-goal{font-weight:900;line-height:1.55;margin:16px 0 4px}
+.rp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.rp-help{margin-top:14px;background:var(--soft);border:2px dashed var(--line);border-radius:16px;
+  padding:13px 16px;font-weight:800;line-height:1.6}
+.rp-help .r-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900}
+.rp-mic-zone{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 2px;text-align:center}
+.rp-note{color:var(--muted);font-weight:700;line-height:1.55;font-size:.93rem}
+.rp-feedback{margin-top:18px}
+.rp-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.rp-actions .btn{flex:1 1 160px}
+.rp-summary-models{text-align:left;margin-top:16px;display:grid;gap:9px}
+.rp-summary-models .rp-model{border:2px solid var(--line);background:var(--soft);border-radius:15px;padding:11px 15px;font-weight:800;line-height:1.5}
+@media (max-width:760px){.rp-scenes{grid-template-columns:1fr}.rp-scene{min-height:0}}
+@media (max-width:560px){
+  .rp-wrap{padding-top:14px}.rp-panel{padding:18px 16px}.rp-card{padding:18px 16px}
+  .rp-msg{max-width:94%}.rp-actions .btn{flex:1 1 100%}
+  .rp-tools{display:grid;grid-template-columns:1fr 1fr}
+  .rp-tools .tool-btn{justify-content:center;text-align:center}
+}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{padding:22px}
 .panel h3{font-size:1.15rem;margin-bottom:13px;display:flex;align-items:center;gap:8px}
@@ -942,6 +1001,7 @@ footer.site a{color:var(--blue);font-weight:900}
     <div id="ranking-slot"></div>
     <div id="shadowing-slot"></div>
     <div id="listening-slot"></div>
+    <div id="roleplay-slot"></div>
 
     <h3 class="section-title">Escolha um tema e comece a falar
       <span class="sub">10 trocas por sessão · responda com a voz</span></h3>
@@ -1218,6 +1278,29 @@ footer.site a{color:var(--blue);font-weight:900}
     </div>
   </section>
 
+
+  <!-- ================= ROLE-PLAY GUIADO ================= -->
+  <section id="screen-roleplay" class="hidden">
+    <div class="rp-wrap">
+      <div class="preview-banner hidden" id="rp-preview-banner">Pré-visualização do professor — este role-play não entra no XP do aluno.</div>
+      <div class="conv-top">
+        <h2 id="rp-title">Role-play guiado</h2>
+        <span class="badge green" id="rp-level-badge">A1</span>
+        <span style="margin-left:auto">
+          <button type="button" class="tool-btn" id="rp-exit"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg> Sair</button>
+        </span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progresso do role-play" id="rp-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="rp-progress-fill"></div>
+      </div>
+      <div class="progress-label">
+        <span id="rp-progress-text">Fala 1 de 5</span>
+        <span class="xp-now" id="rp-progress-xp">★ 0 XP nesta cena</span>
+      </div>
+      <div id="roleplay-root" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- ================= SUMMARY ================= -->
   <section id="screen-summary" class="hidden">
     <div class="summary-wrap">
@@ -1339,6 +1422,7 @@ var THEME_LABEL = {};
 THEMES.forEach(function(t){ THEME_LABEL[t[0]] = t[1]; });
 THEME_LABEL["review"] = "Revisão inteligente";
 THEME_LABEL["listening-video"] = "Listening com vídeo curto";
+THEME_LABEL["roleplay"] = "Role-play guiado";
 
 /* Perguntas: [nível, pergunta, tradução, dica, gramática exigida]
    A tutora só faz a pergunta se TODA a gramática exigida estiver marcada. */
@@ -7740,6 +7824,38 @@ function sanitizeRanking(raw){
   if(nick.indexOf("@") >= 0) nick = "";
   return {optIn: raw.optIn === true, nickname:nick, updatedAt:num(raw.updatedAt)};
 }
+
+/* Role-play guiado em andamento (sair e retomar): só cenário/fala
+   conhecidos e números coagidos; inválido vira null, nunca quebra
+   o perfil. attempted guarda quais falas já pontuaram (anti-farm
+   ao retomar). */
+function sanitizeRoleplay(raw){
+  function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+  function str(v, max){ return typeof v === "string" ? v.slice(0, max||300) : ""; }
+  if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if(["restaurant","hotel","interview"].indexOf(raw.scenario) < 0) return null;
+  var turn = num(raw.turn); if(turn > 4) return null;
+  var band = num(raw.band); if(band > 2) band = 2;
+  return {
+    scenario: raw.scenario, band: band, turn: turn,
+    xp: Math.min(num(raw.xp), 25),
+    answers: Math.min(num(raw.answers), 5),
+    correct: Math.min(num(raw.correct), 5),
+    attempted: (Array.isArray(raw.attempted) ? raw.attempted : [])
+      .slice(0, 5).map(function(v){ return v === true; }),
+    corrected: (Array.isArray(raw.corrected) ? raw.corrected : []).slice(-5)
+      .map(function(c){
+        return (c && typeof c === "object")
+          ? {said: str(c.said, 500), corrected: str(c.corrected, 500),
+             cat: ERROR_CATEGORIES[c.cat] ? c.cat : ""} : null;
+      }).filter(Boolean),
+    log: (Array.isArray(raw.log) ? raw.log : []).slice(-10).map(function(m){
+      return (m && typeof m === "object" && (m.who === "npc" || m.who === "me"))
+        ? {who: m.who, text: str(m.text, 500)} : null;
+    }).filter(Boolean),
+    updatedAt: num(raw.updatedAt)
+  };
+}
 function sanitizeStudent(raw){
   if(!raw || typeof raw !== "object") return null;
   function num(v, def){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : (def||0); }
@@ -7754,7 +7870,8 @@ function sanitizeStudent(raw){
     if(!h || typeof h !== "object") return null;
     var help = (h.help && typeof h.help === "object") ? h.help : {};
     return {
-      date: num(h.date), theme: (themeKeys.indexOf(h.theme)>=0 || h.theme === "review") ? h.theme : "introductions",
+      date: num(h.date), theme: (themeKeys.indexOf(h.theme)>=0 || h.theme === "review" ||
+              h.theme === "listening-video" || h.theme === "roleplay") ? h.theme : "introductions",
       xp: num(h.xp), answers: num(h.answers), correct: num(h.correct),
       corrected: (Array.isArray(h.corrected) ? h.corrected : []).slice(-50).map(function(c){
         return (c && typeof c === "object")
@@ -7816,7 +7933,8 @@ function sanitizeStudent(raw){
     /* revisão inteligente: fila pessoal dos erros, espaçada */
     reviewEnabled: raw.reviewEnabled !== false,
     review: sanitizeReview(raw.review),
-    ranking: sanitizeRanking(raw.ranking)
+    ranking: sanitizeRanking(raw.ranking),
+    roleplay: sanitizeRoleplay(raw.roleplay)
   };
 }
 /* Persistência: tudo mora em localStorage sob a chave estável
@@ -7902,7 +8020,8 @@ function newStudent(data){
     flags:{}, createdAt:Date.now(), lastPractice:null,
     cloudId:null, inviteId:null, teacherId:null, claimed:false, correctedRecent:[],
     reviewEnabled:true, review:{items:[], done:0, seeded:false, updatedAt:0},
-    ranking:{optIn:false, nickname:"", updatedAt:0}
+    ranking:{optIn:false, nickname:"", updatedAt:0},
+    roleplay:null
   };
 }
 function studentById(id){ return DB.students.find(function(s){return s.id===id;}) || null; }
@@ -7957,7 +8076,7 @@ function toast(msg){
 }
 
 /* ================= Navegação ================= */
-var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","shadowing","listening","summary"];
+var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","shadowing","listening","roleplay","summary"];
 function show(screen){
   SCREENS.forEach(function(s){ $("screen-"+s).classList.toggle("hidden", s!==screen); });
   window.scrollTo({top:0,behavior:"smooth"});
@@ -7985,6 +8104,7 @@ function goHome(){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
   if(typeof stopListeningVideo === "function") stopListeningVideo();
+  if(typeof stopRoleplay === "function") stopRoleplay();
   if(previewStudentId){ previewStudentId = null; previewSoundOn = null; renderTeacher(); show("teacher-home"); return; }
   if(DB.session && DB.session.role==="teacher"){
     renderTeacher(); show("teacher-home");
@@ -8000,6 +8120,7 @@ $("logout-btn").addEventListener("click", function(){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
   if(typeof stopListeningVideo === "function") stopListeningVideo();
+  if(typeof stopRoleplay === "function") stopRoleplay();
   /* no preview, o botão do topo volta ao painel do professor —
      não encerra a sessão dele (é o que o aviso do preview promete) */
   if(previewStudentId){
@@ -8387,6 +8508,7 @@ var EFCloud = (function(){
       reviewEnabled: s.reviewEnabled !== false,
       review: obj(s.review),
       ranking: obj(s.ranking),
+      roleplay: (s.roleplay && typeof s.roleplay === "object") ? s.roleplay : null,
       createdAt: num(s.createdAt) || Date.now(),
       lastPracticeMs: num(s.lastPractice) || null
     };
@@ -8441,6 +8563,7 @@ var EFCloud = (function(){
       reviewEnabled: stats.reviewEnabled !== false,
       review: obj(stats.review),
       ranking: obj(stats.ranking),
+      roleplay: (stats.roleplay && typeof stats.roleplay === "object") ? stats.roleplay : null,
       createdAt: num(stats.createdAt) || Date.parse(row.created_at) || Date.now(),
       lastPractice: num(stats.lastPracticeMs) ||
         (row.last_practice ? Date.parse(row.last_practice + "T12:00:00") : null)
@@ -8465,6 +8588,7 @@ var EFCloud = (function(){
       achievements: [], flags: {},
       reviewEnabled: true, review: {items:[], done:0, seeded:false, updatedAt:0},
       ranking: {optIn:false, nickname:"", updatedAt:0},
+      roleplay: null,
       createdAt: Date.parse(row.created_at) || Date.now(), lastPractice: null
     };
     var s = (typeof sanitizeStudent === "function") ? sanitizeStudent(raw) : raw;
@@ -9202,7 +9326,7 @@ function mergeCachedProgress(student){
   if(cached.xp > student.xp || cached.totalAnswers > student.totalAnswers){
     ["xp","totalAnswers","totalCorrect","correctionsRepeated","helpStats",
      "errorCounts","practiceDates","achievements","flags","history",
-     "lastPractice","soundOn","review","reviewEnabled","ranking"].forEach(function(k){ student[k] = cached[k]; });
+     "lastPractice","soundOn","review","reviewEnabled","ranking","roleplay"].forEach(function(k){ student[k] = cached[k]; });
     student._needsPush = true;
   } else if(cached.review && student.review &&
             (cached.review.updatedAt||0) > (student.review.updatedAt||0) &&
@@ -9217,6 +9341,14 @@ function mergeCachedProgress(student){
      cached.xp >= student.xp){
     /* opt-in/apelido mudados offline neste aparelho */
     student.ranking = cached.ranking;
+    student._needsPush = true;
+  }
+
+  if(cached.roleplay && (!student.roleplay ||
+        (cached.roleplay.updatedAt||0) > (student.roleplay.updatedAt||0)) &&
+        cached.xp >= student.xp){
+    /* cena de role-play pausada offline neste aparelho */
+    student.roleplay = cached.roleplay;
     student._needsPush = true;
   }
   return student;
@@ -10408,6 +10540,7 @@ function renderStudentHome(){
   renderRankingCard(s);
   renderShadowingCard(s);
   renderListeningCard(s);
+  renderRoleplayCard(s);
 
   var grid = $("theme-grid"); grid.innerHTML = "";
   var surprise = document.createElement("button");
@@ -13759,6 +13892,1080 @@ function exitListeningVideo(){
 $("lv-exit").addEventListener("click", exitListeningVideo);
 </script>
 <script>
+/* ================= Role-play guiado =================
+   Três cenas curtas (restaurante, hotel, entrevista), uma fala por
+   vez, com objetivo claro em português. A cena se adapta ao nível
+   (A1/A2, B1, B2/C1) e SÓ abre com a gramática liberada no perfil:
+   se a banda do nível exige estrutura não marcada, desce para a
+   banda anterior; sem a gramática da banda inicial, a cena fica
+   bloqueada e diz o que falta. Várias respostas válidas são
+   aceitas (padrões de intenção por fala), mas a correção é
+   criteriosa: conteúdo fora da cena, verbo faltando (to be ou
+   verbo principal) e erro de gramática nunca viram acerto cheio —
+   a mesma correção da conversa (analyzeAnswer) + travas próprias.
+   Ajuda (ouvir de novo, ver o texto, tradução, dica, frase-modelo)
+   NUNCA tira XP. Sair no meio guarda o ponto exato no perfil
+   (sincroniza na nuvem) para retomar depois, sem farmar XP:
+   cada fala pontua só na primeira tentativa. */
+function RP_TURN(goal, q, npc, pt, hint, models, accept){
+  return {goal:goal, q:q, npc:npc, pt:pt, hint:hint, models:models,
+          accept:accept.map(function(r){ return new RegExp(r, "i"); })};
+}
+var ROLEPLAY_SCENES = [
+{ id:"restaurant", titlePt:"No restaurante", titleEn:"At the restaurant",
+  icon:"i-food", color:"linear-gradient(140deg,#fb923c,#ea580c)",
+  who:"Waiter", whoPt:"garçom", face:"W",
+  goal:"Pedir uma mesa, escolher comida e bebida e pedir a conta.",
+  req:[["tobe","presentSimple","modals"],
+       ["tobe","presentSimple","modals","countable","questionWords"],
+       ["tobe","presentSimple","modals","countable","questionWords","comparatives"]],
+  turns:[
+    RP_TURN("Peça uma mesa para duas pessoas, em frase completa.",
+      "Would you like a table for two?",
+      ["Good evening! Welcome! Table for two?",
+       "Good evening, welcome! Do you have a reservation, or would you like a table for two?",
+       "Good evening, welcome to Bella's. Would you prefer a table by the window or a quieter table inside?"],
+      ["Boa noite! Bem-vindo! Mesa para dois?",
+       "Boa noite, bem-vindo! Você tem reserva ou quer uma mesa para dois?",
+       "Boa noite, bem-vindo ao Bella's. Você prefere uma mesa perto da janela ou uma mesa mais tranquila lá dentro?"],
+      "I would like a table for…",
+      [["I would like a table for two, please.",
+        "We would like a table for two, please.",
+        "Yes, a table for two is perfect."],
+       ["I would like a table for two, please.",
+        "We don't have a reservation. A table for two is perfect.",
+        "Can we have a table for two, please?"],
+       ["A table by the window would be lovely, thank you.",
+        "We would prefer a quieter table inside, please.",
+        "By the window is perfect for us, thank you."]],
+      ["prefer.*(window|inside|table)|would like.*table|want.*table|can (i|we) have.*table|table for (two|2)|(window|inside).*(perfect|please|thank)"]),
+    RP_TURN("Peça um prato do cardápio, em frase completa.",
+      "What would you like to eat?",
+      ["Here is the menu. What would you like to eat?",
+       "Here is the menu. The chicken is very popular today. What would you like to eat?",
+       "Here is the menu. The grilled fish is the chef's special today. What would you like to order?"],
+      ["Aqui está o cardápio. O que você quer comer?",
+       "Aqui está o cardápio. O frango está fazendo muito sucesso hoje. O que você quer comer?",
+       "Aqui está o cardápio. O peixe grelhado é o especial do chef hoje. O que você quer pedir?"],
+      "I would like the…, please.",
+      [["I would like the chicken, please.",
+        "I want a salad, please.",
+        "Can I have the pasta, please?"],
+       ["I would like some grilled chicken, please.",
+        "Can I have the pasta with tomato sauce, please?",
+        "I would like a big salad, please."],
+       ["I would like the grilled fish, please. It sounds delicious.",
+        "The pasta sounds better than the pizza. I would like the pasta, please.",
+        "Can I have some grilled chicken with rice, please?"]],
+      ["(would like|want|can i have|i'll have|i will have|order|have the|have a|have some).*(chicken|salad|pasta|pizza|fish|rice|soup|sandwich|beef|burger|steak|shrimp|vegetables)"]),
+    RP_TURN("Peça uma bebida, em frase completa.",
+      "What would you like to drink?",
+      ["And to drink? What would you like?",
+       "And what would you like to drink with your meal?",
+       "What would you like to drink? The orange juice is fresh and sweeter than the lemonade."],
+      ["E para beber? O que você quer?",
+       "E o que você quer beber com a sua refeição?",
+       "O que você quer beber? O suco de laranja é fresco e mais doce que a limonada."],
+      "I would like some…, please.",
+      [["I would like some water, please.",
+        "Can I have some orange juice, please?",
+        "I want a soda, please."],
+       ["I would like some orange juice, please.",
+        "Can I have some water, please?",
+        "I would like some lemonade, please."],
+       ["I would like some orange juice, please. It sounds perfect.",
+        "I would like lemonade, please. It is less sweet than the juice.",
+        "Can I have some sparkling water, please?"]],
+      ["(would like|want|can i have|i'll have|i will have|order|have some|have a|drink).*(water|juice|soda|lemonade|coffee|tea|wine|beer|milk)"]),
+    RP_TURN("Responda se está tudo bem — ou peça mais alguma coisa.",
+      "Is everything OK? Do you need anything else?",
+      ["Is everything OK? Do you need anything else?",
+       "Is everything OK with your meal? Can I bring you anything else?",
+       "How is everything? The dessert menu has the best chocolate cake in the city."],
+      ["Está tudo bem? Você precisa de mais alguma coisa?",
+       "Está tudo bem com a sua refeição? Posso trazer mais alguma coisa?",
+       "Como está tudo? O cardápio de sobremesas tem o melhor bolo de chocolate da cidade."],
+      "Everything is…, thank you. / Can I have…, please?",
+      [["Everything is great, thank you.",
+        "Yes, everything is perfect.",
+        "Can I have some more water, please?"],
+       ["Everything is delicious, thank you. Can I have some more water?",
+        "Yes, everything is perfect. I don't need anything else.",
+        "Can you bring some more bread, please?"],
+       ["Everything is excellent, thank you. The fish is better than I expected.",
+        "It is all perfect. Can I see the dessert menu, please?",
+        "The meal is wonderful. I would like some more water, please."]],
+      ["(everything is|it is|it's|meal is|food is|dinner is).*(great|perfect|delicious|excellent|wonderful|good|fine|ok)|can (i|you).*(water|bread|dessert|menu|bring|have|see)|i (need|would like|want).*(water|bread|dessert|menu|cake)"]),
+    RP_TURN("Peça a conta para encerrar a cena.",
+      "Would you like dessert, or are you ready for the bill?",
+      ["Would you like dessert, or are you ready for the bill?",
+       "Would you like some dessert, or can I bring the bill?",
+       "Would you like to try the chocolate cake, or shall I bring the bill?"],
+      ["Você quer sobremesa ou já está pronto para a conta?",
+       "Você quer uma sobremesa ou posso trazer a conta?",
+       "Você quer experimentar o bolo de chocolate ou trago a conta?"],
+      "I am ready for the bill, please.",
+      [["I am ready for the bill, please.",
+        "Can I have the bill, please?",
+        "We would like the bill, please."],
+       ["I am ready for the bill, please. Everything was delicious.",
+        "Can you bring the bill, please?",
+        "No dessert for me, thank you. The bill, please."],
+       ["The cake sounds wonderful, but I am ready for the bill, please.",
+        "We would like the bill, please. The dinner was excellent.",
+        "Can I have the bill, please? Everything was perfect."]],
+      ["ready for the bill|(have|bring|like|want) the (bill|check)|bill,? please|check,? please|pay.*(bill|now|check)|(would like|want|have).*(dessert|cake)"])
+  ]},
+{ id:"hotel", titlePt:"No hotel", titleEn:"At the hotel",
+  icon:"i-home", color:"linear-gradient(140deg,#38bdf8,#0369a1)",
+  who:"Receptionist", whoPt:"recepcionista", face:"R",
+  goal:"Fazer check-in, dizer quantas noites fica, pedir ajuda e confirmar o check-out.",
+  req:[["tobe","presentSimple","prepositions","modals","questionWords"],
+       ["tobe","presentSimple","prepositions","modals","questionWords","pastSimple"],
+       ["tobe","presentSimple","prepositions","modals","questionWords","pastSimple","firstConditional"]],
+  turns:[
+    RP_TURN("Diga que você tem uma reserva (pode dizer seu nome).",
+      "Do you have a reservation?",
+      ["Good afternoon! Welcome to the hotel. Do you have a reservation?",
+       "Good afternoon, welcome! Did you book a room with us?",
+       "Good afternoon, welcome to the Blue Hotel. Did you make a reservation online?"],
+      ["Boa tarde! Bem-vindo ao hotel. Você tem uma reserva?",
+       "Boa tarde, bem-vindo! Você reservou um quarto conosco?",
+       "Boa tarde, bem-vindo ao Blue Hotel. Você fez a reserva online?"],
+      "Yes, I have a reservation. / My name is…",
+      [["Yes, I have a reservation.",
+        "Yes, my name is Ana. I have a reservation.",
+        "I have a reservation for tonight."],
+       ["Yes, I booked a room online yesterday.",
+        "Yes, I have a reservation. My name is Ana.",
+        "I booked a double room for tonight."],
+       ["Yes, I made a reservation online last week.",
+        "Yes, I booked a quiet room. My name is Ana.",
+        "I have a reservation, and I booked it online."]],
+      ["have a reservation|made a reservation|booked|my name is|reservation for"]),
+    RP_TURN("Diga por quantas noites você vai ficar.",
+      "How many nights are you staying?",
+      ["How many nights are you staying?",
+       "How many nights did you book the room for?",
+       "How many nights will you stay with us?"],
+      ["Por quantas noites você vai ficar?",
+       "Por quantas noites você reservou o quarto?",
+       "Por quantas noites você vai ficar conosco?"],
+      "I am staying for… nights.",
+      [["I am staying for three nights.",
+        "We are staying for two nights.",
+        "I am staying here for four nights."],
+       ["I booked the room for three nights.",
+        "We are staying for two nights, until Sunday.",
+        "I am staying for five nights."],
+       ["We will stay for three nights, until Monday.",
+        "I booked four nights, and I will check out on Friday.",
+        "I am staying for two nights this time."]],
+      ["(staying|stay|booked).*(night|nights|until)"]),
+    RP_TURN("Aceite ou recuse a ajuda com as malas, em frase completa.",
+      "Do you need help with your bags?",
+      ["Your room is on the third floor. Do you need help with your bags?",
+       "Your room is on the third floor, near the elevator. Can I help you with your bags?",
+       "Your room is on the third floor. If your bags are heavy, I can call someone to help."],
+      ["Seu quarto fica no terceiro andar. Você precisa de ajuda com as malas?",
+       "Seu quarto fica no terceiro andar, perto do elevador. Posso ajudar com as malas?",
+       "Seu quarto fica no terceiro andar. Se as malas estiverem pesadas, posso chamar alguém para ajudar."],
+      "Yes, please. I need help… / No, thank you. I can…",
+      [["Yes, please. I need help with my bags.",
+        "No, thank you. I can carry my bags.",
+        "Yes, I need help, please."],
+       ["Yes, please. My bags are very heavy.",
+        "No, thank you. I can carry them to the elevator.",
+        "I need help with the big bag, please."],
+       ["Yes, please. If someone can help with the big bag, that is perfect.",
+        "No, thank you. I can carry my bags if the elevator is near.",
+        "My bags are heavy, so I need help, please."]],
+      ["need help|help with|help me|can carry|carry my|carry them|bags are|bag is|are heavy|is heavy|not heavy"]),
+    RP_TURN("Peça alguma coisa para o quarto ou pergunte algo do hotel.",
+      "Is there anything else you need?",
+      ["Breakfast is from seven to ten. Is there anything else you need?",
+       "Breakfast is from seven to ten, near the pool. Do you need anything else?",
+       "Breakfast starts at seven. If you need anything during the night, you can call the reception."],
+      ["O café da manhã é das sete às dez. Você precisa de mais alguma coisa?",
+       "O café da manhã é das sete às dez, perto da piscina. Você precisa de mais alguma coisa?",
+       "O café da manhã começa às sete. Se precisar de algo durante a noite, pode ligar para a recepção."],
+      "Can I have…, please? / What time is…?",
+      [["Can I have an extra towel, please?",
+        "I need an extra pillow, please.",
+        "What time is breakfast?"],
+       ["Can I have an extra towel in my room, please?",
+        "I need a quiet room, please. The street is noisy.",
+        "Where is the pool? I want to swim today."],
+       ["If possible, can I have an extra pillow, please?",
+        "I will call the reception if I need anything. Thank you.",
+        "Can I have a room with a better view, please?"]],
+      ["can i have|i need|we need|what time|where is|is there|call the reception|extra (towel|pillow)|better view|quiet room|anything else"]),
+    RP_TURN("Confirme o horário do check-out ou peça para sair mais tarde.",
+      "Check-out is at eleven. Is that OK for you?",
+      ["Check-out is at eleven. Is that OK for you?",
+       "Check-out is at eleven in the morning. Is that OK, or do you need more time?",
+       "Check-out is at eleven. If you need more time, we can keep your bags at the reception."],
+      ["O check-out é às onze. Está bom para você?",
+       "O check-out é às onze da manhã. Está bom ou você precisa de mais tempo?",
+       "O check-out é às onze. Se precisar de mais tempo, podemos guardar suas malas na recepção."],
+      "Yes, eleven is perfect for me. / Can I check out at…?",
+      [["Yes, eleven is perfect for me.",
+        "Can I check out at twelve, please?",
+        "Eleven is OK for me, thank you."],
+       ["Eleven is perfect. I booked an early bus.",
+        "Can I check out at twelve, please? My flight is late.",
+        "That is fine for me, thank you."],
+       ["Eleven is perfect. If I need more time, I will leave my bags here.",
+        "If possible, can I check out at twelve, please?",
+        "That works for me. I will check out at eleven."]],
+      ["eleven|twelve|check out|checkout|that is fine|that works|more time|leave my bags"])
+  ]},
+{ id:"interview", titlePt:"Entrevista de emprego", titleEn:"Job interview",
+  icon:"i-brief", color:"linear-gradient(140deg,#a78bfa,#6d28d9)",
+  who:"Interviewer", whoPt:"entrevistador", face:"I",
+  goal:"Apresentar-se, falar da sua experiência e dos seus pontos fortes e fazer uma pergunta final.",
+  req:[["tobe","presentSimple","modals","prepositions"],
+       ["tobe","presentSimple","modals","prepositions","pastSimple","presentPerfect","gerund"],
+       ["tobe","presentSimple","modals","prepositions","pastSimple","presentPerfect","gerund","secondConditional"]],
+  turns:[
+    RP_TURN("Apresente-se: diga seu nome e o que você faz.",
+      "Tell me about yourself.",
+      ["Hello! Please, tell me about yourself.",
+       "Hello, nice to meet you. Please, tell me a little about yourself.",
+       "Hello, thank you for coming. To start, could you tell me about yourself?"],
+      ["Olá! Por favor, fale um pouco sobre você.",
+       "Olá, prazer em conhecer você. Por favor, fale um pouco sobre você.",
+       "Olá, obrigado por vir. Para começar, você pode falar um pouco sobre você?"],
+      "My name is… I am a… I work / study…",
+      [["My name is Ana. I am a teacher.",
+        "I am Ana, and I work with children.",
+        "My name is Ana. I study English and I work in a school."],
+       ["My name is Ana, and I have worked as a teacher for three years.",
+        "I am a teacher, and I enjoy working with children.",
+        "I have studied English for five years, and I work in a school."],
+       ["My name is Ana. I have worked in education for five years, and I love helping students learn.",
+        "I am a teacher with experience in online classes, and I enjoy working with people.",
+        "I have taught English for years, and I would love to grow with your team."]],
+      ["my name is|i am a|i'm a|i work|i study|i teach|have worked|have taught|have studied"]),
+    RP_TURN("Fale da sua experiência ou da sua rotina de trabalho/estudo.",
+      "What experience do you have for this job?",
+      ["What do you do every day at work or school?",
+       "What experience do you have for this job?",
+       "Could you walk me through your experience so far?"],
+      ["O que você faz todos os dias no trabalho ou na escola?",
+       "Que experiência você tem para este trabalho?",
+       "Você pode me contar sua experiência até aqui?"],
+      "I work / teach / study… every day. / I have worked…",
+      [["I teach English every day.",
+        "I work in a school and I help children.",
+        "I study in the morning and I work in the afternoon."],
+       ["I have worked with children for three years.",
+        "I taught English online last year, and I enjoy helping students.",
+        "I have experience with online classes and young students."],
+       ["I have taught students of all ages, and I have created my own materials.",
+        "In my last job, I trained new teachers and helped them plan classes.",
+        "I have worked online for years, so I am comfortable with technology."]],
+      ["i work|i worked|have worked|i teach|taught|have taught|i study|studied|experience|i help|helping|trained|created|comfortable with"]),
+    RP_TURN("Diga um ponto forte seu, em frase completa.",
+      "What are your strengths?",
+      ["What are you good at?",
+       "What are your strengths?",
+       "What would you say are your greatest strengths?"],
+      ["No que você é bom?",
+       "Quais são seus pontos fortes?",
+       "Quais você diria que são seus maiores pontos fortes?"],
+      "I am good at… / I am organized and…",
+      [["I am good at working with people.",
+        "I am organized and I learn fast.",
+        "I am patient and I help my students."],
+       ["I am good at planning classes and working in a team.",
+        "I learn fast, and I enjoy solving problems.",
+        "I am organized, and I have never missed a class."],
+       ["I would say I am patient and organized, and I learn new tools quickly.",
+        "I am calm under pressure, and I work well with people.",
+        "I am creative with materials, and students feel comfortable with me."]],
+      ["good at|i am (organized|patient|creative|responsible|punctual|calm)|learn fast|learn .* quickly|strength|work well|stay calm|never missed|solving problems|planning classes"]),
+    RP_TURN("Explique por que você quer este trabalho.",
+      "Why do you want this job?",
+      ["Why do you want this job?",
+       "Why do you want to work with us?",
+       "Why would you like to join our team?"],
+      ["Por que você quer este trabalho?",
+       "Por que você quer trabalhar conosco?",
+       "Por que você gostaria de entrar para a nossa equipe?"],
+      "I want this job because…",
+      [["I want this job because I like helping people.",
+        "I want to work here because I love teaching.",
+        "I like this school and I want to learn more."],
+       ["I want to work with you because I enjoy teaching and learning new things.",
+        "I have always wanted to work in a school like this.",
+        "I like helping students, and your team seems very organized."],
+       ["I would love to join your team because I believe in your method.",
+        "If I worked here, I would learn from experienced teachers.",
+        "I want this job because it matches my experience and my goals."]],
+      ["want this job|want to work|would love to|like helping|love teaching|join your team|worked here|matches my|believe in|always wanted|like this school|want to learn|seems very organized"]),
+    RP_TURN("Faça uma pergunta final — ou agradeça e confirme que entendeu tudo.",
+      "Do you have any questions for me?",
+      ["Do you have any questions for me?",
+       "Do you have any questions about the job?",
+       "Before we finish, is there anything you would like to ask me?"],
+      ["Você tem alguma pergunta para mim?",
+       "Você tem alguma pergunta sobre o trabalho?",
+       "Antes de terminarmos, há algo que você gostaria de me perguntar?"],
+      "Yes. When can I start? / No, thank you. I understand…",
+      [["Yes. When can I start?",
+        "What time do I start?",
+        "No, thank you. I understand everything."],
+       ["Yes. When can I start working?",
+        "How many students are in each class?",
+        "No, thank you. I have understood everything."],
+       ["Yes, I would like to know how the training works.",
+        "If I am chosen, when would I start?",
+        "No, thank you. Everything is clear to me."]],
+      ["when|what time|where|how many|how the|how does|can i start|would i start|understand|understood|clear to me"])
+  ]}
+];
+var ROLEPLAY_BAND_LABEL = ["A1/A2", "B1", "B2/C1"];
+var rp = null;          /* cena em andamento nesta tela */
+var rpPaused = null;    /* visitante/preview: retomar só nesta sessão */
+function rpSceneById(id){
+  for(var i = 0; i < ROLEPLAY_SCENES.length; i++)
+    if(ROLEPLAY_SCENES[i].id === id) return ROLEPLAY_SCENES[i];
+  return null;
+}
+/* banda da cena para o aluno: a do nível, descendo até caber na
+   gramática liberada; -1 = nem a banda inicial cabe (bloqueada) */
+function rpBandFor(student, scene){
+  var lvlNum = LEVELS.indexOf(student.level) + 1;
+  var desired = lvlNum <= 2 ? 0 : lvlNum === 3 ? 1 : 2;
+  var grammar = (student.grammar && student.grammar.length) ? student.grammar : ["tobe"];
+  for(var b = desired; b >= 0; b--){
+    var ok = scene.req[b].every(function(g){ return grammar.indexOf(g) >= 0; });
+    if(ok) return b;
+  }
+  return -1;
+}
+function rpMissingGrammar(student, scene){
+  var grammar = (student.grammar && student.grammar.length) ? student.grammar : ["tobe"];
+  return scene.req[0].filter(function(g){ return grammar.indexOf(g) < 0; });
+}
+function rpSavedState(s){
+  if(!s) return null;
+  if(isPreview() || isGuest()){
+    return (rpPaused && rpPaused.owner === s.id) ? rpPaused.state : null;
+  }
+  return (s.roleplay && s.roleplay.scenario) ? s.roleplay : null;
+}
+function rpPersist(){
+  var s = currentStudent();
+  if(!s || !rp) return;
+  var state = {
+    scenario: rp.scene.id, band: rp.band, turn: rp.turn,
+    xp: rp.xp, answers: rp.answers, correct: rp.correct,
+    attempted: rp.attempted.slice(), corrected: rp.corrected.slice(),
+    log: rp.log.slice(), updatedAt: Date.now()
+  };
+  if(isPreview() || isGuest()){ rpPaused = {owner:s.id, state:state}; return; }
+  s.roleplay = state;
+  persistStudent();
+}
+function rpClearSaved(){
+  var s = currentStudent();
+  rpPaused = null;
+  if(s && !isPreview() && !isGuest() && s.roleplay){
+    s.roleplay = null;
+    persistStudent();
+  }
+}
+function renderRoleplayCard(s){
+  var slot = $("roleplay-slot");
+  if(!slot || !s) return;
+  var saved = rpSavedState(s);
+  var savedScene = saved ? rpSceneById(saved.scenario) : null;
+  var html = '<div class="card rp-card"><div class="rp-head">' +
+    '<span class="r-ic">' + icon("i-users","lg") + "</span>" +
+    '<div class="r-main"><h3>Role-play guiado <span class="chip">' + icon("i-mic","sm") +
+      " cena curta · uma fala por vez</span></h3>" +
+    '<p class="r-sub">Entre na cena e responda falando (ou digitando): restaurante, hotel ou ' +
+      "entrevista de emprego. Objetivo claro em cada fala, <b>várias respostas válidas</b> e " +
+      "ajuda sem punição — ouvir de novo, ver o texto, tradução e dica não tiram XP. " +
+      "Só com a gramática liberada do seu nível (<b>" + esc(s.level) + "</b>).</p></div></div>";
+  if(saved && savedScene && saved.turn < savedScene.turns.length){
+    html += '<div class="rp-resume"><div class="rp-r-main">' + icon("i-play","sm") +
+      " Você parou no meio de <b>" + esc(savedScene.titlePt) + "</b>, na fala " +
+      (saved.turn + 1) + " de " + savedScene.turns.length +
+      " (★ " + saved.xp + " XP até aqui). Quer continuar de onde parou?</div>" +
+      '<button type="button" class="btn btn-green btn-sm" id="rp-resume-btn">' +
+        icon("i-play","sm") + " Continuar a cena</button>" +
+      '<button type="button" class="btn btn-ghost btn-sm" id="rp-discard-btn">' +
+        icon("i-x","sm") + " Descartar e recomeçar</button></div>";
+  }
+  html += '<div class="rp-scenes">' + ROLEPLAY_SCENES.map(function(scene){
+    var band = rpBandFor(s, scene);
+    var locked = band < 0;
+    var meta = locked
+      ? icon("i-lock","sm") + " Falta liberar: " +
+        rpMissingGrammar(s, scene).map(function(g){
+          return esc(GRAMMAR_LABEL[g] || g);
+        }).join(", ")
+      : icon("i-play","sm") + " " + scene.turns.length + " falas · banda " +
+        ROLEPLAY_BAND_LABEL[band] + " · até ★ " + (scene.turns.length * 5) + " XP";
+    return '<button type="button" class="rp-scene' + (locked ? " locked" : "") +
+      '" data-rp-scene="' + scene.id + '"' + (locked ? " disabled" : "") + ">" +
+      '<span class="rp-s-ic" style="background:' + scene.color + '">' +
+        icon(scene.icon,"lg") + "</span>" +
+      "<h4>" + esc(scene.titlePt) + "</h4>" +
+      '<span class="rp-s-goal">' + esc(scene.goal) + "</span>" +
+      '<span class="rp-s-meta">' + meta + "</span></button>";
+  }).join("") + "</div></div>";
+  slot.innerHTML = html;
+  slot.querySelectorAll("[data-rp-scene]").forEach(function(b){
+    b.addEventListener("click", function(){
+      startRoleplay(b.getAttribute("data-rp-scene"), false);
+    });
+  });
+  var resumeBtn = $("rp-resume-btn");
+  if(resumeBtn) resumeBtn.addEventListener("click", function(){
+    startRoleplay(saved.scenario, true);
+  });
+  var discardBtn = $("rp-discard-btn");
+  if(discardBtn) discardBtn.addEventListener("click", function(){
+    rpClearSaved();
+    renderStudentHome();
+    toast("Cena descartada. Escolha um cenário para começar do zero.");
+  });
+}
+function rpCurrentTurn(){
+  return rp && rp.scene.turns[rp.turn] ? rp.scene.turns[rp.turn] : null;
+}
+function startRoleplay(sceneId, resume){
+  var s = currentStudent(); if(!s) return;
+  var scene = rpSceneById(sceneId);
+  if(!scene) return;
+  var band = rpBandFor(s, scene);
+  if(band < 0){
+    toast("Esta cena usa gramática ainda não liberada no seu perfil: " +
+      rpMissingGrammar(s, scene).map(function(g){
+        return GRAMMAR_LABEL[g] || g;
+      }).join(", ") + ". Peça ao Teacher Pedro para liberar em aula.");
+    return;
+  }
+  stopListening(); stopSpeaking(); clearConvTimers();
+  if(typeof stopShadowing === "function") stopShadowing();
+  if(typeof stopListeningVideo === "function") stopListeningVideo();
+  stopRoleplay();
+  var saved = resume ? rpSavedState(s) : null;
+  if(saved && saved.scenario === sceneId && saved.turn < scene.turns.length){
+    /* retoma no ponto exato; a banda salva vale se ainda couber na
+       gramática atual, senão desce para a banda liberada */
+    var savedBand = Math.min(saved.band || 0, band);
+    rp = {
+      scene: scene, band: savedBand, turn: saved.turn || 0,
+      xp: saved.xp || 0, answers: saved.answers || 0,
+      correct: saved.correct || 0,
+      attempted: (saved.attempted || []).slice(),
+      corrected: (saved.corrected || []).slice(),
+      log: (saved.log || []).slice(),
+      phase: "answer", feedback: null,
+      revealed: !effectiveSoundOn(s), translated: false, hintShown: false,
+      error: "", interim: "", listening: false, busy: false,
+      recognition: null, timer: null, recorded: false
+    };
+    toast("Cena retomada na fala " + (rp.turn + 1) + " de " + scene.turns.length + ".");
+  } else {
+    rp = {
+      scene: scene, band: band, turn: 0, xp: 0, answers: 0, correct: 0,
+      attempted: [], corrected: [], log: [],
+      phase: "answer", feedback: null,
+      revealed: !effectiveSoundOn(s), translated: false, hintShown: false,
+      error: "", interim: "", listening: false, busy: false,
+      recognition: null, timer: null, recorded: false
+    };
+    rpPersist();
+  }
+  $("rp-title").textContent = scene.titlePt;
+  $("rp-level-badge").textContent = s.level + " · " + ROLEPLAY_BAND_LABEL[rp.band];
+  $("rp-preview-banner").classList.toggle("hidden", !isPreview());
+  show("roleplay");
+  renderRoleplay();
+  rpSpeakNpc(false);
+}
+function stopRoleplay(){
+  if(!rp) return;
+  if(rp.timer){ clearTimeout(rp.timer); rp.timer = null; }
+  if(rp.recognition){
+    try{ rp.recognition.abort(); }catch(e){}
+    rp.recognition = null;
+  }
+  rp = null;
+}
+function rpSpeakNpc(force){
+  var s = currentStudent(), turn = rpCurrentTurn();
+  if(!s || !turn || !rp || rp.phase !== "answer") return;
+  speakText(turn.npc[rp.band], tutorRate(s), !!force);
+}
+function rpProgress(){
+  if(!rp) return;
+  var total = rp.scene.turns.length;
+  var done = rp.phase === "done" ? total
+    : rp.turn + (rp.phase === "feedback" ? 1 : 0);
+  var pct = Math.round(100 * done / total);
+  $("rp-progress-fill").style.width = pct + "%";
+  $("rp-progress-bar").setAttribute("aria-valuenow", pct);
+  $("rp-progress-text").textContent = rp.phase === "done"
+    ? "Cena completa!"
+    : "Fala " + (rp.turn + 1) + " de " + total;
+  $("rp-progress-xp").textContent = "★ " + rp.xp + " XP nesta cena";
+}
+/* ---- validação criteriosa da fala ----
+   Conteúdo: a resposta precisa cumprir o objetivo da fala (padrões
+   de intenção; várias respostas válidas). Gramática: analyzeAnswer
+   + travas de verbo faltando. Fora de contexto, sem verbo ou com
+   erro = nunca acerto cheio. */
+var RP_VERB_WORDS = ("am is are was were be been being have has had do does did " +
+  "can could will would shall should may might must " +
+  "want wants wanted like likes liked love loves loved need needs needed " +
+  "work works worked study studies studied teach teaches taught help helps helped " +
+  "live lives lived stay stays stayed book booked carry carries carried " +
+  "order ordered eat eats ate drink drinks drank bring brings brought " +
+  "start starts started learn learns learned speak speaks spoke " +
+  "go goes went come comes came see sees saw get gets got make makes made " +
+  "take takes took give gives gave know knows knew think thinks thought " +
+  "feel feels felt seem seems seemed look looks looked sound sounds sounded " +
+  "prefer prefers preferred enjoy enjoys enjoyed train trains trained " +
+  "create creates created plan plans planned solve solves solved " +
+  "miss misses missed match matches matched believe believes believed " +
+  "grow grows grew join joins joined call calls called leave leaves left " +
+  "pay pays paid check checks checked swim swims swam visit visits visited " +
+  "meet meets met thank thanks understand understands understood " +
+  "try tries tried keep keeps kept stay stays use uses used " +
+  "walk walks walked talk talks talked ask asks asked tell tells told " +
+  "say says said read reads write writes wrote play plays played " +
+  "cook cooks cooked drive drives drove sell sells sold buy buys bought").split(" ");
+function rpGuardErrors(text){
+  var errors = [];
+  var clean = " " + normalizeApostrophes(String(text || "")).toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  var tokens = shadowTokens(text);
+  var hasVerb = tokens.some(function(w){
+    return RP_VERB_WORDS.indexOf(w) >= 0 || /ed$/.test(w) && w.length > 4;
+  });
+  /* sujeito + adjetivo sem to be: "I hungry", "everything great" */
+  if(/\b(i|you|he|she|it|we|they|everything|this|that|breakfast|dinner|eleven|twelve) (hungry|ready|great|perfect|good|fine|ok|organized|patient|creative|responsible|punctual|happy|sorry|available|delicious|excellent|wonderful|clear|heavy|noisy|quiet|better)\b/.test(clean)){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o verbo <b>to be</b> antes do adjetivo: <b>I am hungry</b>, <b>everything is great</b>, <b>eleven is perfect</b>."});
+  }
+  /* sujeito + -ing sem to be: "I staying three nights" */
+  if(/\b(i|you|he|she|it|we|they) (staying|going|working|studying|teaching|looking|waiting|coming|leaving|checking)\b/.test(clean)){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o verbo <b>to be</b> antes do <b>-ing</b>: <b>I am staying</b>, <b>we are going</b>."});
+  }
+  /* "my name Ana" sem is */
+  if(/^\s*my name (?!is\b)[a-z]/.test(clean.trim())){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o verbo <b>is</b>: <b>My name is</b> Ana."});
+  }
+  if(!hasVerb && !errors.length){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o <b>verbo</b> na frase. Na cena, responda em frase completa: <b>I would like…</b>, <b>I am…</b>, <b>I have…</b>"});
+  }
+  return errors;
+}
+function rpValidate(text, student){
+  var turn = rpCurrentTurn();
+  var prompt = {lvl: rp.band === 0 ? 2 : rp.band === 1 ? 3 : 4,
+                q: turn.q, pt: turn.pt[rp.band], hint: turn.hint,
+                req: rp.scene.req[rp.band].slice()};
+  var result = analyzeAnswer(text, student, prompt, "typed");
+  /* O padrão ancorado da conversa espera UMA forma de resposta;
+     na cena várias respostas válidas cumprem o objetivo (inclusive
+     pedido em forma de pergunta: "Can I have…?"). Quem julga o
+     conteúdo aqui é o padrão de intenção da fala — por isso erros
+     só de "pattern" saem, e todo o resto da correção (verbo, tempo,
+     artigo, concordância…) continua valendo integralmente. */
+  result.errors = result.errors.filter(function(e){ return e.cat !== "pattern"; });
+  var guards = rpGuardErrors(text);
+  if(guards.length){
+    result.errors = result.errors.filter(function(e){ return e.cat !== "missingVerb"; });
+    guards.forEach(function(e){ result.errors.unshift(e); });
+  }
+  var clean = normalizeApostrophes(String(text || "")).toLowerCase();
+  var contentOk = turn.accept.some(function(re){ return re.test(clean); });
+  /* effort do motor também nasce do padrão da conversa; na cena,
+     relevância é o objetivo da fala (contentOk). Fora do objetivo,
+     frase real em inglês ainda vale XP de esforço; gibberish não. */
+  var tokens = shadowTokens(text);
+  result.effort = contentOk || (tokens.length >= 3 &&
+    tokens.some(function(w){ return RP_VERB_WORDS.indexOf(w) >= 0; }));
+  result.isCorrect = result.errors.length === 0;
+  return {result:result, contentOk:contentOk, prompt:prompt,
+          full: contentOk && result.isCorrect};
+}
+function rpSubmitAnswer(text, source){
+  var s = currentStudent();
+  if(!s || !rp || rp.phase !== "answer") return;
+  var turn = rpCurrentTurn(); if(!turn) return;
+  if(looksPortuguese(text)){
+    toast("Tenta em inglês, mesmo simples — comece assim: " + turn.hint);
+    return;
+  }
+  var v = rpValidate(text, s);
+  var result = v.result;
+  var firstTry = !rp.attempted[rp.turn];
+  var xp = 0;
+  if(firstTry){
+    rp.attempted[rp.turn] = true;
+    xp = v.full ? 5
+      : v.contentOk ? 3
+      : (result.effort !== false && shadowTokens(text).length >= 3 ? 1 : 0);
+    rp.xp += xp;
+    rp.answers++;
+    if(v.full) rp.correct++;
+    if(!isPreview()){
+      s.xp += xp;
+      s.totalAnswers++;
+      if(v.full) s.totalCorrect++;
+      s.lastPractice = Date.now();
+      var today = todayStr();
+      if(s.practiceDates.indexOf(today) < 0) s.practiceDates.push(today);
+      if(!result.isCorrect){
+        result.errors.forEach(function(e){
+          s.errorCounts[e.cat] = (s.errorCounts[e.cat] || 0) + 1;
+        });
+        recordReviewError(s, result, v.prompt, "roleplay");
+        if(typeof cloudRecordErrors === "function") cloudRecordErrors(s, result);
+      }
+      if(typeof checkAchievements === "function") checkAchievements(s);
+    }
+    if(!v.full){
+      rp.corrected.push({said: result.said,
+        corrected: turn.models[rp.band][0],
+        cat: result.errors.length ? result.errors[0].cat : ""});
+    }
+  }
+  rp.log.push({who:"npc", text:turn.npc[rp.band]});
+  rp.log.push({who:"me", text:result.said});
+  rp.feedback = {
+    result:result, contentOk:v.contentOk, full:v.full, xp:xp,
+    firstTry:firstTry, source:source || "typed",
+    praise: PRAISES[Math.floor(Math.random() * PRAISES.length)]
+  };
+  rp.phase = "feedback";
+  rp.error = ""; rp.interim = "";
+  rpPersist();
+  renderRoleplay();
+  speakText(v.full ? rp.feedback.praise + " " + turn.models[rp.band][0]
+                   : "Almost! Listen: " + turn.models[rp.band][0],
+            tutorRate(s));
+}
+function rpRecordHistory(){
+  var s = currentStudent();
+  if(!rp || rp.recorded || !s || !rp.answers || isPreview()) return;
+  rp.recorded = true;
+  s.history.push({
+    date: Date.now(), theme: "roleplay", xp: rp.xp,
+    answers: rp.answers, correct: rp.correct,
+    corrected: rp.corrected.slice(),
+    help: {listening:0, revealed:0, translated:0, replays:0, helpRequests:0}
+  });
+  if(typeof cloudRecordSession === "function"){
+    cloudRecordSession(s, {theme:"roleplay", answers:rp.answers,
+      correct:rp.correct, xp:rp.xp,
+      helpStats:{listening:0, revealed:0, translated:0, replays:0, helpRequests:0}});
+  }
+}
+function rpMicError(kind, code){
+  if(!rp) return;
+  rp.busy = false; rp.listening = false;
+  if(kind === "iframe"){
+    rp.error = "<b>O microfone não funciona dentro desta janela.</b> Abra o site como página " +
+      "principal e toque em <b>Permitir</b>. Enquanto isso, responda digitando — o XP é o mesmo." +
+      '<div class="rp-actions"><button type="button" class="btn btn-green btn-sm" id="rp-open-outside">' +
+      icon("i-external","sm") + " Abrir fora desta janela</button>" +
+      '<button type="button" class="btn btn-ghost btn-sm" id="rp-copy-link">' +
+      icon("i-copy","sm") + " Copiar link</button></div>";
+  } else if(kind === "denied"){
+    rp.error = "<b>O microfone está bloqueado neste navegador.</b> Libere nas configurações do " +
+      "site (cadeado ao lado do endereço → Microfone → Permitir) e tente de novo. " +
+      "Ou responda digitando — sem perder XP.";
+  } else if(kind === "no-speech"){
+    rp.error = "<b>Não ouvi nada dessa vez.</b> Aperte o microfone e responda pertinho do " +
+      "aparelho, com calma. Tentar de novo não tira XP.";
+  } else if(kind === "network"){
+    rp.error = "<b>O reconhecimento de voz precisa de internet.</b> Confira a conexão e tente " +
+      "de novo, ou responda digitando.";
+  } else if(kind === "unsupported"){
+    rp.error = "<b>Este navegador não reconhece voz</b> (comum no iPhone/Safari). Sem problema: " +
+      "responda digitando em inglês — a correção e o XP são os mesmos. Para falar, abra no <b>Chrome</b>.";
+  } else {
+    rp.error = "<b>Algo falhou no microfone.</b> Tente de novo em alguns segundos ou responda " +
+      "digitando — você não perde a fala nem o XP.";
+  }
+  if(code) rp.error += '<div style="margin-top:8px;font-size:.78rem;opacity:.75">código: ' +
+    esc(code) + "</div>";
+  renderRoleplay();
+}
+function startRoleplayListening(){
+  if(!rp || rp.busy || rp.phase !== "answer") return;
+  if(rp.listening){
+    if(rp.recognition){ try{ rp.recognition.stop(); }catch(e){} }
+    return;
+  }
+  if(!SR){ rpMicError("unsupported", "speech-recognition-unsupported"); return; }
+  rp.error = ""; rp.interim = "";
+  stopSpeaking();
+  rp.busy = true;
+  renderRoleplay();
+  ensureMicPermission().then(function(problem){
+    if(!rp) return;
+    rp.busy = false;
+    if(problem){ rpMicError(problem.kind, problem.code); return; }
+    beginRoleplayRecognition();
+  });
+}
+function beginRoleplayRecognition(){
+  var rec;
+  try{ rec = new SR(); }
+  catch(e){ rpMicError("unsupported", (e && e.name) || "speech-recognition-unsupported"); return; }
+  rp.recognition = rec;
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 3;
+  var finalSegments = [], finalAlts = [], heardError = null;
+  rp.listening = true;
+  renderRoleplay();
+  if(rp.timer) clearTimeout(rp.timer);
+  rp.timer = setTimeout(function(){
+    if(rp && rp.recognition === rec && rp.listening){
+      try{ rec.stop(); }catch(e){}
+    }
+  }, 20000);
+  rec.onresult = function(ev){
+    var interim = "";
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      var r = ev.results[i];
+      if(r.isFinal){
+        finalSegments.push(r[0].transcript);
+        finalAlts = [];
+        for(var a = 0; a < r.length; a++) finalAlts.push(r[a].transcript);
+      } else interim += r[0].transcript;
+    }
+    if(rp){
+      rp.interim = (finalSegments.join(" ") + " " + interim).trim();
+      var box = $("rp-transcript");
+      if(box && rp.interim) box.textContent = "“" + rp.interim + "”";
+    }
+  };
+  rec.onerror = function(ev){
+    heardError = ev.error;
+    if(ev.error === "aborted") return;
+    if(!rp) return;
+    rp.listening = false;
+    if(rp.timer){ clearTimeout(rp.timer); rp.timer = null; }
+    if(ev.error === "not-allowed" || ev.error === "service-not-allowed")
+      rpMicError(inIframe ? "iframe" : "denied", ev.error);
+    else if(ev.error === "no-speech") rpMicError("no-speech", ev.error);
+    else if(ev.error === "network") rpMicError("network", ev.error);
+    else rpMicError("generic", ev.error || "recognition-error");
+  };
+  rec.onend = function(){
+    if(!rp) return;
+    if(rp.timer){ clearTimeout(rp.timer); rp.timer = null; }
+    var wasListening = rp.listening;
+    rp.listening = false;
+    if(rp.recognition === rec) rp.recognition = null;
+    if(!wasListening || heardError) return;
+    var s = currentStudent();
+    var candidates = finalAlts.length && finalSegments.length <= 1
+      ? finalAlts : [finalSegments.join(" ")];
+    var best = "", bestScore = -Infinity;
+    candidates.forEach(function(c, i){
+      var text = (c || "").trim();
+      if(!text) return;
+      var score = -i * 0.01;
+      if(s && rpCurrentTurn()){
+        var v = rpValidate(text, s);
+        score += (v.full ? 10 : 0) + (v.contentOk ? 4 : 0) -
+                 v.result.errors.length;
+      }
+      if(score > bestScore){ bestScore = score; best = text; }
+    });
+    if(best) rpSubmitAnswer(best, "voice");
+    else rpMicError("no-speech", "empty-transcript");
+  };
+  try{ rec.start(); }
+  catch(e){
+    rp.listening = false;
+    rp.recognition = null;
+    rpMicError("generic", (e && e.name) || "recognition-start-error");
+  }
+}
+function rpLogHTML(){
+  if(!rp.log.length) return "";
+  var whoLabel = rp.scene.who;
+  return '<div class="rp-log" aria-label="Conversa até aqui">' +
+    rp.log.map(function(m){
+      return '<div class="rp-msg ' + m.who + '"><div class="rp-who">' +
+        (m.who === "npc" ? esc(whoLabel) : "Você") + "</div>" +
+        esc(m.text) + "</div>";
+    }).join("") + "</div>";
+}
+function rpFeedbackHTML(turn){
+  var f = rp.feedback;
+  var last = rp.turn >= rp.scene.turns.length - 1;
+  var model = turn.models[rp.band][0];
+  var title = f.full
+    ? icon("i-check") + " " + f.praise + (f.xp ? " +" + f.xp + " XP" : "")
+    : f.contentOk
+      ? icon("i-edit") + " Você cumpriu o objetivo! Só corrigir a frase" +
+        (f.xp ? " · +" + f.xp + " XP" : "")
+      : icon("i-refresh") + " Quase! Isso não cumpre o objetivo da fala" +
+        (f.xp ? " · +" + f.xp + " XP de esforço" : "");
+  var html = '<div class="feedback ' + (f.full ? "good" : "fix") + ' rp-feedback">' +
+    "<h3>" + title + "</h3>" +
+    '<p class="said-line"><span class="tag tag-you">Você disse</span>' +
+    '<span class="' + (f.full ? "right" : "wrong") + '">' + esc(f.result.said) + "</span></p>" +
+    '<p class="said-line"><span class="tag tag-right">Na cena</span>' +
+    '<span class="right">' + esc(model) + "</span></p>";
+  if(!f.contentOk){
+    html += '<p class="explain">' + icon("i-bulb","sm") +
+      " <b>Objetivo desta fala:</b> " + esc(turn.goal) +
+      " Comece assim: <b>" + esc(turn.hint) + "</b></p>";
+  }
+  f.result.errors.filter(function(e){
+    return !/___|não responde à pergunta|Isso é a pergunta/.test(e.explain);
+  }).slice(0, 4).forEach(function(e){
+    html += '<p class="explain">' + icon("i-bulb","sm") + " " + e.explain + "</p>";
+  });
+  if(f.full){
+    html += '<p class="explain">Frase completa, no contexto da cena e sem erro. ' +
+      "Outras respostas também valiam — o importante é cumprir o objetivo falando.</p>";
+  }
+  html += '<div class="feedback-actions">' +
+    '<button type="button" class="btn btn-primary btn-sm" id="rp-hear-model">' +
+      icon("i-volume","sm") + " Ouvir a frase da cena</button>" +
+    '<button type="button" class="btn btn-ghost btn-sm" id="rp-retry">' +
+      icon("i-refresh","sm") + " Tentar de novo (sem perder XP)</button>" +
+    '<button type="button" class="btn btn-green btn-sm" id="rp-next">' +
+      (last ? "Concluir a cena" : "Continuar a cena") + " " + icon("i-arrow","sm") +
+      "</button></div></div>";
+  return html;
+}
+function renderRoleplay(){
+  var root = $("roleplay-root");
+  if(!root || !rp) return;
+  rpProgress();
+  var s = currentStudent();
+  var scene = rp.scene;
+  if(rp.phase === "done"){
+    var models = scene.turns.map(function(t){ return t.models[rp.band][0]; });
+    root.innerHTML = '<div class="card rp-panel" style="text-align:center">' +
+      '<div class="shadow-step">Role-play completo · ' + esc(scene.titleEn) + "</div>" +
+      '<p class="shadow-phrase">Great role-play!</p>' +
+      '<p class="rp-note" style="margin-top:12px">Objetivo da cena: <b>' +
+      esc(scene.goal) + "</b><br>Você respondeu <b>" + rp.answers +
+      (rp.answers === 1 ? " fala" : " falas") + "</b>, cumpriu <b>" + rp.correct +
+      "</b> de primeira sem erro e ganhou <b>★ " + rp.xp + " XP</b>.</p>" +
+      (rp.corrected.length
+        ? '<div class="review-list" style="margin-top:16px;text-align:left">' +
+          rp.corrected.map(function(c){
+            return '<div class="review-item"><span class="r-text">' +
+              '<span class="r-wrong">' + esc(c.said) + "</span><br><b>" +
+              esc(c.corrected) + "</b></span></div>";
+          }).join("") + "</div>" +
+          '<p class="rp-note" style="margin-top:10px">Esses pontos entram na sua ' +
+          "revisão inteligente e voltam em dias espaçados.</p>"
+        : "") +
+      '<div class="rp-summary-models"><p class="rp-note"><b>Frases da cena para guardar:</b></p>' +
+      models.map(function(m){
+        return '<div class="rp-model">' + esc(m) + "</div>";
+      }).join("") + "</div>" +
+      '<div class="rp-actions">' +
+      '<button type="button" class="btn btn-green" id="rp-again">' + icon("i-refresh","sm") +
+        " Fazer a cena de novo</button>" +
+      '<button type="button" class="btn btn-ghost" id="rp-home">Voltar</button></div></div>';
+    $("rp-again").addEventListener("click", function(){
+      rpRecordHistory();
+      startRoleplay(scene.id, false);
+    });
+    $("rp-home").addEventListener("click", exitRoleplay);
+    return;
+  }
+  var turn = rpCurrentTurn();
+  var html = '<div class="card rp-panel">' +
+    '<div class="rp-goal">' + icon("i-check") + "<div>" +
+    '<div class="rp-g-label">Objetivo da cena · ' + esc(scene.titlePt) + "</div>" +
+    esc(scene.goal) + "</div></div>" +
+    rpLogHTML();
+  if(rp.error) html += '<div class="shadow-error" role="alert">' + rp.error + "</div>";
+  html += '<div class="rp-npc-now">' +
+    '<span class="rp-npc-face" style="background:' + scene.color + '" aria-hidden="true">' +
+      esc(scene.face) + "</span>" +
+    '<div class="rp-npc-bubble"><div class="rp-who">' + esc(scene.who) +
+      " · " + esc(scene.whoPt) + "</div>" +
+    (rp.revealed
+      ? '<div class="rp-npc-line">' + esc(turn.npc[rp.band]) + "</div>"
+      : '<div class="rp-npc-line">Ouça a fala na cena…</div>' +
+        '<div class="rp-npc-pt">O texto abre no botão abaixo, quando você quiser conferir.</div>') +
+    (rp.translated
+      ? '<div class="rp-npc-pt">' + esc(turn.pt[rp.band]) + "</div>" : "") +
+    "</div></div>" +
+    '<p class="rp-turn-goal">' + icon("i-bulb","sm") + " Sua vez: " + esc(turn.goal) + "</p>" +
+    '<div class="rp-tools">' +
+    '<button type="button" class="tool-btn" id="rp-hear">' + icon("i-volume","sm") +
+      " Ouvir de novo</button>" +
+    (rp.revealed ? "" :
+      '<button type="button" class="tool-btn" id="rp-reveal">' + icon("i-eye","sm") +
+      " Ver o texto</button>") +
+    (rp.translated ? "" :
+      '<button type="button" class="tool-btn" id="rp-translate">' + icon("i-lang","sm") +
+      " Ver tradução</button>") +
+    (rp.hintShown ? "" :
+      '<button type="button" class="tool-btn" id="rp-hint">' + icon("i-bulb","sm") +
+      " Dica</button>") +
+    "</div>";
+  if(rp.hintShown){
+    html += '<div class="rp-help"><div class="r-label">Dica (sem tirar XP)</div>' +
+      "Comece assim: <b>" + esc(turn.hint) + "</b><br>Uma resposta que vale: <b>" +
+      esc(turn.models[rp.band][0]) + "</b> — mas outras também cumprem o objetivo.</div>";
+  }
+  if(rp.phase === "feedback"){
+    html += rpFeedbackHTML(turn);
+  } else {
+    if(SR){
+      html += '<div class="rp-mic-zone">' +
+        '<button type="button" class="mic-btn' + (rp.listening ? " listening" : "") +
+        '" id="rp-mic" ' + (rp.busy ? "disabled" : "") +
+        ' aria-label="' + (rp.listening ? "Ouvindo… aperte para parar e enviar"
+                                       : "Aperte e responda na cena") + '">' +
+        '<svg class="ic" style="width:46px;height:46px" aria-hidden="true"><use href="#i-mic"/></svg></button>' +
+        '<div class="mic-label">' + (rp.listening ? "Ouvindo você… responda na cena"
+          : rp.busy ? "Ligando o microfone…" : "Aperte e responda falando") + "</div>" +
+        '<div class="transcript" id="rp-transcript" aria-live="polite">' +
+        (rp.interim ? "“" + esc(rp.interim) + "”"
+          : '<span class="ph">O que você falar aparece aqui…</span>') + "</div></div>";
+    } else {
+      html += '<div class="sr-notice" style="margin-top:16px">' + icon("i-info") +
+        "<div>Neste navegador o reconhecimento de voz não está disponível (comum no iPhone/Safari). " +
+        "Responda <b>digitando em inglês</b> — a correção e o XP são os mesmos. " +
+        "Para falar, abra no <b>Chrome</b>.</div></div>";
+    }
+    html += '<form class="shadow-type" id="rp-type-form">' +
+      '<input class="input" id="rp-type-input" type="text" autocomplete="off" ' +
+      'autocapitalize="sentences" placeholder="Ou digite sua resposta em inglês, frase completa…" ' +
+      'aria-label="Digite sua resposta em inglês">' +
+      '<button class="btn btn-primary" type="submit">Responder ' + icon("i-arrow","sm") +
+      "</button></form>" +
+      '<p class="rp-note" style="margin-top:12px">Vale até <b>★ 5 XP</b> nesta fala. ' +
+      "Ajuda não tira XP, e tentar de novo depois da correção também não.</p>";
+  }
+  html += '<div class="rp-actions">' +
+    '<button type="button" class="btn btn-ghost btn-sm" id="rp-pause">' +
+    icon("i-x","sm") + " Sair e continuar depois</button></div>";
+  html += "</div>";
+  root.innerHTML = html;
+
+  var hear = $("rp-hear");
+  if(hear) hear.addEventListener("click", function(){ rpSpeakNpc(true); });
+  var reveal = $("rp-reveal");
+  if(reveal) reveal.addEventListener("click", function(){
+    rp.revealed = true; renderRoleplay();
+  });
+  var translate = $("rp-translate");
+  if(translate) translate.addEventListener("click", function(){
+    rp.translated = true; rp.revealed = true; renderRoleplay();
+  });
+  var hint = $("rp-hint");
+  if(hint) hint.addEventListener("click", function(){
+    rp.hintShown = true; renderRoleplay();
+  });
+  var mic = $("rp-mic");
+  if(mic) mic.addEventListener("click", startRoleplayListening);
+  var form = $("rp-type-form");
+  if(form) form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(rp.listening || rp.busy){
+      toast("Termine de falar primeiro — ou aperte o microfone para parar.");
+      return;
+    }
+    var text = $("rp-type-input").value.trim();
+    if(!text){ toast("Responda em inglês, em frase completa."); return; }
+    rpSubmitAnswer(text, "typed");
+  });
+  var hearModel = $("rp-hear-model");
+  if(hearModel) hearModel.addEventListener("click", function(){
+    speakText(turn.models[rp.band][0], tutorRate(s), true);
+  });
+  var retry = $("rp-retry");
+  if(retry) retry.addEventListener("click", function(){
+    stopSpeaking();
+    /* desfaz o registro visual desta tentativa; XP/resposta já
+       contados na primeira tentativa não mudam */
+    rp.log = rp.log.slice(0, -2);
+    rp.feedback = null;
+    rp.phase = "answer";
+    rpPersist();
+    renderRoleplay();
+    var input = $("rp-type-input");
+    if(input && !SR) input.focus();
+  });
+  var next = $("rp-next");
+  if(next) next.addEventListener("click", function(){
+    stopSpeaking();
+    rp.feedback = null;
+    rp.hintShown = false; rp.translated = false;
+    rp.revealed = !effectiveSoundOn(s);
+    if(rp.turn >= rp.scene.turns.length - 1){
+      rp.phase = "done";
+      rpRecordHistory();
+      rpClearSaved();
+      renderRoleplay();
+      speakText("Great role-play! See you next time!", tutorRate(s));
+      return;
+    }
+    rp.turn++;
+    rp.phase = "answer";
+    rpPersist();
+    renderRoleplay();
+    rpSpeakNpc(false);
+  });
+  var pause = $("rp-pause");
+  if(pause) pause.addEventListener("click", exitRoleplay);
+  var openBtn = $("rp-open-outside");
+  if(openBtn) openBtn.addEventListener("click", openOutsideWindow);
+  var copyBtn = $("rp-copy-link");
+  if(copyBtn) copyBtn.addEventListener("click", function(){ copyDirectLink(this); });
+}
+function exitRoleplay(){
+  stopSpeaking();
+  if(rp && rp.phase === "done"){
+    rpRecordHistory();
+    rpClearSaved();
+  } else if(rp && rp.phase === "feedback"){
+    /* sair logo depois da correção: retoma já na próxima fala,
+       sem repetir nem farmar a fala respondida */
+    if(rp.turn >= rp.scene.turns.length - 1){
+      rpRecordHistory();
+      rpClearSaved();
+    } else {
+      rp.turn++;
+      rp.phase = "answer";
+      rp.feedback = null;
+      rpPersist();
+      toast("Cena guardada — você continua na fala " + (rp.turn + 1) + " quando voltar.");
+    }
+  } else if(rp){
+    rpPersist();
+    toast("Cena guardada — continue de onde parou quando voltar.");
+  }
+  stopRoleplay();
+  renderStudentHome();
+  show("student-home");
+}
+$("rp-exit").addEventListener("click", exitRoleplay);
+</script>
+<script>
 /* ================= Sessão de conversa ================= */
 var session = null;
 var convTimers = [];
@@ -13779,6 +14986,7 @@ function startConversation(themeId, reviewQueue){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
   if(typeof stopListeningVideo === "function") stopListeningVideo();
+  if(typeof stopRoleplay === "function") stopRoleplay();
   var queue = reviewQueue || buildQueue(s, themeId);
   if(!queue.length){
     toast("Ainda não há perguntas liberadas com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.");
