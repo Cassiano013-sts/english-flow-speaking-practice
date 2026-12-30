@@ -325,6 +325,77 @@ svg.ic.lg{width:30px;height:30px}
   .shadow-type{flex-direction:column}
   .shadow-type .btn{width:100%}
 }
+/* listening com vídeo curto: cena animada original English Flow,
+   roteiro próprio + voz TTS do site (nada de terceiros) */
+.lv-card{margin-top:16px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(140deg,color-mix(in srgb,#8b5cf6 14%,var(--card)),var(--card))}
+.lv-card .r-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(140deg,#a78bfa,#6d28d9)}
+.lv-card .r-main{flex:1;min-width:220px}
+.lv-card h3{font-size:1.25rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lv-card .r-sub{color:var(--muted);font-weight:700;line-height:1.5;margin-top:5px}
+.lv-wrap{max-width:820px;margin:0 auto;padding-top:22px}
+.lv-panel{padding:24px}
+.lv-stage{position:relative;border:2px solid var(--line);border-radius:22px;overflow:hidden;
+  min-height:300px;background:linear-gradient(180deg,#bfe6ff,#eaf7ff 62%,#b7e4a8 62.2%)}
+.lv-stage.scene-cafe{background:linear-gradient(180deg,#ffe3c2,#fff3e0 62%,#e8b07d 62.2%)}
+.lv-stage.scene-park{background:linear-gradient(180deg,#bfe6ff,#eaf7ff 58%,#8fd07a 58.2%)}
+.lv-stage.scene-beach{background:linear-gradient(180deg,#aee3ff,#e8fbff 55%,#ffe6a3 55.2%)}
+.lv-stage.scene-city{background:linear-gradient(180deg,#d9ccff,#f1ecff 62%,#b9a8e8 62.2%)}
+.lv-stage.scene-train{background:linear-gradient(180deg,#c2e8ff,#eef9ff 60%,#9fc7e8 60.2%)}
+.lv-stage.scene-rain{background:linear-gradient(180deg,#8fb6d9,#cfe3f2 62%,#7fa8c9 62.2%)}
+.lv-stage.scene-house{background:linear-gradient(180deg,#ffd9b8,#fff0dd 60%,#a8d89a 60.2%)}
+.lv-stage.scene-library{background:linear-gradient(180deg,#e8d5b5,#f7ecd7 62%,#c9a06c 62.2%)}
+.lv-stage.scene-home{background:linear-gradient(180deg,#ffd6e8,#fff0f6 62%,#e8a8c8 62.2%)}
+.lv-stage.scene-camera{background:linear-gradient(180deg,#c7f0e8,#ecfff9 62%,#8fd0c2 62.2%)}
+.lv-sun{position:absolute;top:22px;right:28px;width:52px;height:52px;border-radius:50%;
+  background:#ffd93b;box-shadow:0 0 0 12px rgba(255,217,59,.35);animation:bob 4s ease-in-out infinite}
+.lv-cloud{position:absolute;width:92px;height:28px;border-radius:99px;background:rgba(255,255,255,.92);
+  animation:lvDrift 14s ease-in-out infinite alternate}
+.lv-cloud.c1{top:34px;left:6%}.lv-cloud.c2{top:74px;left:52%;width:70px;animation-delay:-6s}
+@keyframes lvDrift{from{transform:translateX(0)}to{transform:translateX(38px)}}
+.lv-prop{position:absolute;right:16px;bottom:52px;color:rgba(11,42,91,.20)}
+.lv-prop svg{width:104px;height:104px}
+.lv-bubble{position:absolute;top:18px;left:18px;right:110px;max-width:520px;background:#fff;color:#12315e;
+  border:2px solid #d7e7fb;border-radius:18px;padding:13px 16px;font-weight:800;line-height:1.45;
+  box-shadow:0 8px 22px rgba(11,42,91,.16);min-height:76px}
+.lv-bubble .lv-who{font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#6d28d9;margin-bottom:3px}
+.lv-bubble .lv-caption{font-size:1.12rem}
+.lv-bubble .lv-caption-pt{color:#5b7296;font-size:.95rem;margin-top:5px}
+.lv-actors{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:space-between;
+  padding:0 clamp(22px,9vw,84px)}
+.lv-actor{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:900;color:#0b2a5b;
+  opacity:.72;transition:opacity .25s,transform .25s}
+.lv-actor .lv-face{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  font-family:"Baloo 2",sans-serif;font-size:1.5rem;font-weight:800;border:3px solid #fff;
+  box-shadow:0 6px 16px rgba(11,42,91,.25)}
+.lv-actor.mia .lv-face{background:linear-gradient(140deg,#ec4899,#be185d)}
+.lv-actor.leo .lv-face{background:linear-gradient(140deg,#00a8e8,#1769ff)}
+.lv-actor.speaking{opacity:1;transform:translateY(-7px)}
+.lv-actor.speaking .lv-face{animation:bob .55s ease-in-out infinite}
+.lv-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.lv-controls .btn{flex:1 1 150px}
+.lv-steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.lv-steps .tool-btn[aria-pressed="true"]{background:#6d28d9;color:#fff;border-color:#6d28d9;box-shadow:0 3px 0 #4c1d95}
+.lv-steps .tool-btn[disabled]{opacity:.45}
+.lv-line-dots{display:flex;gap:7px;justify-content:center;margin-top:14px}
+.lv-line-dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.lv-line-dots i.on{background:#8b5cf6}
+.lv-q{font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(1.3rem,4vw,1.7rem);font-weight:800;
+  line-height:1.3;color:var(--navy);overflow-wrap:break-word}
+.lv-note{color:var(--muted);font-weight:700;line-height:1.55;font-size:.93rem}
+.lv-feedback{margin-top:16px}
+@media (max-width:560px){
+  .lv-wrap{padding-top:14px}.lv-panel{padding:18px 16px}
+  .lv-stage{min-height:330px}
+  .lv-bubble{right:18px;top:14px;left:14px}
+  .lv-sun{width:38px;height:38px;top:auto;bottom:118px;right:16px}
+  .lv-prop svg{width:72px;height:72px}
+  .lv-actor .lv-face{width:56px;height:56px}
+  .lv-controls .btn{flex:1 1 100%}
+  .lv-steps{display:grid;grid-template-columns:1fr}
+  .lv-steps .tool-btn{justify-content:center}
+}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{padding:22px}
 .panel h3{font-size:1.15rem;margin-bottom:13px;display:flex;align-items:center;gap:8px}
@@ -679,7 +750,8 @@ footer.site a{color:var(--blue);font-weight:900}
 <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 4h8A1.5 1.5 0 0 1 14.5 5.5V6"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
-<symbol id="i-grad" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5M21.5 9.5V15"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></symbol>
+  <symbol id="i-grad" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5M21.5 9.5V15"/></symbol>
 </defs>
 </svg>
 
@@ -869,6 +941,7 @@ footer.site a{color:var(--blue);font-weight:900}
     <div id="review-slot"></div>
     <div id="ranking-slot"></div>
     <div id="shadowing-slot"></div>
+    <div id="listening-slot"></div>
 
     <h3 class="section-title">Escolha um tema e comece a falar
       <span class="sub">10 trocas por sessão · responda com a voz</span></h3>
@@ -1123,6 +1196,28 @@ footer.site a{color:var(--blue);font-weight:900}
     </div>
   </section>
 
+  <!-- ================= LISTENING COM VÍDEO CURTO ================= -->
+  <section id="screen-listening" class="hidden">
+    <div class="lv-wrap">
+      <div class="preview-banner hidden" id="lv-preview-banner">Pré-visualização do professor — este listening não entra no XP do aluno.</div>
+      <div class="conv-top">
+        <h2>Listening com vídeo curto</h2>
+        <span class="badge green" id="lv-level-badge">A1</span>
+        <span style="margin-left:auto">
+          <button type="button" class="tool-btn" id="lv-exit"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg> Sair</button>
+        </span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progresso do listening" id="lv-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="lv-progress-fill"></div>
+      </div>
+      <div class="progress-label">
+        <span id="lv-progress-text">Cena</span>
+        <span class="xp-now" id="lv-progress-xp">★ 0 XP neste listening</span>
+      </div>
+      <div id="listening-root" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- ================= SUMMARY ================= -->
   <section id="screen-summary" class="hidden">
     <div class="summary-wrap">
@@ -1243,6 +1338,7 @@ var THEMES = [
 var THEME_LABEL = {};
 THEMES.forEach(function(t){ THEME_LABEL[t[0]] = t[1]; });
 THEME_LABEL["review"] = "Revisão inteligente";
+THEME_LABEL["listening-video"] = "Listening com vídeo curto";
 
 /* Perguntas: [nível, pergunta, tradução, dica, gramática exigida]
    A tutora só faz a pergunta se TODA a gramática exigida estiver marcada. */
@@ -7861,7 +7957,7 @@ function toast(msg){
 }
 
 /* ================= Navegação ================= */
-var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","shadowing","summary"];
+var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","shadowing","listening","summary"];
 function show(screen){
   SCREENS.forEach(function(s){ $("screen-"+s).classList.toggle("hidden", s!==screen); });
   window.scrollTo({top:0,behavior:"smooth"});
@@ -7888,6 +7984,7 @@ function renderHeader(){
 function goHome(){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
+  if(typeof stopListeningVideo === "function") stopListeningVideo();
   if(previewStudentId){ previewStudentId = null; previewSoundOn = null; renderTeacher(); show("teacher-home"); return; }
   if(DB.session && DB.session.role==="teacher"){
     renderTeacher(); show("teacher-home");
@@ -7902,6 +7999,7 @@ $("brand-btn").addEventListener("click", goHome);
 $("logout-btn").addEventListener("click", function(){
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
+  if(typeof stopListeningVideo === "function") stopListeningVideo();
   /* no preview, o botão do topo volta ao painel do professor —
      não encerra a sessão dele (é o que o aviso do preview promete) */
   if(previewStudentId){
@@ -10309,6 +10407,7 @@ function renderStudentHome(){
   renderReviewCard(s);
   renderRankingCard(s);
   renderShadowingCard(s);
+  renderListeningCard(s);
 
   var grid = $("theme-grid"); grid.innerHTML = "";
   var surprise = document.createElement("button");
@@ -13005,6 +13104,661 @@ function exitShadowing(){
 $("shadow-exit").addEventListener("click", exitShadowing);
 </script>
 <script>
+/* ================= Listening com vídeo curto =================
+   SEM material de terceiros: roteiro original English Flow, cena
+   animada desenhada aqui (CSS/SVG) e voz TTS do próprio site.
+   Nada de YouTube, filme, série ou áudio de fora — por isso não há
+   trecho protegido para cair em copyright. Legenda progressiva:
+   1) ouvir sem ler, 2) legenda em inglês, 3) tradução; depois
+   perguntas de compreensão respondidas em frase completa, com a
+   MESMA correção da conversa (analyzeAnswer) + comparação palavra
+   a palavra com a frase-modelo. A cena só abre se TODA a gramática
+   dela estiver liberada no perfil; o nível cede quando o professor
+   marcou a estrutura de propósito, a gramática nunca. */
+function LV(lvl, grammar, scene, iconName, titleEn, titlePt, lines, questions){
+  return {lvl:lvl, req:grammar.split(","), scene:scene, icon:iconName,
+    titleEn:titleEn, titlePt:titlePt,
+    lines:lines.map(function(l){ return {who:l[0], en:l[1], pt:l[2]}; }),
+    questions:questions.map(function(q){
+      return {q:q[0], pt:q[1], hint:q[2], model:q[3], keys:q[4]};
+    })};
+}
+var LISTENING_SCENES = [
+  LV(1,"tobe,presentSimple,prepositions,questionWords","cafe","i-food",
+    "Morning at the Café","Manhã no café",
+    [["Mia","Hi, Leo! Are you hungry?","Oi, Leo! Você está com fome?"],
+     ["Leo","Yes, I am hungry. I want a big sandwich.","Sim, estou com fome. Quero um sanduíche grande."],
+     ["Mia","Do you drink coffee in the morning?","Você toma café de manhã?"],
+     ["Leo","No, I drink orange juice at breakfast.","Não, eu tomo suco de laranja no café da manhã."]],
+    [["Is Leo hungry?","Leo está com fome?","Yes, Leo is…","Yes, Leo is hungry.","hungry"],
+     ["What does Leo want?","O que Leo quer?","He wants a…","He wants a big sandwich.","sandwich"],
+     ["What does Leo drink at breakfast?","O que Leo toma no café da manhã?","He drinks…","He drinks orange juice at breakfast.","juice"]]),
+  LV(1,"tobe,thereis,prepositions","park","i-sun",
+    "The Park Near My House","O parque perto da minha casa",
+    [["Mia","There is a big park near my house.","Há um parque grande perto da minha casa."],
+     ["Leo","Are there trees in the park?","Há árvores no parque?"],
+     ["Mia","Yes, there are many trees and a small lake.","Sim, há muitas árvores e um lago pequeno."],
+     ["Leo","The park is beautiful and quiet.","O parque é bonito e tranquilo."]],
+    [["Where is the park?","Onde fica o parque?","The park is near…","The park is near Mia's house.","park;house"],
+     ["Are there trees in the park?","Há árvores no parque?","Yes, there are…","Yes, there are many trees in the park.","trees|tree"],
+     ["Is the park noisy or quiet?","O parque é barulhento ou tranquilo?","The park is…","The park is quiet.","quiet"]]),
+  LV(2,"pastSimple,prepositions,questionWords","beach","i-sun",
+    "Yesterday at the Beach","Ontem na praia",
+    [["Leo","Yesterday, I went to the beach with my sister.","Ontem, fui à praia com a minha irmã."],
+     ["Mia","Did you swim in the sea?","Você nadou no mar?"],
+     ["Leo","Yes, we swam for an hour.","Sim, nadamos por uma hora."],
+     ["Leo","After that, we ate sandwiches near the water.","Depois disso, comemos sanduíches perto da água."]],
+    [["Where did Leo go yesterday?","Onde Leo foi ontem?","Leo went to…","Leo went to the beach yesterday.","beach"],
+     ["Who went to the beach with Leo?","Quem foi à praia com Leo?","His sister went…","His sister went to the beach with Leo.","sister"],
+     ["What did they eat?","O que eles comeram?","They ate…","They ate sandwiches near the water.","sandwiches|sandwich"]]),
+  LV(2,"tobe,futureGoing,comparatives,questionWords","city","i-home",
+    "Weekend Plans","Planos de fim de semana",
+    [["Mia","I am going to visit my cousin on Saturday.","Vou visitar minha prima no sábado."],
+     ["Leo","Is her city bigger than your city?","A cidade dela é maior que a sua?"],
+     ["Mia","Yes, it is bigger and busier.","Sim, é maior e mais movimentada."],
+     ["Leo","I am going to rest at home this weekend.","Vou descansar em casa neste fim de semana."]],
+    [["What is Mia going to do on Saturday?","O que Mia vai fazer no sábado?","Mia is going to…","Mia is going to visit her cousin on Saturday.","visit;cousin"],
+     ["Which city is bigger?","Qual cidade é maior?","Her cousin's city is…","Her cousin's city is bigger.","bigger"],
+     ["What is Leo going to do this weekend?","O que Leo vai fazer neste fim de semana?","Leo is going to…","Leo is going to rest at home this weekend.","rest;home"]]),
+  LV(3,"presentPerfect,prepositions,questionWords","train","i-plane",
+    "Trips and Experiences","Viagens e experiências",
+    [["Mia","Have you ever traveled by train?","Você já viajou de trem?"],
+     ["Leo","Yes, I have traveled by train twice.","Sim, já viajei de trem duas vezes."],
+     ["Mia","I have never visited the mountains.","Eu nunca visitei as montanhas."],
+     ["Leo","I have lived near the sea for five years.","Moro perto do mar há cinco anos."]],
+    [["How many times has Leo traveled by train?","Quantas vezes Leo viajou de trem?","Leo has traveled by train…","Leo has traveled by train twice.","twice|two"],
+     ["Has Mia visited the mountains?","Mia já visitou as montanhas?","No, Mia has never…","No, Mia has never visited the mountains.","never;mountains|mountain"],
+     ["How long has Leo lived near the sea?","Há quanto tempo Leo mora perto do mar?","He has lived near the sea for…","He has lived near the sea for five years.","five|5;years|year"]]),
+  LV(3,"pastContinuous,pastSimple,questionWords","rain","i-clock",
+    "A Rainy Night","Uma noite de chuva",
+    [["Mia","At seven last night, I was cooking dinner.","Às sete ontem à noite, eu estava cozinhando o jantar."],
+     ["Leo","I was studying when the rain started.","Eu estava estudando quando a chuva começou."],
+     ["Mia","The lights went out for ten minutes.","As luzes apagaram por dez minutos."],
+     ["Leo","Then we ate dinner by candlelight.","Então jantamos à luz de velas."]],
+    [["What was Mia doing at seven?","O que Mia estava fazendo às sete?","Mia was…","Mia was cooking dinner at seven.","cooking;dinner"],
+     ["What was Leo doing when the rain started?","O que Leo estava fazendo quando a chuva começou?","Leo was…","Leo was studying when the rain started.","studying"],
+     ["How long were the lights out?","Por quanto tempo as luzes ficaram apagadas?","The lights were out for…","The lights were out for ten minutes.","ten|10;minutes|minute"]]),
+  LV(4,"secondConditional,modals,questionWords","house","i-home",
+    "A House Near the Beach","Uma casa perto da praia",
+    [["Mia","If I had a small house near the beach, I would walk there every morning.","Se eu tivesse uma casinha perto da praia, caminharia até lá toda manhã."],
+     ["Leo","I would invite my friends every weekend.","Eu convidaria meus amigos todo fim de semana."],
+     ["Mia","But I should save money first.","Mas eu deveria guardar dinheiro primeiro."],
+     ["Leo","If we saved together, we could travel next year.","Se guardássemos juntos, poderíamos viajar no ano que vem."]],
+    [["What house would Mia like?","Que casa Mia gostaria de ter?","Mia would like a small house…","Mia would like a small house near the beach.","house;beach"],
+     ["What would Leo do every weekend?","O que Leo faria todo fim de semana?","He would…","He would invite his friends every weekend.","invite;friends|friend"],
+     ["What should Mia do first?","O que Mia deveria fazer primeiro?","Mia should…","Mia should save money first.","save;money"]]),
+  LV(4,"passive,phrasal,prepositions,questionWords","library","i-book",
+    "The Old Library","A biblioteca antiga",
+    [["Leo","This library was built fifty years ago.","Esta biblioteca foi construída há cinquenta anos."],
+     ["Mia","The books are cleaned and organized every week.","Os livros são limpos e organizados toda semana."],
+     ["Leo","I usually get up early and come here to study.","Geralmente acordo cedo e venho aqui para estudar."],
+     ["Mia","The doors are opened at eight in the morning.","As portas são abertas às oito da manhã."]],
+    [["When was the library built?","Quando a biblioteca foi construída?","The library was built…","The library was built fifty years ago.","fifty|50;years|year"],
+     ["What is done to the books every week?","O que é feito com os livros toda semana?","The books are…","The books are cleaned and organized every week.","cleaned;organized"],
+     ["What time are the doors opened?","A que horas as portas são abertas?","The doors are opened at…","The doors are opened at eight in the morning.","eight|8"]]),
+  LV(5,"reported,pastSimple,questionWords","home","i-home",
+    "Ana's Message","A mensagem da Ana",
+    [["Mia","Ana told me that she was moving to a new apartment.","A Ana me disse que estava se mudando para um apartamento novo."],
+     ["Leo","Did she say when she would arrive?","Ela disse quando chegaria?"],
+     ["Mia","She said that she would arrive on Friday.","Ela disse que chegaria na sexta-feira."],
+     ["Leo","She asked us to help her with the boxes.","Ela nos pediu para ajudá-la com as caixas."]],
+    [["What did Ana tell Mia?","O que Ana disse para Mia?","Ana told Mia that…","Ana told Mia that she was moving to a new apartment.","moving;apartment"],
+     ["When did Ana say she would arrive?","Quando Ana disse que chegaria?","She said that she would arrive on…","She said that she would arrive on Friday.","friday"],
+     ["What did Ana ask them to do?","O que Ana pediu para eles fazerem?","She asked them to…","She asked them to help her with the boxes.","help;boxes|box"]]),
+  LV(5,"gerund,modals,phrasal,firstConditional,questionWords","camera","i-star",
+    "A New Hobby","Um hobby novo",
+    [["Leo","I would like to take up photography this year.","Eu gostaria de começar a fotografar este ano."],
+     ["Mia","You should practice a little every day.","Você deveria praticar um pouquinho todos os dias."],
+     ["Leo","I enjoy taking pictures of people and streets.","Gosto de tirar fotos de pessoas e ruas."],
+     ["Mia","If you keep practicing, you will improve quickly.","Se você continuar praticando, vai melhorar rápido."]],
+    [["What would Leo like to take up?","O que Leo gostaria de começar?","Leo would like to take up…","Leo would like to take up photography.","photography"],
+     ["What does Mia say he should do?","O que Mia diz que ele deveria fazer?","Mia says he should…","Mia says he should practice a little every day.","practice;day|daily"],
+     ["What does Leo enjoy taking pictures of?","Do que Leo gosta de tirar fotos?","He enjoys taking pictures of…","He enjoys taking pictures of people and streets.","people;streets|street"]])
+];
+var lv = null;
+
+function listeningPool(student){
+  var lvlNum = LEVELS.indexOf(student.level) + 1;
+  var grammar = student.grammar || [];
+  var allowed = grammar.length ? grammar : ["tobe"];
+  function grammarOK(scene){
+    return scene.req.every(function(g){ return allowed.indexOf(g) >= 0; });
+  }
+  var pool = LISTENING_SCENES.filter(function(sc){
+    return grammarOK(sc) && sc.lvl <= lvlNum;
+  });
+  if(!pool.length){
+    /* gramática marcada de propósito pelo professor, mesmo acima do
+       nível: o nível cede, a gramática nunca */
+    pool = LISTENING_SCENES.filter(grammarOK);
+  }
+  return pool;
+}
+function pickListeningScene(student, avoid){
+  var pool = listeningPool(student);
+  if(!pool.length) return null;
+  var lvlNum = LEVELS.indexOf(student.level) + 1;
+  var fresh = pool.filter(function(sc){ return sc !== avoid; });
+  var from = fresh.length ? fresh : pool;
+  /* prefere a cena mais perto do nível do aluno */
+  var best = Math.max.apply(null, from.map(function(sc){
+    return Math.min(sc.lvl, lvlNum);
+  }));
+  var top = from.filter(function(sc){ return Math.min(sc.lvl, lvlNum) === best; });
+  return top[Math.floor(Math.random() * top.length)];
+}
+function renderListeningCard(s){
+  var slot = $("listening-slot");
+  if(!slot || !s) return;
+  var pool = listeningPool(s);
+  var lvlNum = LEVELS.indexOf(s.level) + 1;
+  var aboveLevel = pool.some(function(sc){ return sc.lvl > lvlNum; });
+  var sub = pool.length
+    ? "Cena curta <b>original do English Flow</b> — roteiro próprio, animação da casa e voz da Flow. " +
+      "Ouça sem ler, depois abra a legenda em inglês e a tradução, e responda às perguntas. " +
+      "<b>" + pool.length + (pool.length === 1 ? " cena liberada" : " cenas liberadas") + "</b> " +
+      (aboveLevel
+        ? "só com a gramática marcada (alguma estrutura pode estar acima do seu nível atual, " + esc(s.level) + ")."
+        : "do seu nível (" + esc(s.level) + "), só com a gramática liberada.")
+    : "Ainda não há cena com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.";
+  slot.innerHTML = '<div class="card lv-card">' +
+    '<span class="r-ic">' + icon("i-film","lg") + "</span>" +
+    '<div class="r-main"><h3>Listening com vídeo curto <span class="chip">' + icon("i-volume","sm") +
+      " ouvir · legenda · perguntas</span></h3>" +
+    '<p class="r-sub">' + sub + "</p></div>" +
+    (pool.length
+      ? '<button class="btn btn-primary" id="lv-start-btn">' + icon("i-play","sm") + " Assistir à cena</button>"
+      : "") +
+    "</div>";
+  var b = $("lv-start-btn");
+  if(b) b.addEventListener("click", function(){ startListeningVideo(null); });
+}
+function lvProgress(){
+  if(!lv) return;
+  var totalQ = lv.scene.questions.length;
+  var done = lv.phase === "done" ? totalQ
+    : lv.phase === "questions" ? lv.qIdx + (lv.feedback ? 1 : 0) : 0;
+  var pct = lv.phase === "watch"
+    ? Math.round(100 * (lv.lineIdx + 1) / lv.scene.lines.length / 2)
+    : 50 + Math.round(50 * done / totalQ);
+  if(lv.phase === "done") pct = 100;
+  $("lv-progress-fill").style.width = pct + "%";
+  $("lv-progress-bar").setAttribute("aria-valuenow", pct);
+  $("lv-progress-text").textContent = lv.phase === "done" ? "Listening completo!"
+    : lv.phase === "questions"
+      ? "Pergunta " + (lv.qIdx + 1) + " de " + totalQ
+      : "Cena · fala " + (lv.lineIdx + 1) + " de " + lv.scene.lines.length;
+  $("lv-progress-xp").textContent = "★ " + lv.xp + " XP neste listening";
+}
+function stopListeningVideo(){
+  if(!lv) return;
+  lv.playToken++;
+  lv.playing = false;
+  lv = null;
+}
+function startListeningVideo(avoid){
+  var s = currentStudent(); if(!s) return;
+  var scene = pickListeningScene(s, avoid);
+  if(!scene){
+    toast("Ainda não há cena de listening com a gramática marcada no seu perfil.");
+    return;
+  }
+  stopListening(); stopSpeaking(); clearConvTimers();
+  if(typeof stopShadowing === "function") stopShadowing();
+  var soundOn = effectiveSoundOn(s) && ("speechSynthesis" in window);
+  lv = {
+    scene: scene, phase: "watch", lineIdx: 0,
+    caption: soundOn ? 0 : 1, maxCaption: soundOn ? 0 : 1,
+    qIdx: 0, xp: 0, answers: 0, correct: 0, attempted: {},
+    feedback: null, hintShown: false, playing: false, playToken: 0,
+    replays: 0, recorded: false, corrected: []
+  };
+  $("lv-level-badge").textContent = s.level;
+  $("lv-preview-banner").classList.toggle("hidden", !isPreview());
+  show("listening");
+  renderListeningVideo();
+  if(soundOn) lvPlayFrom(0, false);
+}
+function lvSpeakLine(idx, slow, chain){
+  if(!lv) return;
+  var s = currentStudent(); if(!s) return;
+  var line = lv.scene.lines[idx];
+  if(!line){ lv.playing = false; renderListeningVideo(); return; }
+  lv.lineIdx = idx;
+  var token = ++lv.playToken;
+  lv.playing = true;
+  renderListeningVideo();
+  var rate = tutorRate(s) * (slow ? 0.68 : 1);
+  speakText(line.en, Math.max(0.45, rate), true, function(){
+    if(!lv || lv.playToken !== token) return;
+    if(chain && idx + 1 < lv.scene.lines.length){
+      setTimeout(function(){
+        if(lv && lv.playToken === token && lv.playing) lvSpeakLine(idx + 1, slow, true);
+      }, 420);
+    } else {
+      lv.playing = false;
+      renderListeningVideo();
+    }
+  });
+}
+function lvPlayFrom(idx, slow){
+  if(!lv) return;
+  if(idx > 0 || lv.phase !== "watch") lv.replays++;
+  lvSpeakLine(idx, slow, true);
+}
+function lvStageHTML(){
+  var sc = lv.scene, line = sc.lines[lv.lineIdx];
+  var caption;
+  if(lv.caption === 0){
+    caption = '<div class="lv-caption">Ouça a cena sem ler…</div>' +
+      '<div class="lv-caption-pt">A legenda abre no botão abaixo, quando você quiser conferir.</div>';
+  } else {
+    caption = '<div class="lv-caption">' + esc(line.en) + "</div>" +
+      (lv.caption >= 2 ? '<div class="lv-caption-pt">' + esc(line.pt) + "</div>" : "");
+  }
+  function actor(name, cls, initial){
+    return '<div class="lv-actor ' + cls + (line.who === name ? " speaking" : "") + '">' +
+      '<span class="lv-face" aria-hidden="true">' + initial + "</span><span>" + name + "</span></div>";
+  }
+  return '<div class="lv-stage scene-' + esc(sc.scene) + '" role="img" ' +
+    'aria-label="Cena animada original: ' + esc(sc.titlePt) + '">' +
+    '<span class="lv-sun" aria-hidden="true"></span>' +
+    '<span class="lv-cloud c1" aria-hidden="true"></span>' +
+    '<span class="lv-cloud c2" aria-hidden="true"></span>' +
+    '<span class="lv-prop" aria-hidden="true">' + icon(sc.icon) + "</span>" +
+    '<div class="lv-bubble" aria-live="polite"><div class="lv-who">' +
+      esc(line.who) + " · " + esc(sc.titleEn) + "</div>" + caption + "</div>" +
+    '<div class="lv-actors">' + actor("Mia","mia","M") + actor("Leo","leo","L") + "</div>" +
+    "</div>" +
+    '<div class="lv-line-dots" aria-hidden="true">' +
+      sc.lines.map(function(_, i){
+        return '<i class="' + (i === lv.lineIdx ? "on" : "") + '"></i>';
+      }).join("") + "</div>";
+}
+function lvCaptionStepsHTML(){
+  var steps = [
+    [0, "i-volume", "1 · Ouvir sem legenda"],
+    [1, "i-eye", "2 · Legenda em inglês"],
+    [2, "i-lang", "3 · Tradução"]
+  ];
+  return '<div class="lv-steps" role="group" aria-label="Legenda progressiva">' +
+    steps.map(function(st){
+      var locked = st[0] > lv.maxCaption + 1;
+      return '<button type="button" class="tool-btn" data-lv-caption="' + st[0] + '" ' +
+        'aria-pressed="' + (lv.caption === st[0]) + '"' + (locked ? " disabled" : "") + ">" +
+        icon(st[1],"sm") + " " + st[2] + "</button>";
+    }).join("") + "</div>";
+}
+function lvWatchHTML(){
+  var last = lv.lineIdx >= lv.scene.lines.length - 1;
+  return '<div class="shadow-step">Assista e ouça · cena original English Flow</div>' +
+    lvStageHTML() + lvCaptionStepsHTML() +
+    '<div class="lv-controls">' +
+    '<button type="button" class="btn btn-primary" id="lv-play">' + icon("i-play","sm") +
+      (lv.playing ? " Tocando a cena…" : " Tocar a cena") + "</button>" +
+    '<button type="button" class="btn btn-ghost" id="lv-play-slow">' + icon("i-volume","sm") +
+      " Tocar devagar</button>" +
+    '<button type="button" class="btn btn-ghost" id="lv-line-again">' + icon("i-refresh","sm") +
+      " Repetir esta fala</button>" +
+    "</div>" +
+    '<div class="lv-controls">' +
+    '<button type="button" class="btn btn-ghost" id="lv-prev"' +
+      (lv.lineIdx === 0 ? " disabled" : "") + ">" + icon("i-back","sm") + " Fala anterior</button>" +
+    '<button type="button" class="btn btn-ghost" id="lv-next-line"' +
+      (last ? " disabled" : "") + ">Próxima fala " + icon("i-arrow","sm") + "</button>" +
+    '<button type="button" class="btn btn-green" id="lv-to-questions">' + icon("i-check","sm") +
+      " Ir para as perguntas</button>" +
+    "</div>" +
+    '<p class="lv-note" style="margin-top:14px">Estruturas da cena: <b>' +
+      lv.scene.req.map(function(g){ return esc(GRAMMAR_LABEL[g] || g); }).join(" · ") +
+      "</b>. Quanto menos legenda você abrir antes das perguntas, mais XP cada acerto vale.</p>";
+}
+function lvXpFor(full){
+  /* mesma ideia da conversa: só ouvindo vale mais que com tradução */
+  if(full) return lv.maxCaption === 0 ? 5 : lv.maxCaption === 1 ? 4 : 3;
+  return lv.maxCaption === 0 ? 3 : 2;
+}
+function lvQuestionHTML(){
+  var sc = lv.scene, q = sc.questions[lv.qIdx];
+  var html = '<div class="shadow-step">Pergunta ' + (lv.qIdx + 1) + " de " +
+    sc.questions.length + " · responda em frase completa</div>" +
+    lvStageHTML() + lvCaptionStepsHTML() +
+    '<p class="lv-q" style="margin-top:18px">' + esc(q.q) + "</p>";
+  if(lv.hintShown){
+    html += '<div class="shadow-meaning"><div class="r-label">Tradução e dica</div>' +
+      esc(q.pt) + "<br>Comece assim: <b>" + esc(q.hint) + "</b></div>";
+  }
+  if(!lv.feedback){
+    html += '<form class="shadow-type" id="lv-answer-form">' +
+      '<input class="input" id="lv-answer-input" type="text" autocomplete="off" ' +
+      'autocapitalize="sentences" placeholder="Sua resposta em inglês, frase completa…" ' +
+      'aria-label="Sua resposta em inglês">' +
+      '<button class="btn btn-primary" type="submit">Responder ' + icon("i-arrow","sm") +
+      "</button></form>" +
+      '<div class="lv-controls">' +
+      '<button type="button" class="btn btn-ghost" id="lv-hear-q">' + icon("i-volume","sm") +
+        " Ouvir a pergunta</button>" +
+      '<button type="button" class="btn btn-ghost" id="lv-rewatch">' + icon("i-play","sm") +
+        " Rever a cena</button>" +
+      (lv.hintShown ? "" :
+        '<button type="button" class="btn btn-ghost" id="lv-hint">' + icon("i-bulb","sm") +
+        " Dica</button>") +
+      "</div>" +
+      '<p class="lv-note" style="margin-top:12px">Vale até <b>★ ' + lvXpFor(true) +
+      " XP</b> nesta pergunta" +
+      (lv.maxCaption === 0 ? " — você ouviu sem legenda, XP cheio!"
+        : lv.maxCaption === 1 ? " (legenda em inglês aberta)."
+        : " (tradução aberta).") +
+      " Tentar de novo depois da correção não tira XP.</p>";
+  } else {
+    html += lvFeedbackHTML(q);
+  }
+  return html;
+}
+function lvWordsHTML(cmp){
+  return '<div class="shadow-words">' + cmp.target.map(function(w, i){
+    var hit = !!cmp.matchedTarget[i];
+    return '<span class="shadow-word ' + (hit ? "heard" : "missed") + '">' +
+      icon(hit ? "i-check" : "i-eye", "sm") + esc(w) + "</span>";
+  }).join("") + "</div>" +
+  '<div class="shadow-legend"><span>✓ palavra da frase-modelo na sua resposta</span>' +
+  "<span>◌ palavra do modelo para conferir</span></div>" +
+  (cmp.extra.length
+    ? '<p class="lv-note" style="margin-top:10px">Palavras a mais na sua resposta: ' +
+      cmp.extra.map(function(w){
+        return '<span class="shadow-word extra">' + esc(w) + "</span>";
+      }).join(" ") + "</p>"
+    : "");
+}
+function lvFeedbackHTML(q){
+  var f = lv.feedback;
+  var last = lv.qIdx >= lv.scene.questions.length - 1;
+  var title = f.full ? icon("i-check") + " " + f.praise + " +" + f.xp + " XP"
+    : f.contentOk ? icon("i-edit") + " Você entendeu a cena! Vamos corrigir a frase" +
+        (f.xp ? " · +" + f.xp + " XP" : "")
+    : icon("i-refresh") + " Quase! Olha a frase-modelo" + (f.xp ? " · +" + f.xp + " XP de esforço" : "");
+  var html = '<div class="feedback ' + (f.full ? "good" : "fix") + ' lv-feedback">' +
+    "<h3>" + title + "</h3>" +
+    '<p class="said-line"><span class="tag tag-you">Você respondeu</span>' +
+      '<span class="' + (f.full ? "right" : "wrong") + '">' + esc(f.result.said) + "</span></p>" +
+    '<p class="said-line"><span class="tag tag-right">Frase-modelo</span>' +
+      '<span class="right">' + esc(q.model) + "</span></p>" +
+    lvWordsHTML(f.comparison);
+  if(!f.contentOk){
+    html += '<p class="explain">' + icon("i-bulb","sm") +
+      " <b>Na cena:</b> " + esc(q.pt) + " A resposta certa fala de <b>" +
+      esc(f.missing.join(", ")) + "</b> — rever a cena ajuda.</p>";
+  }
+  /* a frase-modelo exibida é sempre a do roteiro; explicações do
+     motor que falem de lacuna/padrão da conversa não entram aqui */
+  f.result.errors.filter(function(e){
+    return !/___|não responde à pergunta|Isso é a pergunta/.test(e.explain);
+  }).slice(0, 4).forEach(function(e){
+    html += '<p class="explain">' + icon("i-bulb","sm") + " " + e.explain + "</p>";
+  });
+  if(f.full){
+    html += '<p class="explain">Resposta certa e frase certinha — palavra por palavra.</p>';
+  }
+  html += '<div class="feedback-actions">' +
+    '<button type="button" class="btn btn-primary btn-sm" id="lv-hear-model">' +
+      icon("i-volume","sm") + " Ouvir a frase-modelo</button>" +
+    '<button type="button" class="btn btn-ghost btn-sm" id="lv-retry">' +
+      icon("i-refresh","sm") + " Tentar de novo (sem perder XP)</button>" +
+    '<button type="button" class="btn btn-green btn-sm" id="lv-next-q">' +
+      (last ? "Concluir" : "Próxima pergunta") + " " + icon("i-arrow","sm") + "</button>" +
+    "</div></div>";
+  return html;
+}
+function lvKeysCheck(q, text){
+  var tokens = shadowTokens(text);
+  var missing = [];
+  q.keys.split(";").forEach(function(group){
+    var alts = group.split("|");
+    var hit = alts.some(function(a){ return tokens.indexOf(a) >= 0; });
+    if(!hit) missing.push(alts[0]);
+  });
+  return {ok: missing.length === 0, missing: missing};
+}
+function lvMissingBeGuard(q, text){
+  /* Trava do listening: o motor geral nem sempre pega o to be
+     faltando com nome próprio ("Mia going to visit…"). Ancorado na
+     frase-modelo: se o modelo tem be + -ing/particípio e a resposta
+     usa essa palavra sem be antes, é erro — nunca acerto cheio. */
+  var errors = [];
+  var clean = " " + normalizeApostrophes(String(text || "")).toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ") + " ";
+  var re = /\b(am|is|are|was|were) (\w+ing|built|cleaned|organized|opened)\b/gi, m;
+  while((m = re.exec(q.model)) !== null){
+    var word = m[2].toLowerCase();
+    var withBe = new RegExp("\\b(am|is|are|was|were|isn't|aren't|wasn't|weren't|i'm|she's|he's|it's|we're|they're|you're)" +
+      "( (not|never|always|usually|really|still|just|also|probably))? " + word + "\\b");
+    var bare = new RegExp("\\b" + word + "\\b");
+    if(bare.test(clean) && !withBe.test(clean)){
+      errors.push({cat:"missingVerb",
+        explain:"Faltou o verbo <b>to be</b> antes de <b>" + word +
+          "</b>: <b>" + m[1].toLowerCase() + " " + word + "</b>."});
+    }
+  }
+  if(/\b(i|you|he|she|it|we|they|mia|leo|ana|park|library|city) (hungry|quiet|bigger|busier)\b/.test(clean)){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o verbo <b>to be</b> antes do adjetivo: <b>is hungry</b>, <b>is quiet</b>, <b>is bigger</b>."});
+  }
+  if(/\b(i|you|he|she|it|we|they|mia|leo|ana) not (\w+ing|hungry|quiet)\b/.test(clean)){
+    errors.push({cat:"missingVerb",
+      explain:"Faltou o verbo <b>to be</b> antes do <b>not</b>: <b>is not going</b>, <b>is not hungry</b>."});
+  }
+  return errors;
+}
+function lvSubmitAnswer(text){
+  var s = currentStudent(); if(!s || !lv || lv.feedback) return;
+  var q = lv.scene.questions[lv.qIdx];
+  if(looksPortuguese(text)){
+    toast("Tenta em inglês, mesmo simples — comece assim: " + q.hint);
+    return;
+  }
+  var prompt = {lvl: lv.scene.lvl, q: q.q, pt: q.pt, hint: q.hint, req: lv.scene.req.slice()};
+  var result = analyzeAnswer(text, s, prompt, "typed");
+  var guardErrors = lvMissingBeGuard(q, text);
+  if(guardErrors.length){
+    guardErrors.forEach(function(e){
+      if(!result.errors.some(function(x){ return x.explain === e.explain; }))
+        result.errors.unshift(e);
+    });
+    result.isCorrect = false;
+  }
+  var keys = lvKeysCheck(q, text);
+  var contentOk = keys.ok;
+  var full = contentOk && result.isCorrect;
+  var firstTry = !lv.attempted[lv.qIdx];
+  var xp = 0;
+  if(firstTry){
+    lv.attempted[lv.qIdx] = true;
+    xp = full ? lvXpFor(true)
+      : contentOk ? lvXpFor(false)
+      : (result.effort !== false && shadowTokens(text).length >= 3 ? 1 : 0);
+    lv.xp += xp;
+    lv.answers++;
+    if(full) lv.correct++;
+    if(!isPreview()){
+      s.xp += xp;
+      s.totalAnswers++;
+      if(full) s.totalCorrect++;
+      s.lastPractice = Date.now();
+      var today = todayStr();
+      if(s.practiceDates.indexOf(today) < 0) s.practiceDates.push(today);
+      if(!result.isCorrect){
+        result.errors.forEach(function(e){
+          s.errorCounts[e.cat] = (s.errorCounts[e.cat] || 0) + 1;
+        });
+        recordReviewError(s, result, prompt, "listening-video");
+        if(typeof cloudRecordErrors === "function") cloudRecordErrors(s, result);
+      }
+      if(typeof checkAchievements === "function") checkAchievements(s);
+      persistStudent();
+    }
+    if(!result.isCorrect){
+      lv.corrected.push({said: result.said, corrected: q.model,
+        cat: result.errors.length ? result.errors[0].cat : ""});
+    }
+  }
+  lv.feedback = {
+    result: result, contentOk: contentOk, full: full, xp: xp,
+    missing: keys.missing,
+    comparison: shadowCompare(q.model, text),
+    praise: PRAISES[Math.floor(Math.random() * PRAISES.length)]
+  };
+  renderListeningVideo();
+  speakText(full ? lv.feedback.praise : "Almost! Listen: " + q.model, tutorRate(s));
+}
+function lvRecordHistory(){
+  var s = currentStudent();
+  if(!lv || lv.recorded || !s || !lv.answers || isPreview()) return;
+  lv.recorded = true;
+  s.history.push({
+    date: Date.now(), theme: "listening-video", xp: lv.xp,
+    answers: lv.answers, correct: lv.correct,
+    corrected: lv.corrected.slice(),
+    help: {listening: lv.maxCaption === 0 ? lv.answers : 0,
+           revealed: lv.maxCaption === 1 ? lv.answers : 0,
+           translated: lv.maxCaption >= 2 ? lv.answers : 0,
+           replays: lv.replays, helpRequests: 0}
+  });
+  persistStudent();
+  if(typeof cloudRecordSession === "function"){
+    cloudRecordSession(s, {theme: "listening-video", answers: lv.answers,
+      correct: lv.correct, xp: lv.xp,
+      helpStats: {listening: lv.maxCaption === 0 ? lv.answers : 0,
+        revealed: lv.maxCaption === 1 ? lv.answers : 0,
+        translated: lv.maxCaption >= 2 ? lv.answers : 0,
+        replays: lv.replays, helpRequests: 0}});
+  }
+}
+function renderListeningVideo(){
+  var root = $("listening-root");
+  if(!root || !lv) return;
+  lvProgress();
+  var s = currentStudent();
+  if(lv.phase === "done"){
+    root.innerHTML = '<div class="card lv-panel" style="text-align:center">' +
+      '<div class="shadow-step">Listening completo</div>' +
+      '<p class="shadow-phrase">Great listening!</p>' +
+      '<p class="lv-note" style="margin-top:12px">Você respondeu <b>' + lv.answers +
+      (lv.answers === 1 ? " pergunta" : " perguntas") + "</b>, acertou <b>" + lv.correct +
+      "</b> de primeira e ganhou <b>★ " + lv.xp + " XP</b> com a cena “" +
+      esc(lv.scene.titlePt) + "”.</p>" +
+      (lv.corrected.length
+        ? '<div class="review-list" style="margin-top:16px">' + lv.corrected.map(function(c){
+            return '<div class="review-item"><span class="r-text">' +
+              '<span class="r-wrong">' + esc(c.said) + "</span><br><b>" +
+              esc(c.corrected) + "</b></span></div>";
+          }).join("") + "</div>"
+        : "") +
+      '<div class="lv-controls">' +
+      '<button type="button" class="btn btn-green" id="lv-again">' + icon("i-refresh","sm") +
+        " Outra cena</button>" +
+      '<button type="button" class="btn btn-ghost" id="lv-home">Voltar</button></div></div>';
+    $("lv-again").addEventListener("click", function(){
+      var avoid = lv ? lv.scene : null;
+      lvRecordHistory();
+      startListeningVideo(avoid);
+    });
+    $("lv-home").addEventListener("click", exitListeningVideo);
+    return;
+  }
+  root.innerHTML = '<div class="card lv-panel">' +
+    (lv.phase === "watch" ? lvWatchHTML() : lvQuestionHTML()) + "</div>";
+
+  root.querySelectorAll("[data-lv-caption]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var step = Number(b.getAttribute("data-lv-caption"));
+      lv.caption = step;
+      if(step > lv.maxCaption) lv.maxCaption = step;
+      renderListeningVideo();
+    });
+  });
+  var play = $("lv-play");
+  if(play) play.addEventListener("click", function(){ lvPlayFrom(0, false); });
+  var slow = $("lv-play-slow");
+  if(slow) slow.addEventListener("click", function(){ lvPlayFrom(0, true); });
+  var again = $("lv-line-again");
+  if(again) again.addEventListener("click", function(){
+    lv.replays++; lvSpeakLine(lv.lineIdx, false, false);
+  });
+  var prev = $("lv-prev");
+  if(prev) prev.addEventListener("click", function(){
+    lvSpeakLine(Math.max(0, lv.lineIdx - 1), false, false);
+  });
+  var nextLine = $("lv-next-line");
+  if(nextLine) nextLine.addEventListener("click", function(){
+    lvSpeakLine(Math.min(lv.scene.lines.length - 1, lv.lineIdx + 1), false, false);
+  });
+  var toQ = $("lv-to-questions");
+  if(toQ) toQ.addEventListener("click", function(){
+    lv.playToken++; lv.playing = false; stopSpeaking();
+    lv.phase = "questions"; lv.feedback = null; lv.hintShown = false;
+    renderListeningVideo();
+    var q = lv.scene.questions[0];
+    if(q) speakText(q.q, tutorRate(s));
+  });
+  var form = $("lv-answer-form");
+  if(form) form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var text = $("lv-answer-input").value.trim();
+    if(!text){ toast("Responda em inglês, em frase completa."); return; }
+    lvSubmitAnswer(text);
+  });
+  var hearQ = $("lv-hear-q");
+  if(hearQ) hearQ.addEventListener("click", function(){
+    speakText(lv.scene.questions[lv.qIdx].q, tutorRate(s), true);
+  });
+  var rewatch = $("lv-rewatch");
+  if(rewatch) rewatch.addEventListener("click", function(){
+    lv.phase = "watch"; lv.feedback = null;
+    renderListeningVideo();
+    lvPlayFrom(0, false);
+  });
+  var hint = $("lv-hint");
+  if(hint) hint.addEventListener("click", function(){
+    lv.hintShown = true; renderListeningVideo();
+  });
+  var hearModel = $("lv-hear-model");
+  if(hearModel) hearModel.addEventListener("click", function(){
+    speakText(lv.scene.questions[lv.qIdx].model, tutorRate(s), true);
+  });
+  var retry = $("lv-retry");
+  if(retry) retry.addEventListener("click", function(){
+    stopSpeaking();
+    lv.feedback = null;
+    renderListeningVideo();
+    var input = $("lv-answer-input");
+    if(input) input.focus();
+  });
+  var nextQ = $("lv-next-q");
+  if(nextQ) nextQ.addEventListener("click", function(){
+    stopSpeaking();
+    lv.feedback = null; lv.hintShown = false;
+    if(lv.qIdx >= lv.scene.questions.length - 1){
+      lv.phase = "done";
+      lvRecordHistory();
+      renderListeningVideo();
+      speakText("Great listening! See you next time!", tutorRate(s));
+      return;
+    }
+    lv.qIdx++;
+    renderListeningVideo();
+    speakText(lv.scene.questions[lv.qIdx].q, tutorRate(s));
+  });
+}
+function exitListeningVideo(){
+  stopSpeaking();
+  lvRecordHistory();
+  stopListeningVideo();
+  renderStudentHome();
+  show("student-home");
+}
+$("lv-exit").addEventListener("click", exitListeningVideo);
+</script>
+<script>
 /* ================= Sessão de conversa ================= */
 var session = null;
 var convTimers = [];
@@ -13024,6 +13778,7 @@ function startConversation(themeId, reviewQueue){
   }
   stopListening(); stopSpeaking(); clearConvTimers();
   if(typeof stopShadowing === "function") stopShadowing();
+  if(typeof stopListeningVideo === "function") stopListeningVideo();
   var queue = reviewQueue || buildQueue(s, themeId);
   if(!queue.length){
     toast("Ainda não há perguntas liberadas com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.");
