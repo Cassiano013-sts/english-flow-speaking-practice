@@ -41,6 +41,8 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
   outline:3px solid var(--yellow);outline-offset:2px}
 .hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wrap{max-width:1120px;margin:0 auto;
   padding:0 max(18px,env(safe-area-inset-right,0px)) calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(18px,env(safe-area-inset-left,0px))}
 
@@ -199,6 +201,66 @@ svg.ic.lg{width:30px;height:30px}
 .review-dots{display:inline-flex;gap:5px;vertical-align:middle}
 .review-dots i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
 .review-dots i.on{background:var(--green)}
+/* ranking semanal privado + desafios (opt-in, sem expor o último) */
+.rank-card{margin-top:16px;padding:22px}
+.rank-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.rank-head .r-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(140deg,#fbbf24,#d97706)}
+.rank-head .r-main{flex:1;min-width:220px}
+.rank-head h3{font-size:1.25rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.rank-head .r-sub{color:var(--muted);font-weight:700;line-height:1.5;margin-top:5px}
+.rank-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:18px;align-items:start}
+.rank-col h4{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:1.05rem;margin:0 0 11px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.challenge-list{display:grid;gap:10px}
+.challenge-item{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);background:var(--soft);
+  border-radius:17px;padding:13px 15px}
+.challenge-item.done{border-color:#86efac;background:#f0fdf4}
+@media (prefers-color-scheme: dark){.challenge-item.done{border-color:#166534;background:#0c2b1a}}
+.challenge-item .c-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.challenge-item .c-main{flex:1;min-width:0}
+.challenge-item .c-title{font-weight:900;line-height:1.3}
+.challenge-item .c-desc{color:var(--muted);font-weight:700;font-size:.88rem;line-height:1.4;margin-top:2px}
+.challenge-item .c-count{font-weight:900;white-space:nowrap;color:var(--blue);padding-top:2px}
+.challenge-item.done .c-count{color:var(--green-dark)}
+@media (prefers-color-scheme: dark){.challenge-item.done .c-count{color:#4ade80}}
+.challenge-bar{display:block;height:10px;background:var(--card);border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.challenge-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:99px}
+.challenge-item.done .challenge-bar i{background:linear-gradient(90deg,var(--green),#84e02e)}
+.rank-list{display:grid;gap:9px}
+.rank-row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;
+  border:2px solid var(--line);background:var(--card);border-radius:16px;padding:11px 14px;font-weight:900}
+.rank-row.me{border-color:var(--blue);background:var(--soft);box-shadow:0 3px 0 var(--blue)}
+.rank-pos{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);
+  border:2px solid var(--line);font-family:"Baloo 2",sans-serif}
+.rank-pos.p1{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.rank-pos.p2{background:#f1f5f9;border-color:#94a3b8;color:#334155}
+.rank-pos.p3{background:#ffedd5;border-color:#fb923c;color:#9a3412}
+@media (prefers-color-scheme: dark){
+  .rank-pos.p1{background:#3a2c07;color:#fcd34d}.rank-pos.p2{background:#1e293b;color:#cbd5e1}
+  .rank-pos.p3{background:#431407;color:#fdba74}}
+.rank-row .rk-name{min-width:0;overflow-wrap:break-word}
+.rank-row .rk-sub{display:block;color:var(--muted);font-size:.82rem;font-weight:800;margin-top:1px}
+.rank-row .rk-points{color:#b45309;white-space:nowrap;text-align:right}
+@media (prefers-color-scheme: dark){.rank-row .rk-points{color:#fbbf24}}
+.rank-note{color:var(--muted);font-weight:700;line-height:1.55;font-size:.92rem;margin-top:11px}
+.rank-privacy{margin:10px 0 0;padding-left:20px;color:var(--muted);font-weight:700;line-height:1.55}
+.rank-privacy li{margin-bottom:4px}
+.rank-form{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:stretch}
+.rank-form .input{flex:1 1 170px;min-width:0}
+.rank-form .btn{flex:0 1 auto}
+.rank-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.rank-me-box{border:2px dashed var(--blue);background:var(--soft);border-radius:16px;
+  padding:13px 15px;font-weight:800;line-height:1.5;margin-top:11px}
+.evo-bars{display:flex;gap:10px;align-items:flex-end;height:92px;margin-top:14px;padding:0 2px}
+.evo-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;height:100%}
+.evo-col .evo-val{font-weight:900;font-size:.84rem;color:var(--blue)}
+.evo-col .evo-bar{width:min(46px,80%);border-radius:9px 9px 4px 4px;background:var(--line);min-height:6px}
+.evo-col.now .evo-bar{background:linear-gradient(180deg,var(--sky),var(--blue))}
+.evo-col .evo-lab{color:var(--muted);font-weight:800;font-size:.78rem;text-align:center;line-height:1.25}
+.teacher-rank-card{margin-bottom:18px;padding:20px 22px}
+.summary-rank{background:var(--soft);border:2px solid var(--line);border-radius:18px;
+  padding:15px 17px;font-weight:800;line-height:1.55;margin-bottom:20px;text-align:left}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{padding:22px}
 .panel h3{font-size:1.15rem;margin-bottom:13px;display:flex;align-items:center;gap:8px}
@@ -383,7 +445,7 @@ footer.site a{color:var(--blue);font-weight:900}
   .features{grid-template-columns:1fr}
   .theme-grid{grid-template-columns:repeat(2,1fr)}
   .stat-row{grid-template-columns:repeat(2,1fr)}
-  .two-col,.edit-grid{grid-template-columns:1fr}
+  .two-col,.edit-grid,.rank-grid{grid-template-columns:1fr}
   .float-xp{left:0}.float-streak{right:0}
 }
 @media (max-width:560px){
@@ -463,6 +525,10 @@ footer.site a{color:var(--blue);font-weight:900}
   .summary-stats .s-num{font-size:1.22rem}
   .summary-stats .s-label{font-size:.76rem}
   .review-item{padding:12px 13px}
+  .rank-card{padding:18px 16px}
+  .rank-form .btn,.rank-actions .btn{flex:1 1 100%}
+  .rank-row{grid-template-columns:36px 1fr auto;gap:9px;padding:10px 11px}
+  .challenge-item{padding:12px}
   .modal{padding:22px 18px;border-radius:22px}
   .modal .m-actions .btn{flex:1;min-height:48px}
   .notice{padding:15px 16px}
@@ -602,7 +668,7 @@ footer.site a{color:var(--blue);font-weight:900}
         <div class="hero-points">
           <span class="chip"><svg class="ic sm"><use href="#i-mic"/></svg> Conversa por voz (ou digitando)</span>
           <span class="chip"><svg class="ic sm"><use href="#i-check"/></svg> Correção gentil na hora</span>
-          <span class="chip"><svg class="ic sm"><use href="#i-star"/></svg> XP e sequência de dias</span>
+          <span class="chip"><svg class="ic sm"><use href="#i-star"/></svg> XP, desafios semanais e sequência</span>
         </div>
         <div class="role-grid">
           <button class="role-card role-student" id="go-student">
@@ -737,6 +803,7 @@ footer.site a{color:var(--blue);font-weight:900}
     </div>
     <div class="stat-row" id="dash-stats"></div>
     <div id="review-slot"></div>
+    <div id="ranking-slot"></div>
 
     <h3 class="section-title">Escolha um tema e comece a falar
       <span class="sub">10 trocas por sessão · responda com a voz</span></h3>
@@ -784,6 +851,7 @@ footer.site a{color:var(--blue);font-weight:900}
       Use <b>Exportar perfis</b> para backup e o <b>Link do aluno</b> para mandar o perfil pronto para o celular de cada aluno.</div>
     </div>
     <div class="stat-row" id="teacher-stats"></div>
+    <div id="teacher-ranking-slot"></div>
     <div class="toolbar">
       <div class="search">
         <input class="input" id="teacher-search" type="search" placeholder="Buscar aluno por nome ou e-mail…" aria-label="Buscar aluno">
@@ -843,6 +911,10 @@ footer.site a{color:var(--blue);font-weight:900}
             <p class="hint-text" id="edit-review-info"></p>
             <button type="button" class="btn btn-ghost btn-sm hidden" id="edit-review-clear" style="margin-top:8px">
               <svg class="ic sm"><use href="#i-trash"/></svg> Limpar fila de revisão</button>
+          </div>
+          <div class="field" id="edit-ranking-field">
+            <label>Ranking e desafios da semana</label>
+            <p class="hint-text" id="edit-ranking-info" style="margin-top:0"></p>
           </div>
           <div id="edit-report-mini"></div>
         </div>
@@ -985,6 +1057,7 @@ footer.site a{color:var(--blue);font-weight:900}
         <p class="empty" id="summary-sub"></p>
         <div class="summary-stats" id="summary-stats"></div>
         <div id="summary-achievements"></div>
+        <div id="summary-ranking"></div>
         <div id="summary-review"></div>
         <div style="display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-green" id="summary-again"><svg class="ic sm"><use href="#i-refresh"/></svg> Praticar de novo</button>
@@ -1312,7 +1385,9 @@ var ACHIEVEMENTS = [
   ["answers50","50 respostas","i-volume",function(s){return s.totalAnswers>=50;}],
   ["perfect","Sessão perfeita","i-trophy",function(s){return !!s.flags && s.flags.perfectSession;}],
   ["corrector","Mestre das correções","i-check",function(s){return (s.correctionsRepeated||0)>=5;}],
-  ["reviewer","Revisão em dia","i-refresh",function(s){return !!(s.review && s.review.done>=5);}]
+  ["reviewer","Revisão em dia","i-refresh",function(s){return !!(s.review && s.review.done>=5);}],
+  ["weeklyChallenge","Desafios da semana","i-trophy",function(s){
+    return typeof weeklyChallengesComplete === "function" && weeklyChallengesComplete(s);}]
 ];
 
 var PRAISES = ["Excellent!","Great job!","Perfect!","Very good!","Nice work!","That's right!","Wonderful!","Super!"];
@@ -7470,6 +7545,18 @@ function sanitizeReview(raw){
   return {items:items, done:num(raw.done), seeded:!!raw.seeded,
           updatedAt:num(raw.updatedAt)};
 }
+/* Ranking semanal: preferência do aluno (opt-in + apelido).
+   Padrão é NÃO participar; apelido nunca é e-mail nem nome completo
+   (validação completa na tela e de novo no servidor). */
+function sanitizeRanking(raw){
+  function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+  if(!raw || typeof raw !== "object" || Array.isArray(raw))
+    return {optIn:false, nickname:"", updatedAt:0};
+  var nick = typeof raw.nickname === "string"
+    ? raw.nickname.replace(/\s+/g," ").trim().slice(0,24) : "";
+  if(nick.indexOf("@") >= 0) nick = "";
+  return {optIn: raw.optIn === true, nickname:nick, updatedAt:num(raw.updatedAt)};
+}
 function sanitizeStudent(raw){
   if(!raw || typeof raw !== "object") return null;
   function num(v, def){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : (def||0); }
@@ -7545,7 +7632,8 @@ function sanitizeStudent(raw){
       }).filter(Boolean),
     /* revisão inteligente: fila pessoal dos erros, espaçada */
     reviewEnabled: raw.reviewEnabled !== false,
-    review: sanitizeReview(raw.review)
+    review: sanitizeReview(raw.review),
+    ranking: sanitizeRanking(raw.ranking)
   };
 }
 /* Persistência: tudo mora em localStorage sob a chave estável
@@ -7630,7 +7718,8 @@ function newStudent(data){
     errorCounts:{}, history:[], practiceDates:[], achievements:[],
     flags:{}, createdAt:Date.now(), lastPractice:null,
     cloudId:null, inviteId:null, teacherId:null, claimed:false, correctedRecent:[],
-    reviewEnabled:true, review:{items:[], done:0, seeded:false, updatedAt:0}
+    reviewEnabled:true, review:{items:[], done:0, seeded:false, updatedAt:0},
+    ranking:{optIn:false, nickname:"", updatedAt:0}
   };
 }
 function studentById(id){ return DB.students.find(function(s){return s.id===id;}) || null; }
@@ -8110,6 +8199,7 @@ var EFCloud = (function(){
       flags: obj(s.flags), soundOn: s.soundOn !== false,
       reviewEnabled: s.reviewEnabled !== false,
       review: obj(s.review),
+      ranking: obj(s.ranking),
       createdAt: num(s.createdAt) || Date.now(),
       lastPracticeMs: num(s.lastPractice) || null
     };
@@ -8163,6 +8253,7 @@ var EFCloud = (function(){
       achievements: arr(row.achievements), flags: obj(stats.flags),
       reviewEnabled: stats.reviewEnabled !== false,
       review: obj(stats.review),
+      ranking: obj(stats.ranking),
       createdAt: num(stats.createdAt) || Date.parse(row.created_at) || Date.now(),
       lastPractice: num(stats.lastPracticeMs) ||
         (row.last_practice ? Date.parse(row.last_practice + "T12:00:00") : null)
@@ -8186,6 +8277,7 @@ var EFCloud = (function(){
       helpStats: {}, errorCounts: {}, history: [], practiceDates: [],
       achievements: [], flags: {},
       reviewEnabled: true, review: {items:[], done:0, seeded:false, updatedAt:0},
+      ranking: {optIn:false, nickname:"", updatedAt:0},
       createdAt: Date.parse(row.created_at) || Date.now(), lastPractice: null
     };
     var s = (typeof sanitizeStudent === "function") ? sanitizeStudent(raw) : raw;
@@ -8526,6 +8618,13 @@ var EFCloud = (function(){
                      claimed: students, pending: pending, invites: invites };
           });
         });
+      },
+      /* Ranking semanal privado: o servidor (RPC security definer)
+         devolve só agregados limitados dos colegas do mesmo professor
+         que aceitaram participar — apelido/primeiro nome e pontos,
+         sem id, e-mail, foto ou últimas posições. */
+      weeklyRanking: function(){
+        return sb.rpc("weekly_ranking").then(throwIf);
       },
       fetchReport: function(studentId){
         return Promise.all([
@@ -8916,7 +9015,7 @@ function mergeCachedProgress(student){
   if(cached.xp > student.xp || cached.totalAnswers > student.totalAnswers){
     ["xp","totalAnswers","totalCorrect","correctionsRepeated","helpStats",
      "errorCounts","practiceDates","achievements","flags","history",
-     "lastPractice","soundOn","review","reviewEnabled"].forEach(function(k){ student[k] = cached[k]; });
+     "lastPractice","soundOn","review","reviewEnabled","ranking"].forEach(function(k){ student[k] = cached[k]; });
     student._needsPush = true;
   } else if(cached.review && student.review &&
             (cached.review.updatedAt||0) > (student.review.updatedAt||0) &&
@@ -8924,6 +9023,13 @@ function mergeCachedProgress(student){
     /* revisão feita offline neste aparelho, ainda não enviada */
     student.review = cached.review;
     student.reviewEnabled = cached.reviewEnabled;
+    student._needsPush = true;
+  }
+  if(cached.ranking && student.ranking &&
+     (cached.ranking.updatedAt||0) > (student.ranking.updatedAt||0) &&
+     cached.xp >= student.xp){
+    /* opt-in/apelido mudados offline neste aparelho */
+    student.ranking = cached.ranking;
     student._needsPush = true;
   }
   return student;
@@ -9563,6 +9669,526 @@ setInterval(function(){
 })();
 </script>
 <script>
+/* ================= Ranking semanal privado + desafios =================
+   Só alunos do MESMO professor, só quem aceita participar (opt-in,
+   padrão desligado), só apelido ou primeiro nome — nunca e-mail,
+   nome completo ou foto. A lista é limitada no servidor (RPC
+   weekly_ranking): no máximo top 5, sempre com pelo menos dois
+   escondidos, e some com menos de 3 participantes — a última
+   posição nunca aparece (nem por eliminação), nem
+   para o próprio aluno (ele vê os pontos dele e quanto falta para
+   o top). Desafios premiam constância e revisão, não só XP; o XP
+   que conta no ranking tem teto diário anti-farm. Semana de
+   segunda a domingo no horário de Brasília (America/Sao_Paulo).
+   Sem a RPC no servidor, desafios e evolução pessoal seguem
+   funcionando neste aparelho e a lista mostra aviso honesto. */
+var RANKING_DAILY_XP_CAP = 120;   /* teto de XP/dia que conta no ranking */
+var RANKING_DAY_BONUS = 30;       /* pontos por dia ativo na semana */
+var RANKING_REVIEW_BONUS = 15;    /* pontos por sessão de revisão */
+var RANKING_REVIEW_BONUS_MAX = 5; /* sessões de revisão que pontuam/semana */
+var RANKING_MIN_PARTICIPANTS = 3; /* abaixo disso a lista não abre */
+var rankingCache = {key:"", loading:false, data:null, error:""};
+
+function rankingState(s){
+  if(!s.ranking || typeof s.ranking !== "object" || Array.isArray(s.ranking))
+    s.ranking = {optIn:false, nickname:"", updatedAt:0};
+  if(typeof s.ranking.nickname !== "string") s.ranking.nickname = "";
+  s.ranking.optIn = s.ranking.optIn === true;
+  return s.ranking;
+}
+function foldName(v){
+  return String(v || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+/* Apelido válido: curto, sem e-mail, sem sobrenome, no máximo
+   duas palavras (apelido ou primeiro nome, como combinado). */
+function cleanNicknameInput(raw, s){
+  var nick = String(raw || "").replace(/\s+/g, " ").trim();
+  if(!nick) nick = s && s.name ? s.name.split(" ")[0] : "";
+  if(nick.length < 2 || nick.length > 20)
+    return {ok:false, error:"Use um apelido de 2 a 20 letras."};
+  if(nick.indexOf("@") >= 0 || /\S+@\S+/.test(nick))
+    return {ok:false, error:"Apelido não pode ser e-mail — use só um apelido ou seu primeiro nome."};
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u.test(nick))
+    return {ok:false, error:"Use só letras, números, espaço, ponto, hífen ou apóstrofo no apelido."};
+  if(nick.split(" ").length > 2)
+    return {ok:false, error:"Apelido curtinho: no máximo duas palavras."};
+  var parts = s && s.name ? s.name.trim().split(/\s+/) : [];
+  if(parts.length > 1){
+    var surname = foldName(parts[parts.length - 1]);
+    if(surname.length >= 3 && foldName(nick) !== foldName(parts[0]) &&
+       foldName(nick).split(" ").indexOf(surname) >= 0)
+      return {ok:false, error:"Sem sobrenome no ranking — use um apelido ou só seu primeiro nome."};
+  }
+  if(s && s.email){
+    var local = foldName(String(s.email).split("@")[0]);
+    if(local.length >= 4 && foldName(nick).replace(/\s/g, "") === local)
+      return {ok:false, error:"Esse apelido entrega seu e-mail — escolha outro, por favor."};
+  }
+  return {ok:true, value:nick};
+}
+function rankingDisplayName(s){
+  var st = rankingState(s);
+  var clean = cleanNicknameInput(st.nickname, s);
+  if(clean.ok) return clean.value;
+  return s && s.name ? s.name.split(" ")[0] : "Aluno";
+}
+
+/* ---- semana America/Sao_Paulo (segunda a domingo) ---- */
+function spDateStr(ts){
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit"
+    }).formatToParts(new Date(ts));
+    var y = "", m = "", d = "";
+    parts.forEach(function(p){
+      if(p.type === "year") y = p.value;
+      if(p.type === "month") m = p.value;
+      if(p.type === "day") d = p.value;
+    });
+    if(y && m && d) return y + "-" + m + "-" + d;
+  }catch(e){}
+  return todayStr(new Date(ts));
+}
+function rankAddDays(dateStr, days){
+  var p = String(dateStr).split("-");
+  var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.getUTCFullYear() + "-" +
+    String(d.getUTCMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getUTCDate()).padStart(2, "0");
+}
+function weekStartForDateStr(dateStr){
+  var p = String(dateStr).split("-");
+  var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+  var diff = (d.getUTCDay() + 6) % 7; /* segunda = início */
+  return rankAddDays(dateStr, -diff);
+}
+function currentWeekStart(){ return weekStartForDateStr(spDateStr(Date.now())); }
+function weekRangeLabel(weekStart){
+  function dm(ds){ var p = ds.split("-"); return p[2] + "/" + p[1]; }
+  return dm(weekStart) + " a " + dm(rankAddDays(weekStart, 6));
+}
+function daysLeftInWeek(weekStart){
+  var today = spDateStr(Date.now());
+  var end = rankAddDays(weekStart, 6);
+  if(today > end) return 0;
+  var a = Date.parse(today + "T12:00:00Z"), b = Date.parse(end + "T12:00:00Z");
+  return Math.round((b - a) / 86400000);
+}
+
+/* ---- pontos da semana a partir das sessões concluídas ---- */
+function weeklyStats(s, weekStart){
+  var weekEnd = rankAddDays(weekStart, 7);
+  var perDay = {}, active = {};
+  var out = {weekStart:weekStart, cappedXp:0, rawXp:0, activeDays:0,
+             reviewSessions:0, sessions:0, answers:0, correct:0, points:0};
+  ((s && s.history) || []).forEach(function(h){
+    if(!h || !h.date || !(h.answers > 0)) return;
+    var day = spDateStr(h.date);
+    if(day < weekStart || day >= weekEnd) return;
+    /* teto por sessão (anti-farm): conversa vale até 100, revisão até 50 */
+    var sessionCap = h.theme === "review" ? 50 : 100;
+    var xp = Math.min(Math.max(0, Math.floor(Number(h.xp) || 0)), sessionCap);
+    perDay[day] = (perDay[day] || 0) + xp;
+    active[day] = true;
+    out.sessions++;
+    out.answers += Math.max(0, Math.floor(Number(h.answers) || 0));
+    out.correct += Math.max(0, Math.floor(Number(h.correct) || 0));
+    if(h.theme === "review") out.reviewSessions++;
+  });
+  Object.keys(perDay).forEach(function(day){
+    out.rawXp += perDay[day];
+    out.cappedXp += Math.min(perDay[day], RANKING_DAILY_XP_CAP);
+  });
+  out.activeDays = Object.keys(active).length;
+  out.points = out.cappedXp + out.activeDays * RANKING_DAY_BONUS +
+    Math.min(out.reviewSessions, RANKING_REVIEW_BONUS_MAX) * RANKING_REVIEW_BONUS;
+  return out;
+}
+function weeklyChallenges(s, weekStart){
+  var stats = weeklyStats(s, weekStart);
+  var isCurrent = weekStart === currentWeekStart();
+  var reviewChallenge;
+  if(s && s.reviewEnabled === false){
+    reviewChallenge = {id:"answers", icon:"i-volume", color:"linear-gradient(140deg,#a78bfa,#7c3aed)",
+      title:"40 respostas na semana", progress:Math.min(stats.answers, 40), target:40,
+      desc:"Responda falando nas conversas — constância conta mais que maratona."};
+  } else {
+    var eligible = (isCurrent && typeof reviewCounts === "function")
+      ? reviewCounts(s).eligible : null;
+    var reviewDone = stats.reviewSessions >= 2 || eligible === 0;
+    reviewChallenge = {id:"review", icon:"i-refresh", color:"linear-gradient(140deg,#a78bfa,#7c3aed)",
+      title:"Revisão em dia", progress:reviewDone ? 2 : Math.min(stats.reviewSessions, 2), target:2,
+      desc:eligible === 0 && stats.reviewSessions < 2
+        ? "Nenhuma revisão vencida esperando — você está em dia!"
+        : "Faça 2 sessões de revisão inteligente na semana (ou zere as vencidas)."};
+  }
+  var list = [
+    {id:"consistency", icon:"i-flame", color:"linear-gradient(140deg,#fb923c,#ea580c)",
+     title:"Praticar em 3 dias diferentes", progress:Math.min(stats.activeDays, 3), target:3,
+     desc:"Um pouquinho em dias diferentes fixa muito mais que tudo de uma vez."},
+    reviewChallenge,
+    {id:"xp", icon:"i-star", color:"linear-gradient(140deg,#fbbf24,#f59e0b)",
+     title:"300 XP contados na semana", progress:Math.min(stats.cappedXp, 300), target:300,
+     desc:"Vale até " + RANKING_DAILY_XP_CAP + " XP por dia aqui — sem maratona para farmar."}
+  ];
+  list.forEach(function(c){ c.done = c.progress >= c.target; });
+  return {stats:stats, challenges:list,
+          doneCount:list.filter(function(c){ return c.done; }).length};
+}
+function weeklyChallengesComplete(s){
+  if(!s) return false;
+  return weeklyChallenges(s, currentWeekStart()).doneCount >= 3;
+}
+function evolutionWeeks(s){
+  var start = currentWeekStart(), weeks = [];
+  for(var i = 3; i >= 0; i--)
+    weeks.push(weeklyStats(s, rankAddDays(start, -7 * i)));
+  return weeks;
+}
+
+/* ---- lista da turma (RPC agregada e limitada no servidor) ---- */
+function rankingFetchKey(s){
+  var st = rankingState(s);
+  return [s.cloudId || s.id, currentWeekStart(), st.optIn ? "in" : "out",
+          st.updatedAt || 0].join("|");
+}
+function maybeFetchRanking(s){
+  if(!s || isGuest() || isPreview()) return;
+  if(!(typeof isCloudStudent === "function" && isCloudStudent())) return;
+  if(!s.teacherId || !s.cloudId) return;
+  var key = rankingFetchKey(s);
+  if(rankingCache.key === key && (rankingCache.loading || rankingCache.data || rankingCache.error))
+    return;
+  if(!cloudApi){
+    rankingCache = {key:key, loading:false, data:null,
+      error:"Sem conexão com a nuvem agora — a lista da turma aparece quando conectar."};
+    return;
+  }
+  rankingCache = {key:key, loading:true, data:null, error:""};
+  cloudApi.weeklyRanking().then(function(data){
+    if(rankingCache.key !== key) return;
+    rankingCache = {key:key, loading:false, data:data || {}, error:""};
+    var me = currentStudent();
+    if(me && me.id === s.id && !$("screen-student-home").classList.contains("hidden"))
+      renderRankingCard(me);
+  }).catch(function(err){
+    if(rankingCache.key !== key) return;
+    var msg = String((err && err.message) || err || "");
+    rankingCache = {key:key, loading:false, data:null, error:
+      /weekly_ranking|function|schema cache|PGRST202|42883/i.test(msg)
+        ? "O ranking da turma ainda está sendo liberado no servidor. Seus desafios e sua evolução já contam aqui."
+        : "Não consegui carregar a lista da turma agora. Seus desafios e sua evolução já contam aqui."};
+    var me = currentStudent();
+    if(me && me.id === s.id && !$("screen-student-home").classList.contains("hidden"))
+      renderRankingCard(me);
+  });
+}
+function sanitizeRankingRows(data){
+  var rows = (data && Array.isArray(data.top)) ? data.top : [];
+  return rows.slice(0, 5).map(function(r){
+    var name = String((r && r.display_name) || "Aluno").replace(/\s+/g, " ").trim().slice(0, 24);
+    if(!name || name.indexOf("@") >= 0) name = "Aluno";
+    function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+    return {name:name, points:num(r && r.points), cappedXp:num(r && r.capped_xp),
+            activeDays:Math.min(7, num(r && r.active_days)),
+            reviewSessions:num(r && r.review_sessions), isMe:!!(r && r.is_me)};
+  });
+}
+
+function challengeListHTML(wc){
+  return '<div class="challenge-list">' + wc.challenges.map(function(c){
+    var pct = c.target ? Math.round(100 * c.progress / c.target) : 0;
+    return '<div class="challenge-item' + (c.done ? " done" : "") + '">' +
+      '<span class="c-ic" style="background:' + c.color + '">' + icon(c.icon) + "</span>" +
+      '<span class="c-main"><span class="c-title">' + esc(c.title) +
+        (c.done ? " ✓" : "") + '</span><span class="c-desc" style="display:block">' +
+        esc(c.desc) + '</span><span class="challenge-bar" role="progressbar" aria-label="' +
+        esc(c.title) + '" aria-valuemin="0" aria-valuemax="' + c.target +
+        '" aria-valuenow="' + c.progress + '"><i style="width:' + pct + '%"></i></span></span>' +
+      '<span class="c-count">' + c.progress + "/" + c.target + "</span></div>";
+  }).join("") + "</div>";
+}
+function evolutionHTML(s){
+  var weeks = evolutionWeeks(s);
+  var max = Math.max.apply(null, weeks.map(function(w){ return w.points; }).concat([1]));
+  var labels = ["3 sem. atrás", "2 sem. atrás", "semana passada", "esta semana"];
+  var delta = weeks[3].points - weeks[2].points;
+  var deltaText = weeks[2].points === 0 && weeks[3].points === 0
+    ? "Faça sua primeira conversa da semana para começar sua evolução."
+    : weeks[2].points === 0
+      ? "Primeira semana com pontos — ótimo começo! 🎉"
+      : delta > 0
+        ? "<b>+" + delta + " pontos</b> em relação à semana passada. Evoluindo! 🚀"
+        : delta === 0
+          ? "Mesmos pontos da semana passada — constância também é evolução."
+          : "Semana passada foi mais forte. Um dia de cada vez: hoje conta.";
+  return '<div class="evo-bars" aria-label="Sua evolução nas últimas 4 semanas">' +
+    weeks.map(function(w, i){
+      var h = Math.max(6, Math.round(52 * w.points / max));
+      return '<span class="evo-col' + (i === 3 ? " now" : "") + '">' +
+        '<span class="evo-val">' + w.points + '</span>' +
+        '<span class="evo-bar" style="height:' + h + 'px"></span>' +
+        '<span class="evo-lab">' + labels[i] + "</span></span>";
+    }).join("") + '</div><p class="rank-note">' + deltaText + "</p>";
+}
+
+function rankingListHTML(s, wc){
+  var st = rankingState(s);
+  var cloudClass = typeof isCloudStudent === "function" && isCloudStudent() && s.teacherId;
+  if(isGuest()){
+    return "<h4>" + icon("i-trophy", "sm") + " Ranking da turma</h4>" +
+      '<p class="empty">O ranking é privado, só entre alunos do mesmo professor que aceitam participar. ' +
+      "Crie seu perfil e entre pelo link do Teacher Pedro para participar.</p>" +
+      '<div class="rank-actions"><button class="btn btn-green btn-sm" id="rank-create">' +
+      icon("i-grad", "sm") + " Criar perfil</button></div>";
+  }
+  if(isPreview()){
+    return "<h4>" + icon("i-trophy", "sm") + " Ranking da turma</h4>" +
+      '<p class="empty">Pré-visualização do professor: ' +
+      (st.optIn
+        ? esc(s.name.split(" ")[0]) + " participa como <b>" + esc(rankingDisplayName(s)) + "</b>."
+        : esc(s.name.split(" ")[0]) + " ainda não aceitou participar (a escolha é do aluno).") +
+      " Nada aqui muda o perfil do aluno.</p>";
+  }
+  if(!cloudClass){
+    var localNote = (typeof isCloudStudent === "function" && isCloudStudent())
+      ? "Sua conta ainda não está vinculada a um professor, então não há turma para ranking. " +
+        "Entre pelo link do Teacher Pedro para vincular."
+      : "Neste aparelho você está no modo local. O ranking da turma aparece quando você entra " +
+        "com sua conta na nuvem pelo link do Teacher Pedro.";
+    return "<h4>" + icon("i-trophy", "sm") + " Ranking da turma</h4>" +
+      '<p class="empty">' + localNote + " Seus desafios e sua evolução valem do mesmo jeito.</p>" +
+      '<p class="rank-note">Seus pontos desta semana: <b>' + wc.stats.points + "</b> (" +
+      wc.stats.cappedXp + " XP contados · " + wc.stats.activeDays +
+      (wc.stats.activeDays === 1 ? " dia ativo" : " dias ativos") + " · " +
+      wc.stats.reviewSessions + (wc.stats.reviewSessions === 1 ? " revisão" : " revisões") + ").</p>";
+  }
+  var data = rankingCache.data || {};
+  var participants = Math.max(0, Math.floor(Number(data.participants) || 0));
+  if(!st.optIn){
+    return "<h4>" + icon("i-trophy", "sm") + " Ranking privado da turma</h4>" +
+      '<p class="empty">Quer participar? É opcional e você sai quando quiser.</p>' +
+      '<ul class="rank-privacy">' +
+      "<li>Só colegas do <b>mesmo professor</b> que também aceitarem.</li>" +
+      "<li>Aparece só seu <b>apelido ou primeiro nome</b> — sem e-mail, sobrenome ou foto.</li>" +
+      "<li>Mostra só o <b>topo da lista</b> — ninguém vê as últimas posições.</li>" +
+      (participants
+        ? "<li>" + participants + (participants === 1 ? " colega já participa" : " colegas já participam") + ".</li>"
+        : "") +
+      "</ul>" +
+      '<form class="rank-form" id="rank-optin-form">' +
+      '<label class="sr-only" for="rank-nickname">Apelido no ranking</label>' +
+      '<input class="input" id="rank-nickname" maxlength="20" autocomplete="off" value="' +
+        esc(st.nickname || s.name.split(" ")[0]) + '" placeholder="Seu apelido">' +
+      '<button class="btn btn-green" type="submit" id="rank-optin-btn">' +
+        icon("i-trophy", "sm") + " Participar</button></form>" +
+      '<p class="rank-note">Seus desafios e sua evolução contam mesmo sem participar.</p>';
+  }
+  var html = "<h4>" + icon("i-trophy", "sm") + " Ranking da turma " +
+    '<span class="chip">' + icon("i-check", "sm") + " você participa como " +
+    esc(rankingDisplayName(s)) + "</span></h4>";
+  if(rankingCache.loading){
+    html += '<p class="empty">Carregando a lista da turma…</p>';
+  } else if(rankingCache.error){
+    html += '<p class="empty">' + esc(rankingCache.error) + "</p>" +
+      '<div class="rank-actions"><button class="btn btn-ghost btn-sm" id="rank-retry">' +
+      icon("i-refresh", "sm") + " Tentar de novo</button></div>";
+  } else if(participants < RANKING_MIN_PARTICIPANTS){
+    var missing = RANKING_MIN_PARTICIPANTS - participants;
+    html += '<p class="empty">A lista abre com <b>' + RANKING_MIN_PARTICIPANTS +
+      " participantes</b> — faltam " + missing +
+      (missing === 1 ? " colega aceitar" : " colegas aceitarem") +
+      ". Assim ninguém fica exposto numa turma pequena.</p>";
+  } else {
+    var rows = sanitizeRankingRows(data);
+    var topLimit = Math.max(1, Math.floor(Number(data.top_limit) || rows.length || 5));
+    html += '<div class="rank-list">' + rows.map(function(r, i){
+      return '<div class="rank-row' + (r.isMe ? " me" : "") + '">' +
+        '<span class="rank-pos p' + (i + 1) + '">' + (i + 1) + "</span>" +
+        '<span class="rk-name">' + esc(r.name) + (r.isMe ? " (você)" : "") +
+        '<span class="rk-sub">' + r.activeDays + (r.activeDays === 1 ? " dia ativo" : " dias ativos") +
+        " · " + r.reviewSessions + (r.reviewSessions === 1 ? " revisão" : " revisões") + "</span></span>" +
+        '<span class="rk-points">' + r.points + " pts</span></div>";
+    }).join("") + "</div>";
+    var meInTop = rows.some(function(r){ return r.isMe; });
+    if(!meInTop){
+      var gap = Math.max(0, Math.floor(Number(data.gap_to_top) || 0));
+      html += '<div class="rank-me-box">Seus pontos: <b>' + wc.stats.points + "</b>" +
+        (gap ? " · faltam <b>" + gap + " pts</b> para entrar no top " + topLimit + "."
+             : " · continue praticando para subir.") + "</div>";
+    }
+    html += '<p class="rank-note">Só o topo aparece — as últimas posições ficam escondidas de todo mundo.</p>';
+  }
+  html += '<form class="rank-form" id="rank-nickname-form">' +
+    '<label class="sr-only" for="rank-nickname-edit">Trocar apelido</label>' +
+    '<input class="input" id="rank-nickname-edit" maxlength="20" autocomplete="off" value="' +
+      esc(rankingDisplayName(s)) + '" aria-label="Apelido no ranking">' +
+    '<button class="btn btn-ghost btn-sm" type="submit">Trocar apelido</button></form>' +
+    '<div class="rank-actions"><button class="btn btn-ghost btn-sm" id="rank-optout">' +
+    icon("i-out", "sm") + " Sair do ranking</button></div>";
+  return html;
+}
+
+function saveRankingPreference(s, optIn, nickname, doneMsg){
+  var st = rankingState(s);
+  st.optIn = !!optIn;
+  if(nickname) st.nickname = nickname;
+  st.updatedAt = Date.now();
+  rankingCache = {key:"", loading:false, data:null, error:""};
+  persistStudent();
+  renderRankingCard(s);
+  var finish = function(){
+    rankingCache = {key:"", loading:false, data:null, error:""};
+    renderRankingCard(s);
+    if(doneMsg) toast(doneMsg);
+  };
+  if(typeof isCloudStudent === "function" && isCloudStudent() &&
+     typeof pushProgressNow === "function"){
+    pushProgressNow().then(finish, finish);
+  } else finish();
+}
+function wireRankingCard(s){
+  var create = $("rank-create");
+  if(create) create.addEventListener("click", function(){
+    guestStudent = null; setAuthTab(false); show("student-auth");
+  });
+  var retry = $("rank-retry");
+  if(retry) retry.addEventListener("click", function(){
+    rankingCache = {key:"", loading:false, data:null, error:""};
+    renderRankingCard(s);
+  });
+  var optin = $("rank-optin-form");
+  if(optin) optin.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var clean = cleanNicknameInput($("rank-nickname").value, s);
+    if(!clean.ok){ toast(clean.error); $("rank-nickname").focus(); return; }
+    saveRankingPreference(s, true, clean.value,
+      "Você entrou no ranking como " + clean.value + ". Boa semana! 🏆");
+  });
+  var nickForm = $("rank-nickname-form");
+  if(nickForm) nickForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var clean = cleanNicknameInput($("rank-nickname-edit").value, s);
+    if(!clean.ok){ toast(clean.error); $("rank-nickname-edit").focus(); return; }
+    saveRankingPreference(s, true, clean.value, "Apelido atualizado: " + clean.value);
+  });
+  var optout = $("rank-optout");
+  if(optout) optout.addEventListener("click", function(){
+    confirmModal("Sair do ranking?",
+      "Seu apelido some da lista da turma. Seus <b>desafios, pontos e evolução</b> " +
+      "continuam contando só para você, e você pode voltar quando quiser.",
+      "Sair do ranking", function(){
+        saveRankingPreference(s, false, rankingState(s).nickname,
+          "Você saiu do ranking. Desafios seguem valendo!");
+      });
+  });
+}
+
+function renderRankingCard(s){
+  var slot = $("ranking-slot");
+  if(!slot || !s) return;
+  rankingState(s);
+  maybeFetchRanking(s);
+  var weekStart = currentWeekStart();
+  var wc = weeklyChallenges(s, weekStart);
+  var left = daysLeftInWeek(weekStart);
+  var leftText = left === 0 ? "último dia da semana!"
+    : left === 1 ? "falta 1 dia para fechar a semana"
+    : "faltam " + left + " dias para fechar a semana";
+  slot.innerHTML = '<div class="card rank-card">' +
+    '<div class="rank-head"><span class="r-ic">' + icon("i-trophy", "lg") + "</span>" +
+    '<div class="r-main"><h3>Desafios da semana ' +
+    '<span class="chip">' + icon("i-cal", "sm") + " " + weekRangeLabel(weekStart) + "</span>" +
+    '<span class="chip">' + icon("i-star", "sm") + " " + wc.stats.points + " pts</span></h3>" +
+    '<p class="r-sub">Semana de segunda a domingo (horário de Brasília) · ' + leftText +
+    ". Pontos: XP contado (teto de " + RANKING_DAILY_XP_CAP + "/dia) + " +
+    RANKING_DAY_BONUS + " por dia ativo + " + RANKING_REVIEW_BONUS +
+    " por revisão. Constância e revisão valem tanto quanto XP.</p></div></div>" +
+    '<div class="rank-grid"><div class="rank-col">' +
+    "<h4>" + icon("i-check", "sm") + " Seus desafios (" + wc.doneCount + "/3)</h4>" +
+    challengeListHTML(wc) +
+    "<h4 style=\"margin-top:20px\">" + icon("i-chart", "sm") + " Sua evolução</h4>" +
+    evolutionHTML(s) +
+    '</div><div class="rank-col">' + rankingListHTML(s, wc) + "</div></div></div>";
+  wireRankingCard(s);
+}
+
+/* ---- painel do professor: agregado, sem expor últimas posições ---- */
+function renderTeacherRanking(){
+  var slot = $("teacher-ranking-slot");
+  if(!slot) return;
+  var students = DB.students || [];
+  if(!students.length){ slot.innerHTML = ""; return; }
+  var weekStart = currentWeekStart();
+  var claimed = students.filter(function(s){ return s.claimed || !s.inviteId; });
+  var participants = claimed.filter(function(s){ return rankingState(s).optIn; });
+  var challengeDone = 0, allDone = 0;
+  claimed.forEach(function(s){
+    var wc = weeklyChallenges(s, weekStart);
+    challengeDone += wc.doneCount;
+    if(wc.doneCount >= 3) allDone++;
+  });
+  var topHTML = "";
+  if(participants.length >= RANKING_MIN_PARTICIPANTS){
+    var ranked = participants.map(function(s){
+      return {name:rankingDisplayName(s), points:weeklyStats(s, weekStart).points};
+    }).sort(function(a, b){ return b.points - a.points; })
+      .slice(0, Math.min(3, Math.max(1, participants.length - 2)));
+    topHTML = '<div class="rank-list" style="margin-top:13px">' + ranked.map(function(r, i){
+      return '<div class="rank-row"><span class="rank-pos p' + (i + 1) + '">' + (i + 1) +
+        '</span><span class="rk-name">' + esc(r.name) + '</span>' +
+        '<span class="rk-points">' + r.points + " pts</span></div>";
+    }).join("") + "</div>";
+  }
+  slot.innerHTML = '<div class="card teacher-rank-card">' +
+    '<div class="rank-head"><span class="r-ic">' + icon("i-trophy", "lg") + "</span>" +
+    '<div class="r-main"><h3>Ranking e desafios da semana ' +
+    '<span class="chip">' + icon("i-cal", "sm") + " " + weekRangeLabel(weekStart) + "</span></h3>" +
+    '<p class="r-sub"><b>' + participants.length + " de " + claimed.length +
+    "</b> alunos aceitaram participar (opt-in do aluno, apelido ou primeiro nome). " +
+    "Desafios concluídos na turma: <b>" + challengeDone + "</b>" +
+    (allDone ? " · <b>" + allDone + "</b> fecharam os 3 desafios" : "") +
+    ". Só o topo aparece; últimas posições nunca são exibidas.</p></div></div>" +
+    topHTML + "</div>";
+}
+function updateEditRankingInfo(s){
+  var info = $("edit-ranking-info");
+  if(!info) return;
+  if(!s){
+    info.textContent = "O aluno escolhe participar depois do primeiro acesso (opt-in). " +
+      "Desafios semanais de constância e revisão valem para todos.";
+    return;
+  }
+  var st = rankingState(s);
+  var wc = weeklyChallenges(s, currentWeekStart());
+  info.textContent = (st.optIn
+      ? "Participa do ranking como “" + rankingDisplayName(s) + "” (escolha do aluno)."
+      : "Não participa do ranking (escolha do aluno — opt-in).") +
+    " Nesta semana: " + wc.stats.points + " pts · desafios " + wc.doneCount + "/3 · " +
+    wc.stats.activeDays + (wc.stats.activeDays === 1 ? " dia ativo" : " dias ativos") + ".";
+}
+function summaryRankingHTML(s){
+  if(!s) return "";
+  if(isPreview())
+    return '<div class="summary-rank">' + icon("i-trophy", "sm") +
+      " Pré-visualização: esta prática não conta nos desafios nem no ranking do aluno.</div>";
+  var wc = weeklyChallenges(s, currentWeekStart());
+  var weeks = evolutionWeeks(s);
+  var delta = weeks[3].points - weeks[2].points;
+  return '<div class="summary-rank">' + icon("i-trophy", "sm") +
+    " <b>Desafios da semana: " + wc.doneCount + "/3 concluídos</b> · " +
+    wc.stats.points + " pts (" + wc.stats.cappedXp + " XP contados, teto de " +
+    RANKING_DAILY_XP_CAP + "/dia · " + wc.stats.activeDays +
+    (wc.stats.activeDays === 1 ? " dia ativo" : " dias ativos") + " · " +
+    wc.stats.reviewSessions + (wc.stats.reviewSessions === 1 ? " revisão" : " revisões") + ")" +
+    (weeks[2].points && delta > 0 ? " · <b>+" + delta + " pts</b> vs. semana passada 🚀" : "") +
+    (wc.doneCount >= 3 ? "<br>Você fechou os 3 desafios da semana. Amazing! 🎉" : "") +
+    "</div>";
+}
+</script>
+<script>
 /* ================= Tela do aluno ================= */
 function statCard(ic,color,num,label){
   return '<div class="card stat"><span class="s-ic" style="background:'+color+'">'+icon(ic,"lg")+'</span>'+
@@ -9590,6 +10216,7 @@ function renderStudentHome(){
 
   if(!isGuest() && !isPreview() && seedReviewFromHistory(s)) persistStudent();
   renderReviewCard(s);
+  renderRankingCard(s);
 
   var grid = $("theme-grid"); grid.innerHTML = "";
   var surprise = document.createElement("button");
@@ -9759,6 +10386,7 @@ function renderTeacher(){
       totalAnswers ? Math.round(100*totalCorrect/totalAnswers)+"%" : "—", "acertos (geral)");
   if(typeof updateMigrationButton === "function") updateMigrationButton();
   if(typeof updateModeTexts === "function") updateModeTexts();
+  renderTeacherRanking();
   renderTeacherList();
 }
 function renderTeacherList(){
@@ -9935,6 +10563,25 @@ function openReport(s){
                 }).join(" · ") + '</p>'
               : '<p class="empty">Fila vazia — erros novos entram automaticamente.</p>');
         })()) +
+    '<h3 style="font-size:1.1rem;margin-top:18px">Ranking e desafios da semana</h3>' +
+    (function(){
+      var st = rankingState(s);
+      var wc = weeklyChallenges(s, currentWeekStart());
+      var weeks = evolutionWeeks(s);
+      var delta = weeks[3].points - weeks[2].points;
+      return '<div class="help-stats" style="justify-content:flex-start;margin-bottom:8px">' +
+        '<span class="chip">' + icon("i-trophy","sm") + " " +
+          (st.optIn ? "participa como " + esc(rankingDisplayName(s)) : "não participa (opt-in)") + "</span>" +
+        '<span class="chip">' + icon("i-star","sm") + " " + wc.stats.points + " pts na semana</span>" +
+        '<span class="chip">' + icon("i-check","sm") + " desafios " + wc.doneCount + "/3</span>" +
+        '<span class="chip">' + icon("i-flame","sm") + " " + wc.stats.activeDays +
+          (wc.stats.activeDays === 1 ? " dia ativo" : " dias ativos") + "</span>" +
+        '<span class="chip">' + icon("i-refresh","sm") + " " + wc.stats.reviewSessions +
+          (wc.stats.reviewSessions === 1 ? " revisão" : " revisões") + "</span>" +
+        (weeks[2].points ? '<span class="chip">' + icon("i-chart","sm") + " " +
+          (delta >= 0 ? "+" : "") + delta + " pts vs. semana passada</span>" : "") +
+        "</div>";
+    })() +
     '<h3 style="font-size:1.1rem;margin-top:18px">Últimas conversas</h3>'+
     (hist.length ? hist.map(function(h){
       return '<div class="history-item"><span><span class="h-main">'+esc(THEME_LABEL[h.theme]||h.theme)+'</span><br>'+
@@ -10135,6 +10782,7 @@ function openEdit(id){
   reviewBox.checked = !s || s.reviewEnabled !== false;
   reviewBox.disabled = !!(cloudPanel && (!s || !claimedCloud));
   updateEditReviewInfo(s, cloudPanel, claimedCloud);
+  updateEditRankingInfo(s);
   var auto = !s || s.voiceRate === null || s.voiceRate === undefined;
   $("edit-voice-auto").checked = auto;
   $("edit-voice").value = auto ? LEVEL_RATE[editLevel] : s.voiceRate;
@@ -11996,6 +12644,7 @@ function finishSession(early){
         return '<span class="ach"><span class="a-ic">'+icon(a[2])+'</span>'+esc(a[1])+'</span>';
       }).join("")+'</div>'
     : "");
+  $("summary-ranking").innerHTML = summaryRankingHTML(s);
   $("summary-review").innerHTML = session.corrected.length
     ? '<h3 style="text-align:left;margin-bottom:12px">Para revisar — frases corrigidas</h3>'+
       '<div class="review-list">'+session.corrected.map(function(c,i){
