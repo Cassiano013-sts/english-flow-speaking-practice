@@ -188,6 +188,17 @@ svg.ic.lg{width:30px;height:30px}
 .theme-card.surprise{background:linear-gradient(140deg,var(--sky),var(--blue));border-color:transparent;color:#fff;box-shadow:0 5px 0 var(--blue-dark)}
 .theme-card.surprise .t-en{color:rgba(255,255,255,.85)}
 .theme-card.surprise .t-ic{background:rgba(255,255,255,.22)}
+.review-card{margin-top:26px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--sky) 14%,var(--card)),var(--card));
+  border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.review-card .r-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(140deg,#a78bfa,#7c3aed)}
+.review-card .r-main{flex:1;min-width:220px}
+.review-card h3{font-size:1.25rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.review-card .r-sub{color:var(--muted);font-weight:700;line-height:1.5;margin-top:5px}
+.review-dots{display:inline-flex;gap:5px;vertical-align:middle}
+.review-dots i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
+.review-dots i.on{background:var(--green)}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{padding:22px}
 .panel h3{font-size:1.15rem;margin-bottom:13px;display:flex;align-items:center;gap:8px}
@@ -725,6 +736,7 @@ footer.site a{color:var(--blue);font-weight:900}
       <button class="btn btn-ghost btn-sm" id="edit-profile-btn"><svg class="ic sm"><use href="#i-gear"/></svg> Meu perfil</button>
     </div>
     <div class="stat-row" id="dash-stats"></div>
+    <div id="review-slot"></div>
 
     <h3 class="section-title">Escolha um tema e comece a falar
       <span class="sub">10 trocas por sessão · responda com a voz</span></h3>
@@ -821,6 +833,16 @@ footer.site a{color:var(--blue);font-weight:900}
             <p class="hint-text" id="edit-voice-label"></p>
             <button type="button" class="btn btn-ghost btn-sm" id="edit-voice-test" style="margin-top:8px">
               <svg class="ic sm"><use href="#i-volume"/></svg> Ouvir exemplo nesta velocidade</button>
+          </div>
+          <div class="field" id="edit-review-field">
+            <label>Revisão inteligente</label>
+            <label class="check-item" style="margin-bottom:10px">
+              <input type="checkbox" id="edit-review-enabled" aria-label="Revisão inteligente ativada">
+              <span>Ativada para este aluno<small>Erros voltam em dias espaçados (hoje, 1, 3, 7 e 14 dias) com pergunta parecida</small></span>
+            </label>
+            <p class="hint-text" id="edit-review-info"></p>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="edit-review-clear" style="margin-top:8px">
+              <svg class="ic sm"><use href="#i-trash"/></svg> Limpar fila de revisão</button>
           </div>
           <div id="edit-report-mini"></div>
         </div>
@@ -1060,6 +1082,7 @@ var THEMES = [
 ];
 var THEME_LABEL = {};
 THEMES.forEach(function(t){ THEME_LABEL[t[0]] = t[1]; });
+THEME_LABEL["review"] = "Revisão inteligente";
 
 /* Perguntas: [nível, pergunta, tradução, dica, gramática exigida]
    A tutora só faz a pergunta se TODA a gramática exigida estiver marcada. */
@@ -1288,7 +1311,8 @@ var ACHIEVEMENTS = [
   ["streak7","7 dias seguidos","i-flame",function(s){return computeStreak(s)>=7;}],
   ["answers50","50 respostas","i-volume",function(s){return s.totalAnswers>=50;}],
   ["perfect","Sessão perfeita","i-trophy",function(s){return !!s.flags && s.flags.perfectSession;}],
-  ["corrector","Mestre das correções","i-check",function(s){return (s.correctionsRepeated||0)>=5;}]
+  ["corrector","Mestre das correções","i-check",function(s){return (s.correctionsRepeated||0)>=5;}],
+  ["reviewer","Revisão em dia","i-refresh",function(s){return !!(s.review && s.review.done>=5);}]
 ];
 
 var PRAISES = ["Excellent!","Great job!","Perfect!","Very good!","Nice work!","That's right!","Wonderful!","Super!"];
@@ -3674,6 +3698,130 @@ function extraClauseTail(corrected, filled, value){
   return "";
 }
 
+/* ===== Contexto estrito (auditoria 30/12) =====
+   Frase gramatical sobre outro assunto NÃO responde à pergunta:
+   sim/não exige o verbo/adjetivo da pergunta (ou yes/no, resposta
+   curta com auxiliar, antônimo); escolha exige o verbo da escolha
+   ou prefer. Sinônimo solto do tema ("I like my job" para "Do you
+   work every day?") não conta mais como resposta. */
+function ctxWordForms(w){
+  var forms = [w, w+"s", w+"es", w+"ed", w+"ing", w+"d"];
+  if(/e$/.test(w)) forms.push(w.slice(0,-1)+"ing");
+  if(/[^aeiou]y$/.test(w)){ forms.push(w.slice(0,-1)+"ies"); forms.push(w.slice(0,-1)+"ied"); }
+  if(BASE_TO_PAST[w]) forms.push(BASE_TO_PAST[w]);
+  if(IRREGULAR_PAST[w]) forms.push(IRREGULAR_PAST[w]);
+  return forms;
+}
+function ctxHas(text, words){
+  var t = " " + String(text||"").toLowerCase().replace(/[^a-zà-ÿ0-9'\s]/g," ") + " ";
+  return words.some(function(w){
+    return ctxWordForms(w).some(function(f){ return t.indexOf(" "+f+" ") >= 0; });
+  });
+}
+var CTX_ANTONYM = {happy:["sad","fine","good","great","ok","okay"],tired:["rested","fine","good"],
+  hungry:["full"],busy:["free"],difficult:["easy","hard"],easy:["difficult","hard"],
+  expensive:["cheap"],cheap:["expensive"],big:["small","large"],small:["big","large"],
+  good:["bad","great","fine","well"],bad:["good","great"],fun:["boring"],
+  sick:["fine","healthy","well"],married:["single"],single:["married"],
+  hot:["cold"],cold:["hot"],young:["old"],old:["young"],fast:["slow"],slow:["fast"],
+  beautiful:["ugly"],important:["unimportant"],healthy:["sick","ill"],strong:["weak"],
+  weak:["strong"],ready:["unready"],right:["wrong"],wrong:["right"],free:["busy"],
+  near:["far"],far:["near"],early:["late"],late:["early"],favorite:["favorite"]};
+var CTX_VERB_SYN = {exercise:["run","swim","gym","workout"],study:["learn"],speak:["talk"],
+  travel:["went","been","visit"],visit:["went","been"],sleep:["rest","slept"],
+  buy:["shop","shopping","bought"],eat:["have"],drink:["have"],cook:["make"],
+  swim:["pool"],play:["practice"],work:["worked"],live:["stay"],like:["love","hate","enjoy","prefer"],
+  read:["book"],watch:["see"],listen:["hear"],go:["went","been","travel"],come:["came"],
+  start:["begin"],finish:["end"],help:["support"],teach:["train"],learn:["study"]};
+function strictContextExplain(orig, prompt, info){
+  if(!prompt || !info || info.type === "thereIs") return null;
+  var text = String(orig||"").trim();
+  if(isBareShortAnswer(text)) return null;
+  /* "Yes, I like pizza" NÃO responde "Do you work every day?":
+     o yes/no inicial não libera o resto — a cláusula depois dele
+     continua precisando responder à pergunta. Só yes/no sozinho
+     ou com auxiliar curto ("Yes, I do") passa direto. */
+  var opener = text.match(/^(yes|no|yeah|yep|nope|sometimes|maybe|of course|sure|not really|not yet|never|always|usually|often|a little|i hope so|i think so|me too|well)\b[,!]?\s*/i);
+  if(opener){
+    var body = text.slice(opener[0].length).trim();
+    if(!body || isBareShortAnswer(body) ||
+       /^(i|it|they|there|people|we|he|she) (am|is|are|do|does|did|can|could|have|has|should|will|would)(n't| not)?\.?$/i.test(body) ||
+       /^i'?m not\.?$/i.test(body))
+      return null;
+    text = body;
+  }
+  var ql = effectiveQuestion(prompt.q).toLowerCase();
+  var explain = "Essa frase não responde à pergunta. Tenta com este padrão: <b>" +
+    info.display + "</b> — completa com a sua informação e repete comigo.";
+  var m;
+  /* escolha com verbo: "Do you drink coffee or tea?" pede drink/prefer,
+     não "I like coffee shops" */
+  if(m = ql.match(/^do you ([a-z]+) .+ or /)){
+    var cv = m[1];
+    var altVerb = ql.match(/^do you ([a-z]+) or ([a-z]+)/);
+    var allowed = [cv,"prefer"].concat(CTX_VERB_SYN[cv]||[]);
+    if(altVerb) allowed.push(altVerb[2]);
+    if(cv === "like") allowed = allowed.concat(["love","hate","enjoy"]);
+    return ctxHas(text, allowed) ? null : explain;
+  }
+  /* sim/não com verbo: exige o verbo da pergunta (ou sinônimo verbal) */
+  if(m = ql.match(/^(do|does|did|can|could|will|would|should|must|have|has) (you|people|he|she|they|we) (?:ever )?([a-z]+)/)){
+    var verb = m[3];
+    if(IRREGULAR_PAST[verb]) verb = IRREGULAR_PAST[verb];
+    var allowed2 = [verb].concat(CTX_VERB_SYN[verb]||[]);
+    return ctxHas(text, allowed2) ? null : explain;
+  }
+  /* are you + adjetivo/profissão/-ing: exige a palavra, antônimo ou I am */
+  if(m = ql.match(/^(are|were) you (?:a |an )?([a-z]+)/)){
+    var w = m[2];
+    if(/^(fine|great|good|ok|okay)\b/i.test(text)) return null;
+    /* "I am a teacher" não responde "Are you tired?": I am só conta
+       com adjetivo/profissão que responde à pergunta */
+    if(/\b(i am|i'm|i was)\b/i.test(text)){
+      if(ADJ_WORDS[w] && ctxHas(text, [w,"fine","good","great","ok","okay"].concat(CTX_ANTONYM[w]||[])))
+        return null;
+      if(JOB_WORDS[w] && /\bi am an? ([a-z]+)/i.test(text) &&
+         JOB_WORDS[(text.match(/\bi am an? ([a-z]+)/i)||[])[1].toLowerCase()])
+        return null;
+      if(/ing$/.test(w) && ctxHas(text, [w, w.replace(/ing$/,"")])) return null;
+      /* "I'm not" isolado responde; com complemento, o complemento
+         precisa ser o da pergunta ("I am not a teacher" não responde
+         "Are you tired?") */
+      if(/^\s*(i am not|i'm not)\.?\s*$/i.test(text)) return null;
+    }
+    if(w === "at" || w === "in" || w === "on"){
+      var place = ql.replace(/^(are|were) you (at|in|on) /,"").replace(/\?$/,"")
+        .split(/\s+/).filter(function(x){ return !Q_STOP[x]; });
+      return ctxHas(text, place.concat(["home","house"])) ? null : explain;
+    }
+    var base = /ing$/.test(w) ? w.replace(/ing$/,"") : w;
+    var allowed3 = [w, base].concat(CTX_ANTONYM[w]||[]);
+    return ctxHas(text, allowed3) ? null : explain;
+  }
+  /* are + substantivo + adjetivo: "Are clothes expensive in your city?" */
+  if(m = ql.match(/^are [a-z]+ ([a-z]+) (?:in|on|at|for)\b/)){
+    if(ADJ_WORDS[m[1]]){
+      var allowed4 = [m[1]].concat(CTX_ANTONYM[m[1]]||[]);
+      if(/\b(they are|they're|it is|it's)\b/i.test(text) && ctxHas(text, allowed4)) return null;
+      return ctxHas(text, allowed4) ? null : explain;
+    }
+  }
+  /* is + predicado: "Is your work difficult?" / "Is Saturday your favorite day?" */
+  if(/^is /.test(ql) && !/^is there\b/.test(ql)){
+    var content = ql.replace(/\?$/,"").split(/\s+/).filter(function(x){
+      return x !== "is" && !Q_STOP[x] && x !== "for";
+    });
+    var pred = content[content.length-1];
+    if((pred === "day" || pred === "job" || pred === "time") &&
+       content[content.length-2] === "favorite") pred = "favorite";
+    if(pred){
+      var allowed5 = [pred].concat(CTX_ANTONYM[pred]||[]);
+      return ctxHas(text, allowed5) ? null : explain;
+    }
+  }
+  return null;
+}
+
 function patternPostCheck(orig, corrected, errors, prompt, info){
   if(!info) return {corrected:corrected, errors:errors};
   var invalid = invalidAnswerExplain(orig, prompt, info);
@@ -3716,6 +3864,13 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
      o valor com ___ */
   var pickedUpBuy = /what did you buy/i.test(prompt.q) &&
     /\bpicked up\s+(?!my\s+(?:brother|sister|mother|father|friend|son|daughter|husband|wife|kids?|children|grandmother|grandfather)\b|him\b|her\b|them\b|the\s+(?:kids?|children)\b)/i.test(String(orig));
+  if(errors.length === 0){
+    var strictCtx = strictContextExplain(orig, prompt, info);
+    if(strictCtx){
+      return {corrected:modelForPrompt(prompt, info, orig),
+        errors:[{cat:"pattern", explain:strictCtx}]};
+    }
+  }
   if(info.relevance && !pickedUpBuy && !isValueFragment(orig) &&
      !info.relevance.some(function(w){
        return new RegExp("\\b" + w + "\\b","i").test(orig) ||
@@ -3785,6 +3940,26 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
   }
   if(info.type === "favorite"){
     var lm = corrected.match(/\b(?:like|love|prefer) (.+?)\.?$/i);
+    if(lm && favoriteValueOK(info, lm[1].replace(/\bvery much\b/i,"").trim()) &&
+       !/\bfavorite\b/i.test(String(orig))){
+      /* gostar não é ser o favorito: "I like blue clothes" não responde
+         "What is your favorite color?" — converte com o valor do aluno */
+      var favVal = lm[1].replace(/\bvery much\b/i,"").trim().replace(/[.]+$/,"");
+      if(info.what === "color"){
+        var colorHit = favVal.match(/\b(blue|red|green|yellow|black|white|pink|purple|orange|brown|gray|grey|gold|silver)\b/i);
+        if(colorHit) favVal = colorHit[1].toLowerCase();
+      }
+      if(slotWords(favVal).length <= 3){
+        return {corrected:prettySentence("My favorite " + info.what + " is " + favVal),
+          errors:mergeErrors(errors, [{cat:"pattern",
+            explain:"A pergunta é o seu <b>favorito</b> — usa o padrão <b>My favorite " +
+              info.what + " is ___</b> com a sua resposta."}])};
+      }
+      return {corrected:modelForPrompt(prompt, info, orig),
+        errors:mergeErrors(errors, [{cat:"pattern",
+          explain:"Essa frase não responde à pergunta. Tenta assim: <b>" +
+            info.display + "</b> — completa com a sua informação e repete comigo."}])};
+    }
     if(lm && !favoriteValueOK(info, lm[1].replace(/\bvery much\b/i,"").trim())){
       return {corrected:modelForPrompt(prompt, info, orig),
         errors:mergeErrors(errors, [{cat:"pattern",
@@ -3827,6 +4002,7 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
           info.display + "</b> — completa com a sua informação e repete comigo."}]};
   }
   if(info.yesNo && errors.length === 0 &&
+     strictContextExplain(orig, prompt, info) &&
      !answersQuestion(orig, prompt, info) && !isValueFragment(orig) &&
      !/^(yes|no|i hope so|i think so|me too|of course|sure|maybe|not really|not yet|never|a little|sometimes)\b/i.test(String(orig).trim())){
     return {corrected:modelForPrompt(prompt, info, orig),
@@ -3855,6 +4031,13 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
       return {corrected:prettySentence(orig), errors:[]};
     return {corrected:corrected, errors:errors};
   }
+  /* sim/não que já passou no contexto estrito (verbo/adjetivo da
+     pergunta presentes) não cai nas checagens antigas de relevância:
+     "I am fine" para "Are you tired?", "I am a teacher" para
+     "Are you a student?" são respostas certas */
+  if(errors.length === 0 && info.yesNo && info.type !== "thereIs" &&
+     !strictContextExplain(orig, prompt, info))
+    return {corrected:corrected, errors:errors};
   var value = extractPatternValue(orig, info);
   if(info.type === "thereIs") value = thereIsValue(info, value);
   if(info.type === "favorite" && !favoriteValueOK(info, value)) value = null;
@@ -6577,6 +6760,59 @@ function analyzeAnswer(raw, student, prompt, source){
   apply(/\b(a|an|the) \1\b/gi, function(m,w){ return w; },
     "article","Um artigo só: <b>a teacher</b>.");
 
+
+  /* ===== Omissões que passavam como certas (auditoria 30/12) ===== */
+  function ingOf(v){
+    if(/ie$/.test(v)) return v.slice(0,-2)+"ying";
+    if(/[^aeiou]e$/.test(v) && v.length > 2) return v.slice(0,-1)+"ing";
+    if(/^[a-z]*[^aeiou][aeiou][^aeiouwxy]$/.test(v) && v.length <= 4) return v+v.slice(-1)+"ing";
+    return v+"ing";
+  }
+  /* ever sem have: "I ever tried" -> "I have ever tried" (na verdade
+     have + ever; a forma natural vem do padrão da pergunta) */
+  apply(/\b(I|you|we|they) ever (\w+(?:ed|en)|been|gone|done|seen|eaten|drunk|written|spoken|taken|given|bought|brought|thought|taught|caught|slept|kept|left|felt|met|paid|said|made|had|read|run|come|become)\b/gi,
+    function(m,subj,verb){ return subj+" have "+verb.toLowerCase(); },
+    "verbTense","Experiência pede <b>have + particípio</b>: <b>I have tried</b> / <b>I have never tried</b>. O <b>ever</b> fica só na pergunta (não “I ever tried”).");
+  apply(/\b(he|she) ever (\w+(?:ed|en)|been|gone|done|seen|eaten|drunk|written|spoken|taken|given|bought|brought|thought|taught|caught|slept|kept|left|felt|met|paid|said|made|had|read|run|come|become)\b/gi,
+    function(m,subj,verb){ return subj+" has "+verb.toLowerCase(); },
+    "verbTense","Experiência pede <b>has + particípio</b>: <b>She has tried</b>. O <b>ever</b> fica só na pergunta (não “she ever tried”).");
+  /* never respondendo Have you ever…? sem have */
+  apply(/\b(I|you|we|they) never (\w+(?:ed|en)|been|gone|done|seen|eaten|drunk|written|spoken|taken|given|bought|brought|thought|taught|caught|slept|kept|left|felt|met|paid|said|made|had|read|run|come|become)\b/gi,
+    function(m,subj,verb){
+      if(!prompt || !/have you ever/i.test(prompt.q||"")) return m;
+      return subj+" have never "+verb.toLowerCase();
+    },
+    "verbTense","Respondendo <b>Have you ever…?</b>, o não é <b>I have never + particípio</b>: <b>I have never traveled</b>.");
+  /* sujeito + here/there/home sem to be: "I here for ten years" */
+  apply(/(^|\s)(yes,?\s+|no,?\s+)?(I|you|he|she|we|they) (here|there|home)\b/gi,
+    function(m,pre,yn,subj,place){
+      return pre+(yn||"")+subj+" "+beFor(subj)+" "+place.toLowerCase();
+    },
+    "missingVerb","Faltou o verbo <b>to be</b>: <b>I am here</b>, <b>she is home</b>.");
+  /* plano futuro sem going to/will: "I study tomorrow" respondendo
+     What are you going to do…? / What are you doing this weekend? */
+  apply(/\b(I|you|he|she|we|they) ([a-z]+)\b(?=[^.]*\b(tomorrow|this weekend|next weekend|next week|next month|next year|tonight)\b)/gi,
+    function(m,subj,verb){
+      if(!prompt) return m;
+      var ql = (prompt.q||"").toLowerCase();
+      var futureQ = /what are you going to do|what are you doing (this|next)|what are you going to (eat|study|buy)/.test(ql);
+      if(!futureQ) return m;
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v) < 0) return m;
+      if(/\b(going to|will|am|is|are)\b/i.test(text)) return m;
+      return subj+" "+beFor(subj)+" going to "+v;
+    },
+    "verbTense","Plano futuro pede <b>going to</b>: <b>I am going to study tomorrow</b> (não “I study tomorrow”).");
+  /* agora sem contínuo: "I study now" respondendo What are you doing now? */
+  apply(/\b(I|you|he|she|we|they) ([a-z]+) now\b/gi,
+    function(m,subj,verb){
+      if(!prompt || !/what are you doing now/i.test(prompt.q||"")) return m;
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v) < 0) return m;
+      return subj+" "+beFor(subj)+" "+ingOf(v)+" now";
+    },
+    "verbTense","Ação acontecendo agora pede <b>present continuous</b>: <b>I am studying now</b>.");
+
   /* ===== Coerência com a pergunta ===== */
   if(prompt && prompt.q){
     var qWords = effectiveQuestion(prompt.q).toLowerCase().replace(/[^a-z'\s]/g," ").split(/\s+/).filter(Boolean);
@@ -6942,11 +7178,12 @@ function analyzeAnswer(raw, student, prompt, source){
     });
   })();
 
-  /* ===== Sem verbo = não dá para validar como certa =====
-     (resposta curta que bate com o padrão da pergunta — "Priscilla",
-     "20", "Pizza" — está certa como resposta curta; a tela pede a
-     frase completa em seguida) */
-  if(errors.length===0 && !(patternInfo && matchPatterns(originalCleaned, patternInfo))){
+  /* ===== Sem verbo = nunca certa (auditoria 30/12) =====
+     Valor solto que bate com o blank do padrão ("Priscilla", "20",
+     "Pizza", "Blue") NÃO é frase: ganha a estrutura completa com o
+     valor do aluno e vira correção para repetir. Fragmento curto
+     sem cláusula (sujeito + verbo) também não passa. */
+  if(errors.length===0){
     var tokens = text.toLowerCase().replace(/[^a-z0-9'\s]/g," ").split(/\s+/).filter(Boolean);
     var VERB_TOKENS = {};
     ["am","is","are","was","were","be","been","being","do","does","did","done","have","has","had",
@@ -6955,7 +7192,15 @@ function analyzeAnswer(raw, student, prompt, source){
      "i'll","you'll","he'll","she'll","we'll","they'll","i'd","you'd","he'd","she'd","we'd","they'd",
      "don't","doesn't","didn't","can't","won't","isn't","aren't","wasn't","weren't","haven't","hasn't",
      "let's","that's","there's","what's"].forEach(function(w){ VERB_TOKENS[w]=true; });
-    BASE_VERBS.forEach(function(v){ VERB_TOKENS[v]=true; VERB_TOKENS[thirdPerson(v)]=true; });
+    BASE_VERBS.forEach(function(v){ VERB_TOKENS[v]=true; VERB_TOKENS[thirdPerson(v)]=true; VERB_TOKENS[pastOf(v)]=true; });
+    ["meditate","jog","hike","camp","fish","surf","skate","ski","bake","grill","taste","smell",
+     "collect","paint","photograph","design","program","code","edit","record","stream","post",
+     "chat","text","shop","save","invest","borrow","lend","rent","own","share","join","attend",
+     "graduate","apply","interview","manage","lead","organize","plan","prepare","decide",
+     "develop","create","feed","raise","grow","plant","water","fix","build","draw","sing",
+     "pray","thank","greet","introduce","describe","explain","discuss","argue","complain",
+     "celebrate","invite","welcome","visit","tour","explore","discover","invent","produce"]
+     .forEach(function(v){ VERB_TOKENS[v]=true; VERB_TOKENS[thirdPerson(v)]=true; });
     Object.keys(IRREGULAR_PAST).forEach(function(p){ VERB_TOKENS[p]=true; });
     Object.keys(PART_OF).forEach(function(k){ VERB_TOKENS[PART_OF[k]]=true; });
     var ED_ADJ = {tired:1,bored:1,married:1,interested:1,excited:1,worried:1,surprised:1,
@@ -6967,11 +7212,27 @@ function analyzeAnswer(raw, student, prompt, source){
       return false;
     });
     var joined = tokens.join(" ");
-    var okFragment = /^(yes|no|me too|of course|thank you.*|thanks.*|good morning|good afternoon|good evening|good night|every day|a little|very much|i think so|i hope so|congratulations.*|happy birthday.*|good luck.*|good job|great job|well done)$/.test(joined) ||
-      (tokens.length <= 4 && tokens.some(function(w){ return /^\d+$/.test(w); })) ||
-      (tokens.length<=3 && /^(at|in|on|with|for|to|from)$/.test(tokens[0]||""));
-    if(!hasVerb && !okFragment && (tokens.length>=2 ||
-        (tokens.length===1 && prompt && /how old|your name|favorite|where do you live|where are you from|what do you do|your job|how many|what time/i.test(prompt.q||"")))){
+    var okFragment = /^(thank you.*|thanks.*|good morning|good afternoon|good evening|good night|congratulations.*|happy birthday.*|good luck.*|good job|great job|well done|me too)$/.test(joined);
+    /* cláusula de verdade: verbo finito depois de um sujeito
+       ("I exercise", "Pizza is delicious"); verbo solto no começo
+       ("Exercise every day", "Rest and relax") é fragmento */
+    var hasClause = tokens.some(function(w,i){
+      if(i === 0) return false;
+      /* -ing só é verbo com sujeito/auxiliar antes: "online
+         shopping cheaper" (shopping = substantivo) não é cláusula;
+         "I studying now" é tentativa de contínuo (corrigida antes) */
+      var rawPrev = (cleaned.split(/\s+/)[i-1] || "");
+      var isVerb = VERB_TOKENS[w] ||
+        (/ed$/.test(w) && w.length>3 && !ED_ADJ[w]) ||
+        (/ing$/.test(w) && w.length>4 &&
+         ["morning","evening","king","thing","spring","string","during","shopping"].indexOf(w)<0 &&
+         (/^(i|you|he|she|it|we|they|am|is|are|was|were)$/.test(tokens[i-1]) ||
+          /^[A-ZÀ-Þ]/.test(rawPrev)));
+      if(!isVerb) return false;
+      return !/^(a|an|the|to|in|on|at|with|for|of|very|really|so|and|but|because|yes|no|after|before)$/.test(tokens[i-1]);
+    }) || isBareShortAnswer(cleaned) ||
+      /^(i'm|you're|he's|she's|it's|we're|they're|i've|we've|they've|i'll|that's|there's)$/.test(tokens[0]||"");
+    if((!hasVerb || !hasClause) && !okFragment && tokens.length>=1 && prompt){
       /* Blank livre: se o aluno só disse o valor ("pizza", "Geane", "30",
          "Santos"), completamos a estrutura da dica COM O VALOR DELE —
          nunca substituímos por um valor-modelo. */
@@ -7003,7 +7264,29 @@ function analyzeAnswer(raw, student, prompt, source){
             }
           }
           var blankValue = blank.split(/\s+/).slice(overlap).join(" ");
-          if(blankValue) salvaged = prefix+" "+blankValue;
+          /* valor que não cabe no blank não vira frase ("I am a Yes",
+             "I live in a blue"): nesses casos mostra o modelo */
+          if(/^(yes|no|yeah|yep|nope|ok|okay|sure|maybe)$/i.test(blankValue.trim()))
+            blankValue = "";
+          if(blankValue && /\b(a|an)$/i.test(prefix)){
+            var lastBv = blankValue.trim().split(/\s+/).pop().toLowerCase();
+            if(!JOB_WORDS[lastBv] &&
+               !new RegExp("^(?:"+COUNT_NOUNS+")$","i").test(lastBv))
+              blankValue = "";
+          }
+          if(blankValue){
+            /* valor comum não ganha maiúscula no meio da frase
+               ("Blue" -> "My favorite color is blue") e artigo
+               concorda ("a English teacher" -> "an English teacher") */
+            var bvWords = blankValue.split(/\s+/);
+            if(/^(blue|red|green|yellow|black|white|pink|purple|orange|brown|gray|grey|pizza|sushi|student|teacher|doctor|big|small|happy|tired|hungry|busy|good|great|nice|beautiful|delicious|fun|interesting|important|difficult|easy|expensive|cheap|popular|wonderful|amazing|boring|exciting|calm|funny|healthy|strong|weak|fast|slow|young|old|tall|short|new|married|single|free|ready|sad|sick|angry|afraid|hot|cold|late|early|kind)$/i.test(bvWords[0]))
+              bvWords[0] = bvWords[0].toLowerCase();
+            blankValue = bvWords.join(" ");
+            var usePrefix = prefix;
+            if(/\ba$/i.test(usePrefix) && /^[aeiou]/i.test(blankValue))
+              usePrefix = usePrefix.replace(/\ba$/i,"an");
+            salvaged = usePrefix+" "+blankValue;
+          }
         }
       }
       if(!salvaged){
@@ -7148,6 +7431,45 @@ catch(e){ storageOK = false; }
 var memoryStore = null;
 /* Sanitiza um perfil vindo do armazenamento ou de arquivo importado:
    todo campo é validado/coagido antes de qualquer renderização. */
+/* Fila de revisão sanitizada: item inválido cai fora, nunca quebra
+   o perfil. step 0..4 = etapa do espaçamento (hoje/1/3/7/14 dias),
+   due = data local AAAA-MM-DD da próxima revisão. */
+function sanitizeReview(raw){
+  function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+  function str(v, max){ return typeof v === "string" ? v.slice(0, max||300) : ""; }
+  var grammarKeys = GRAMMAR.map(function(g){ return g[0]; });
+  var themeKeys = THEMES.map(function(t){ return t[0]; });
+  if(!raw || typeof raw !== "object" || Array.isArray(raw))
+    return {items:[], done:0, seeded:false, updatedAt:0};
+  var seen = {};
+  var items = (Array.isArray(raw.items) ? raw.items : []).map(function(it){
+    if(!it || typeof it !== "object") return null;
+    var q = str(it.q, 300).trim();
+    if(!q || !ERROR_CATEGORIES[it.cat]) return null;
+    var key = it.cat + "|" + q.toLowerCase();
+    if(seen[key]) return null;
+    seen[key] = true;
+    var step = num(it.step); if(step > 4) step = 4;
+    var lvl = num(it.lvl); if(lvl < 1 || lvl > 5) lvl = 1;
+    return {
+      id: str(it.id, 80) || ("r" + Math.random().toString(36).slice(2,10)),
+      cat: it.cat, q: q, pt: str(it.pt, 300), hint: str(it.hint, 300),
+      req: (Array.isArray(it.req) ? it.req : []).filter(function(g){
+        return grammarKeys.indexOf(g) >= 0;
+      }),
+      lvl: lvl,
+      theme: themeKeys.indexOf(it.theme) >= 0 ? it.theme : "",
+      said: str(it.said, 500), corrected: str(it.corrected, 500),
+      step: step,
+      due: /^\d{4}-\d{2}-\d{2}$/.test(it.due||"") ? it.due : "1970-01-01",
+      created: num(it.created), last: str(it.last, 10),
+      tries: num(it.tries), wins: num(it.wins), lapses: num(it.lapses),
+      lastQ: str(it.lastQ, 300)
+    };
+  }).filter(Boolean).slice(0, 60);
+  return {items:items, done:num(raw.done), seeded:!!raw.seeded,
+          updatedAt:num(raw.updatedAt)};
+}
 function sanitizeStudent(raw){
   if(!raw || typeof raw !== "object") return null;
   function num(v, def){ var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : (def||0); }
@@ -7162,7 +7484,7 @@ function sanitizeStudent(raw){
     if(!h || typeof h !== "object") return null;
     var help = (h.help && typeof h.help === "object") ? h.help : {};
     return {
-      date: num(h.date), theme: themeKeys.indexOf(h.theme)>=0 ? h.theme : "introductions",
+      date: num(h.date), theme: (themeKeys.indexOf(h.theme)>=0 || h.theme === "review") ? h.theme : "introductions",
       xp: num(h.xp), answers: num(h.answers), correct: num(h.correct),
       corrected: (Array.isArray(h.corrected) ? h.corrected : []).slice(-50).map(function(c){
         return (c && typeof c === "object")
@@ -7218,8 +7540,12 @@ function sanitizeStudent(raw){
     correctedRecent: (Array.isArray(raw.correctedRecent) ? raw.correctedRecent : [])
       .slice(-30).map(function(c){
         return (c && typeof c === "object")
-          ? {said: str(c.said, 500), corrected: str(c.corrected, 500)} : null;
-      }).filter(Boolean)
+          ? {said: str(c.said, 500), corrected: str(c.corrected, 500),
+             cat: ERROR_CATEGORIES[c.cat] ? c.cat : ""} : null;
+      }).filter(Boolean),
+    /* revisão inteligente: fila pessoal dos erros, espaçada */
+    reviewEnabled: raw.reviewEnabled !== false,
+    review: sanitizeReview(raw.review)
   };
 }
 /* Persistência: tudo mora em localStorage sob a chave estável
@@ -7303,7 +7629,8 @@ function newStudent(data){
     helpStats:{listening:0, revealed:0, translated:0, replays:0, helpRequests:0},
     errorCounts:{}, history:[], practiceDates:[], achievements:[],
     flags:{}, createdAt:Date.now(), lastPractice:null,
-    cloudId:null, inviteId:null, teacherId:null, claimed:false, correctedRecent:[]
+    cloudId:null, inviteId:null, teacherId:null, claimed:false, correctedRecent:[],
+    reviewEnabled:true, review:{items:[], done:0, seeded:false, updatedAt:0}
   };
 }
 function studentById(id){ return DB.students.find(function(s){return s.id===id;}) || null; }
@@ -7781,6 +8108,8 @@ var EFCloud = (function(){
       helpStats: obj(s.helpStats), errorCounts: obj(s.errorCounts),
       practiceDates: arr(s.practiceDates).slice(-400),
       flags: obj(s.flags), soundOn: s.soundOn !== false,
+      reviewEnabled: s.reviewEnabled !== false,
+      review: obj(s.review),
       createdAt: num(s.createdAt) || Date.now(),
       lastPracticeMs: num(s.lastPractice) || null
     };
@@ -7805,7 +8134,7 @@ var EFCloud = (function(){
     arr(errors).slice()
       .sort(function(a,b){ return Date.parse(a.created_at) - Date.parse(b.created_at); })
       .forEach(function(e){
-        var item = { said:e.said||"", corrected:e.corrected||"" };
+        var item = { said:e.said||"", corrected:e.corrected||"", cat:e.category||"" };
         var prev = correctedRecent[correctedRecent.length-1];
         /* um erro por categoria, mas a frase corrigida é uma só:
            não repete a mesma frase no relatório */
@@ -7832,6 +8161,8 @@ var EFCloud = (function(){
       helpStats: obj(stats.helpStats), errorCounts: errorCounts,
       history: history, practiceDates: arr(stats.practiceDates),
       achievements: arr(row.achievements), flags: obj(stats.flags),
+      reviewEnabled: stats.reviewEnabled !== false,
+      review: obj(stats.review),
       createdAt: num(stats.createdAt) || Date.parse(row.created_at) || Date.now(),
       lastPractice: num(stats.lastPracticeMs) ||
         (row.last_practice ? Date.parse(row.last_practice + "T12:00:00") : null)
@@ -7854,6 +8185,7 @@ var EFCloud = (function(){
       xp: 0, totalAnswers: 0, totalCorrect: 0, correctionsRepeated: 0,
       helpStats: {}, errorCounts: {}, history: [], practiceDates: [],
       achievements: [], flags: {},
+      reviewEnabled: true, review: {items:[], done:0, seeded:false, updatedAt:0},
       createdAt: Date.parse(row.created_at) || Date.now(), lastPractice: null
     };
     var s = (typeof sanitizeStudent === "function") ? sanitizeStudent(raw) : raw;
@@ -8226,6 +8558,25 @@ var EFCloud = (function(){
         return sb.from("profiles").update(configPatchFromStudent(studentLike))
           .eq("id", profileId).select().single().then(throwIf);
       },
+      /* Professor desativa/limpa a revisão: busca o stats fresco e
+         troca só review/reviewEnabled, sem tocar XP nem contadores. */
+      setStudentReview: function(profileId, review, reviewEnabled){
+        var self = this;
+        return this.fetchProfile(profileId).then(function(row){
+          if(!row) throw new Error("row-level security: perfil não encontrado");
+          var stats = obj(row.stats);
+          stats.review = obj(review);
+          stats.reviewEnabled = reviewEnabled !== false;
+          return sb.from("profiles")
+            .update({ stats:stats, updated_at:new Date().toISOString() })
+            .eq("id", profileId).select("id").then(function(res){
+              if(res.error) throw res.error;
+              if(!res.data || !res.data.length)
+                throw new Error("row-level security: perfil não atualizado");
+              return true;
+            });
+        });
+      },
       unlinkStudent: function(profileId){
         return sb.from("profiles")
           .update({ teacher_id:null, updated_at:new Date().toISOString() })
@@ -8565,7 +8916,14 @@ function mergeCachedProgress(student){
   if(cached.xp > student.xp || cached.totalAnswers > student.totalAnswers){
     ["xp","totalAnswers","totalCorrect","correctionsRepeated","helpStats",
      "errorCounts","practiceDates","achievements","flags","history",
-     "lastPractice","soundOn"].forEach(function(k){ student[k] = cached[k]; });
+     "lastPractice","soundOn","review","reviewEnabled"].forEach(function(k){ student[k] = cached[k]; });
+    student._needsPush = true;
+  } else if(cached.review && student.review &&
+            (cached.review.updatedAt||0) > (student.review.updatedAt||0) &&
+            cached.xp >= student.xp){
+    /* revisão feita offline neste aparelho, ainda não enviada */
+    student.review = cached.review;
+    student.reviewEnabled = cached.reviewEnabled;
     student._needsPush = true;
   }
   return student;
@@ -8889,9 +9247,16 @@ function cloudSaveStudent(existing, data){
          aluno não pode voltar nível/gramática antigos */
       if(existing.inviteId) return cloudApi.updateInvite(existing.inviteId, data);
     }).then(function(){
+      if(data.reviewEnabled !== undefined &&
+         data.reviewEnabled !== (existing.reviewEnabled !== false))
+        return cloudApi.setStudentReview(existing.cloudId,
+          existing.review || {items:[],done:0,seeded:true,updatedAt:Date.now()},
+          data.reviewEnabled);
+    }).then(function(){
       existing.name = data.name; existing.level = data.level;
       existing.grammar = data.grammar.slice(); existing.themes = data.themes.slice();
       existing.voiceRate = data.voiceRate;
+      if(data.reviewEnabled !== undefined) existing.reviewEnabled = data.reviewEnabled;
       upsertLocalMirror(data, null);
       saveDB(); renderTeacher(); show("teacher-home");
       toast("Aluno atualizado na nuvem: " + data.name + " (" + data.level + ", " +
@@ -9223,6 +9588,9 @@ function renderStudentHome(){
     statCard("i-mic","linear-gradient(140deg,#00a8e8,#1769ff)", s.totalAnswers, "respostas") +
     statCard("i-check","linear-gradient(140deg,#84e02e,#46a302)", acc===null?"—":acc+"%", "de acertos");
 
+  if(!isGuest() && !isPreview() && seedReviewFromHistory(s)) persistStudent();
+  renderReviewCard(s);
+
   var grid = $("theme-grid"); grid.innerHTML = "";
   var surprise = document.createElement("button");
   surprise.className = "theme-card surprise";
@@ -9544,6 +9912,29 @@ function openReport(s){
       return '<div class="review-item"><span class="r-text"><span class="r-wrong">'+esc(c.said)+'</span><br>'+
         '<b>'+esc(c.corrected)+'</b></span></div>';
     }).join("") : '<p class="empty">Nenhuma correção ainda.</p>')+
+    '<h3 style="font-size:1.1rem;margin-top:18px">Revisão inteligente</h3>' +
+    (s.reviewEnabled === false
+      ? '<p class="empty">Desativada para este aluno (Editar aluno → Revisão inteligente).</p>'
+      : (function(){
+          var rc = reviewCounts(s);
+          var catsInQueue = {};
+          reviewState(s).items.forEach(function(it){
+            catsInQueue[it.cat] = (catsInQueue[it.cat]||0) + 1;
+          });
+          var topCats = Object.keys(catsInQueue)
+            .sort(function(a,b){ return catsInQueue[b]-catsInQueue[a]; }).slice(0,3);
+          return '<div class="help-stats" style="justify-content:flex-start;margin-bottom:8px">' +
+            '<span class="chip">'+icon("i-refresh","sm")+' '+rc.eligible+' para revisar hoje</span>' +
+            '<span class="chip">'+icon("i-clock","sm")+' '+rc.total+' na fila</span>' +
+            '<span class="chip">'+icon("i-check","sm")+' '+rc.done+' fixadas</span>' +
+            (rc.next ? '<span class="chip">'+icon("i-cal","sm")+' próxima '+reviewDateLabel(rc.next)+'</span>' : "") +
+            '</div>' +
+            (topCats.length
+              ? '<p class="empty">Estruturas na fila: ' + topCats.map(function(c){
+                  return esc(ERROR_CATEGORIES[c]||c) + " (" + catsInQueue[c] + ")";
+                }).join(" · ") + '</p>'
+              : '<p class="empty">Fila vazia — erros novos entram automaticamente.</p>');
+        })()) +
     '<h3 style="font-size:1.1rem;margin-top:18px">Últimas conversas</h3>'+
     (hist.length ? hist.map(function(h){
       return '<div class="history-item"><span><span class="h-main">'+esc(THEME_LABEL[h.theme]||h.theme)+'</span><br>'+
@@ -9737,6 +10128,13 @@ function openEdit(id){
   } else if(claimedCloud){
     $("edit-report-mini").innerHTML = "";
   }
+  /* revisão inteligente: professor ativa/desativa e limpa a fila.
+     Convite na nuvem ainda não reivindicado não tem fila — o ajuste
+     vale a partir do primeiro acesso (padrão: ativada). */
+  var reviewBox = $("edit-review-enabled");
+  reviewBox.checked = !s || s.reviewEnabled !== false;
+  reviewBox.disabled = !!(cloudPanel && (!s || !claimedCloud));
+  updateEditReviewInfo(s, cloudPanel, claimedCloud);
   var auto = !s || s.voiceRate === null || s.voiceRate === undefined;
   $("edit-voice-auto").checked = auto;
   $("edit-voice").value = auto ? LEVEL_RATE[editLevel] : s.voiceRate;
@@ -9770,6 +10168,54 @@ $("edit-voice").addEventListener("input", updateVoiceLabel);
 $("edit-voice-test").addEventListener("click", function(){
   var rate = $("edit-voice-auto").checked ? LEVEL_RATE[editLevel] : parseFloat($("edit-voice").value);
   speakText("Hello! I am Flow, your English tutor. Let's practice speaking together!", rate, true);
+});
+function updateEditReviewInfo(s, cloudPanel, claimedCloud){
+  var info = $("edit-review-info");
+  var clearBtn = $("edit-review-clear");
+  if(!info) return;
+  if(cloudPanel && (!s || !claimedCloud)){
+    info.textContent = "Ativada por padrão. Depois do primeiro acesso do aluno, " +
+      "você pode desativar ou limpar a fila aqui.";
+    clearBtn.classList.add("hidden");
+    return;
+  }
+  if(!s){
+    info.textContent = "Erros do aluno voltam em dias espaçados até fixar.";
+    clearBtn.classList.add("hidden");
+    return;
+  }
+  var rc = reviewCounts(s);
+  info.textContent = rc.total + (rc.total === 1 ? " estrutura na fila" : " estruturas na fila") +
+    " · " + rc.eligible + " para revisar hoje · " + rc.done +
+    (rc.done === 1 ? " fixada" : " fixadas") +
+    (rc.next ? " · próxima " + reviewDateLabel(rc.next) : "") + ".";
+  clearBtn.classList.toggle("hidden", rc.total === 0);
+}
+$("edit-review-clear").addEventListener("click", function(){
+  var s = studentById(editingId); if(!s) return;
+  confirmModal("Limpar a fila de revisão de " + s.name + "?",
+    "As estruturas esperando revisão serão removidas. O XP, o histórico e as " +
+    "estruturas já fixadas <b>continuam</b>. Erros novos voltam a entrar na fila.",
+    "Limpar fila", function(){
+      var cleared = {items:[], done:(s.review && s.review.done) || 0,
+                     seeded:true, updatedAt:Date.now()};
+      if(typeof isCloudTeacher === "function" && isCloudTeacher() &&
+         s.claimed && s.cloudId){
+        if(!cloudApi){ toast("Sem conexão com a nuvem agora — conecte e tente de novo."); return; }
+        cloudApi.setStudentReview(s.cloudId, cleared, s.reviewEnabled !== false)
+          .then(function(){
+            s.review = cleared; saveDB();
+            updateEditReviewInfo(s, true, true);
+            toast("Fila de revisão de " + s.name.split(" ")[0] + " limpa na nuvem.");
+          })
+          .catch(function(err){ toast(EFCloud.translateError(err)); });
+        return;
+      }
+      s.review = cleared;
+      saveDB();
+      updateEditReviewInfo(s, false, false);
+      toast("Fila de revisão de " + s.name.split(" ")[0] + " limpa.");
+    });
 });
 $("edit-back").addEventListener("click", function(){ renderTeacher(); show("teacher-home"); });
 $("edit-cancel").addEventListener("click", function(){ renderTeacher(); show("teacher-home"); });
@@ -9823,7 +10269,8 @@ $("edit-form").addEventListener("submit", function(ev){
       return fail("A senha para passar ao aluno precisa de pelo menos 6 caracteres.");
     var data = { name:name, email:claimedCloud ? existing.email : email,
                  password:pass, level:editLevel, grammar:grammar,
-                 themes:themes, voiceRate:voiceRate };
+                 themes:themes, voiceRate:voiceRate,
+                 reviewEnabled:$("edit-review-enabled").checked };
     var submitBtn = ev.target.querySelector('button[type="submit"]');
     setBtnBusy(submitBtn, true, "Salvando na nuvem…");
     cloudSaveStudent(existing, data)
@@ -9841,12 +10288,14 @@ $("edit-form").addEventListener("submit", function(ev){
     var s = studentById(editingId);
     s.name = name; s.email = email; s.level = editLevel;
     s.grammar = grammar; s.themes = themes; s.voiceRate = voiceRate;
+    s.reviewEnabled = $("edit-review-enabled").checked;
     if(pass){ s.passHash = hashPw(pass); s.passHash256 = pwHash256(pass); s.linkPassHash = ""; s.linkPassMode = ""; }
     saveDB(); renderTeacher(); show("teacher-home");
     toast("Aluno atualizado: "+name+" ("+editLevel+", "+grammar.length+" tópicos liberados).");
   } else {
     var ns = newStudent({name:name, email:email, password:pass, level:editLevel});
     ns.grammar = grammar; ns.themes = themes; ns.voiceRate = voiceRate;
+    ns.reviewEnabled = $("edit-review-enabled").checked;
     DB.students.push(ns);
     saveDB(); renderTeacher(); show("teacher-home");
     toast("Aluno criado! Passe o e-mail e a senha para "+name.split(" ")[0]+" entrar.");
@@ -10487,6 +10936,322 @@ function praiseFor(text){
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 </script>
 <script>
+/* ================= Revisão inteligente espaçada =================
+   Fila pessoal dos erros do aluno. Cada erro vira um item que volta
+   hoje, depois em 1, 3, 7 e 14 dias; acertou avança de etapa,
+   errou volta para o começo (amanhã, para não repetir no mesmo
+   dia). A pergunta da revisão é PARECIDA, com valores diferentes —
+   nunca a mesma frase decorada. Sessão de no máximo 5 itens,
+   respeitando nível e gramática marcada pelo professor. A fila
+   mora no perfil (stats na nuvem): sincroniza pela mesma fila
+   offline do progresso, sem duplicar. */
+var REVIEW_INTERVALS = [0,1,3,7,14]; /* etapa -> dias até a próxima */
+var REVIEW_MAX_SESSION = 5;
+var REVIEW_CAT_GRAMMAR = {
+  verbTense:["pastSimple","presentPerfect","presentContinuous","pastContinuous","futureGoing","futureWill"],
+  subjectVerb:["presentSimple"],
+  article:["tobe","presentSimple"],
+  preposition:["prepositions"],
+  plural:["countable","thereis","presentSimple"],
+  comparative:["comparatives"],
+  wordOrder:[],
+  question:["questionWords"],
+  falseFriend:[],
+  vocabulary:[],
+  missingVerb:["tobe","presentSimple"],
+  uncountable:["countable"],
+  pattern:[],
+  capitalization:["tobe","questionWords"],
+  gerund:["gerund"],
+  other:[]
+};
+function reviewState(s){
+  if(!s.review || typeof s.review !== "object" || !Array.isArray(s.review.items))
+    s.review = {items:[], done:0, seeded:false, updatedAt:0};
+  return s.review;
+}
+function addDaysStr(dateStr, days){
+  var parts = String(dateStr).split("-");
+  var d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+  d.setDate(d.getDate() + days);
+  return todayStr(d);
+}
+function reviewDueItems(s){
+  if(!s || s.reviewEnabled === false) return [];
+  var today = todayStr();
+  return reviewState(s).items
+    .filter(function(it){ return it.due <= today; })
+    .sort(function(a,b){
+      return a.due < b.due ? -1 : a.due > b.due ? 1 : (a.step - b.step);
+    });
+}
+function reviewCounts(s){
+  var st = reviewState(s);
+  var due = reviewDueItems(s);
+  var eligible = due.filter(function(it){ return !!promptForReviewItem(s, it); });
+  var next = null;
+  st.items.forEach(function(it){
+    if(it.due > todayStr() && (!next || it.due < next)) next = it.due;
+  });
+  return {total:st.items.length, due:due.length, eligible:eligible.length,
+          done:st.done||0, next:next};
+}
+function reviewDateLabel(dateStr){
+  if(!dateStr) return "";
+  var today = todayStr();
+  if(dateStr <= today) return "hoje";
+  if(dateStr === addDaysStr(today,1)) return "amanhã";
+  var parts = dateStr.split("-");
+  return "em " + parts[2] + "/" + parts[1];
+}
+/* Pergunta parecida, valores diferentes: outra pergunta do banco que
+   treina a mesma estrutura, dentro do nível e da gramática marcada.
+   Gira conforme as tentativas para não repetir a mesma variação. */
+function variationPrompt(s, item, excludeQ){
+  var lvlNum = LEVELS.indexOf(s.level) + 1;
+  var target = REVIEW_CAT_GRAMMAR[item.cat] || [];
+  var pool = [];
+  Object.keys(PROMPTS).forEach(function(t){
+    PROMPTS[t].forEach(function(pr){ pool.push({p:pr, theme:t}); });
+  });
+  GENERIC.forEach(function(pr){ pool.push({p:pr, theme:""}); });
+  var scored = pool.filter(function(x){
+    return x.p.q !== item.q && x.p.q !== item.lastQ &&
+           !(excludeQ && excludeQ[x.p.q]) &&
+           x.p.lvl <= lvlNum && grammarOK(x.p, s);
+  }).map(function(x){
+    var hitsTarget = x.p.req.some(function(g){ return target.indexOf(g) >= 0; });
+    var sharesReq = x.p.req.some(function(g){ return item.req.indexOf(g) >= 0; });
+    var score = 0;
+    if(hitsTarget) score += 2;
+    if(sharesReq) score += 1;
+    if(x.theme && s.themes.indexOf(x.theme) >= 0) score += 1;
+    if(item.theme && x.theme === item.theme) score += 1;
+    return {p:x.p, theme:x.theme, score:score, hitsTarget:hitsTarget, sharesReq:sharesReq};
+  }).filter(function(x){
+    /* a variação treina a estrutura do erro: sem a gramática dela
+       marcada, o item espera — nunca vira pergunta de outro assunto */
+    return target.length ? x.hitsTarget : x.sharesReq;
+  });
+  if(!scored.length) return null;
+  var best = Math.max.apply(null, scored.map(function(x){ return x.score; }));
+  var top = scored.filter(function(x){ return x.score === best; })
+    .sort(function(a,b){ return a.p.q < b.p.q ? -1 : 1; });
+  var seed = 0;
+  for(var i=0;i<item.q.length;i++) seed += item.q.charCodeAt(i);
+  var pick = top[(seed + (item.tries||0)*7) % top.length];
+  return pick.p;
+}
+function promptForReviewItem(s, item, excludeQ){
+  var variation = variationPrompt(s, item, excludeQ);
+  if(variation) return variation;
+  var lvlNum = LEVELS.indexOf(s.level) + 1;
+  var original = {lvl:item.lvl, q:item.q, pt:item.pt, hint:item.hint, req:item.req.slice()};
+  if(item.lvl <= lvlNum && grammarOK(original, s)) return original;
+  return null; /* gramática desmarcada/nível baixou: espera liberar */
+}
+function buildReviewQueue(s){
+  var queue = [];
+  var usedQ = {};
+  reviewDueItems(s).forEach(function(item){
+    if(queue.length >= REVIEW_MAX_SESSION) return;
+    var pr = promptForReviewItem(s, item, usedQ);
+    if(!pr || usedQ[pr.q]) return;
+    usedQ[pr.q] = true;
+    var clone = {lvl:pr.lvl, q:pr.q, pt:pr.pt, hint:pr.hint,
+                 req:pr.req.slice(), _reviewId:item.id};
+    queue.push(clone);
+  });
+  return queue;
+}
+/* Erro em conversa normal entra (ou volta) para a fila: mesmo
+   estrutura+pergunta nunca duplica, só reinicia o espaçamento. */
+function recordReviewError(s, result, prompt, theme){
+  if(!s || !prompt || s.reviewEnabled === false) return;
+  if(!result || result.isCorrect || result.effort === false) return;
+  var st = reviewState(s);
+  var cats = [];
+  result.errors.forEach(function(e){
+    if(ERROR_CATEGORIES[e.cat] && cats.indexOf(e.cat) < 0) cats.push(e.cat);
+  });
+  cats.slice(0,3).forEach(function(cat){
+    var key = cat + "|" + prompt.q.toLowerCase();
+    var existing = null;
+    st.items.forEach(function(it){
+      if(it.cat + "|" + it.q.toLowerCase() === key) existing = it;
+    });
+    if(existing){
+      existing.step = 0;
+      existing.due = todayStr();
+      existing.said = result.said;
+      existing.corrected = result.corrected;
+      existing.lapses = (existing.lapses||0) + 1;
+    } else {
+      if(st.items.length >= 60){
+        /* fila cheia: sai o item mais avançado e distante */
+        var evict = 0;
+        st.items.forEach(function(it,i){
+          if(it.step > st.items[evict].step ||
+             (it.step === st.items[evict].step && it.due > st.items[evict].due))
+            evict = i;
+        });
+        st.items.splice(evict,1);
+      }
+      st.items.push({
+        id: uid(), cat:cat, q:prompt.q, pt:prompt.pt, hint:prompt.hint,
+        req:prompt.req.slice(), lvl:prompt.lvl, theme:theme || "",
+        said:result.said, corrected:result.corrected,
+        step:0, due:todayStr(), created:Date.now(), last:"",
+        tries:0, wins:0, lapses:0, lastQ:""
+      });
+    }
+  });
+  st.updatedAt = Date.now();
+}
+/* Resultado na sessão de revisão: acertou avança (1/3/7/14 dias e
+   depois fixa de vez), errou volta ao começo para amanhã. */
+function applyReviewResult(s, itemId, isCorrect, askedQ){
+  var st = reviewState(s);
+  var item = null;
+  st.items.forEach(function(it){ if(it.id === itemId) item = it; });
+  if(!item) return null;
+  item.tries = (item.tries||0) + 1;
+  item.last = todayStr();
+  if(askedQ) item.lastQ = askedQ;
+  var outcome;
+  if(isCorrect){
+    item.wins = (item.wins||0) + 1;
+    if(item.step >= 4){
+      st.items = st.items.filter(function(it){ return it.id !== itemId; });
+      st.done = (st.done||0) + 1;
+      outcome = {status:"mastered", days:0};
+    } else {
+      item.step += 1;
+      item.due = addDaysStr(todayStr(), REVIEW_INTERVALS[item.step]);
+      outcome = {status:"advanced", days:REVIEW_INTERVALS[item.step]};
+    }
+  } else {
+    item.lapses = (item.lapses||0) + 1;
+    item.step = 0;
+    item.due = addDaysStr(todayStr(), 1);
+    outcome = {status:"back", days:1};
+  }
+  st.updatedAt = Date.now();
+  return outcome;
+}
+/* Aluno antigo: erros já registrados (frases corrigidas recentes)
+   entram na fila uma única vez, ancorados na pergunta cujo padrão
+   a frase corrigida segue. Sem âncora, não inventa revisão. */
+function seedReviewFromHistory(s){
+  if(!s || s.reviewEnabled === false) return false;
+  var st = reviewState(s);
+  if(st.seeded) return false;
+  st.seeded = true;
+  var sources = [];
+  var seen = {};
+  function addSource(c){
+    if(!c || !c.corrected || /___|\s\/\s/.test(c.corrected)) return;
+    var key = (c.said||"") + "|" + c.corrected;
+    if(seen[key]) return;
+    seen[key] = true;
+    sources.push(c);
+  }
+  (s.correctedRecent||[]).forEach(addSource);
+  (s.history||[]).forEach(function(h){ (h.corrected||[]).forEach(addSource); });
+  if(!sources.length){ st.updatedAt = Date.now(); return true; }
+  var lvlNum = LEVELS.indexOf(s.level) + 1;
+  var pool = [];
+  Object.keys(PROMPTS).forEach(function(t){
+    PROMPTS[t].forEach(function(pr){ pool.push({p:pr, theme:t}); });
+  });
+  GENERIC.forEach(function(pr){ pool.push({p:pr, theme:""}); });
+  pool = pool.filter(function(x){ return x.p.lvl <= lvlNum && grammarOK(x.p, s); });
+  var added = 0;
+  sources.slice(-10).forEach(function(c){
+    if(added >= 10 || st.items.length >= 60) return;
+    var hit = null;
+    for(var i=0;i<pool.length;i++){
+      try{
+        if(matchPatterns(c.corrected, patternsFor(pool[i].p))){ hit = pool[i]; break; }
+      }catch(e){}
+    }
+    if(!hit) return;
+    var cat = ERROR_CATEGORIES[c.cat] ? c.cat : "pattern";
+    var key = cat + "|" + hit.p.q.toLowerCase();
+    if(st.items.some(function(it){ return it.cat+"|"+it.q.toLowerCase() === key; })) return;
+    st.items.push({
+      id: uid(), cat:cat, q:hit.p.q, pt:hit.p.pt, hint:hit.p.hint,
+      req:hit.p.req.slice(), lvl:hit.p.lvl, theme:hit.theme,
+      said:c.said||"", corrected:c.corrected,
+      step:0, due:todayStr(), created:Date.now(), last:"",
+      tries:0, wins:0, lapses:0, lastQ:""
+    });
+    added++;
+  });
+  st.updatedAt = Date.now();
+  return true;
+}
+function reviewDots(step){
+  var html = '<span class="review-dots" aria-hidden="true">';
+  for(var i=0;i<5;i++) html += '<i class="'+(i<=step?"on":"")+'"></i>';
+  return html + "</span>";
+}
+function renderReviewCard(s){
+  var slot = $("review-slot");
+  if(!slot || !s) return;
+  if(s.reviewEnabled === false){ slot.innerHTML = ""; return; }
+  var counts = reviewCounts(s);
+  var title = "Revisão inteligente";
+  var sub, btn = "";
+  if(counts.eligible > 0){
+    sub = "<b>" + counts.eligible + (counts.eligible === 1 ? " estrutura" : " estruturas") +
+      " para revisar hoje</b> — pergunta parecida, com valores novos, para fixar de verdade. " +
+      "Sessão curtinha de até " + REVIEW_MAX_SESSION + ".";
+    btn = '<button class="btn btn-green" id="review-start-btn">' + icon("i-refresh","sm") +
+      " Revisar agora</button>";
+  } else if(counts.due > 0){
+    sub = "Você tem revisão esperando a gramática ser liberada em aula. " +
+      "Assim que o Teacher Pedro marcar a estrutura, ela aparece aqui.";
+  } else if(counts.total > 0){
+    sub = "Tudo revisado por hoje! A próxima revisão chega <b>" +
+      reviewDateLabel(counts.next) + "</b>. Cada acerto espaça mais: 1, 3, 7 e 14 dias.";
+  } else if(counts.done > 0){
+    sub = "Fila zerada — nenhuma estrutura esperando. Erros novos entram aqui " +
+      "automaticamente e voltam em dias espaçados até fixar.";
+  } else {
+    sub = "Quando você errar numa conversa, a estrutura volta aqui em dias " +
+      "espaçados (hoje, 1, 3, 7 e 14 dias), com pergunta parecida, até fixar.";
+  }
+  var progress = counts.done > 0
+    ? ' <span class="chip">' + icon("i-check","sm") + " " + counts.done +
+      (counts.done === 1 ? " estrutura fixada" : " estruturas fixadas") + "</span>"
+    : "";
+  var queueChip = counts.total > 0
+    ? ' <span class="chip">' + icon("i-clock","sm") + " " + counts.total + " na fila</span>"
+    : "";
+  slot.innerHTML = '<div class="review-card">' +
+    '<span class="r-ic">' + icon("i-refresh","lg") + "</span>" +
+    '<div class="r-main"><h3>' + title + progress + queueChip + "</h3>" +
+    '<p class="r-sub">' + sub + "</p></div>" + btn + "</div>";
+  var b = $("review-start-btn");
+  if(b) b.addEventListener("click", startReview);
+}
+function startReview(){
+  var s = currentStudent(); if(!s) return;
+  if(s.reviewEnabled === false){
+    toast("A revisão inteligente está desativada no seu perfil — fala com o Teacher Pedro.");
+    return;
+  }
+  var queue = buildReviewQueue(s);
+  if(!queue.length){
+    toast("Nenhuma revisão para hoje. Volte amanhã ou faça uma conversa nova!");
+    renderStudentHome(); show("student-home");
+    return;
+  }
+  startConversation("review", queue);
+}
+</script>
+<script>
 /* ================= Sessão de conversa ================= */
 var session = null;
 var convTimers = [];
@@ -10495,24 +11260,27 @@ function clearConvTimers(){
   convTimers.forEach(function(id){ clearTimeout(id); });
   convTimers = [];
 }
-function startConversation(themeId){
+function startConversation(themeId, reviewQueue){
   var s = currentStudent(); if(!s) return;
   /* tema não liberado pelo professor não abre — nem pela conversa
-     surpresa, nem por chamada direta */
-  if((s.themes || []).indexOf(themeId) < 0){
+     surpresa, nem por chamada direta (revisão não é tema) */
+  if(!reviewQueue && (s.themes || []).indexOf(themeId) < 0){
     toast("Este tema ainda não foi liberado pelo Teacher Pedro para você.");
     renderStudentHome(); show("student-home");
     return;
   }
   stopListening(); stopSpeaking(); clearConvTimers();
-  var queue = buildQueue(s, themeId);
+  var queue = reviewQueue || buildQueue(s, themeId);
   if(!queue.length){
     toast("Ainda não há perguntas liberadas com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.");
     renderStudentHome(); show("student-home");
     return;
   }
   session = {
-    theme: themeId, queue: queue, idx: 0, total: queue.length,
+    theme: reviewQueue ? "review" : themeId,
+    mode: reviewQueue ? "review" : "theme",
+    reviewMastered: 0, reviewAdvanced: 0, reviewBack: 0,
+    queue: queue, idx: 0, total: queue.length,
     xp: 0, correct: 0, answers: 0, corrected: [], memory: {},
     memoryUsed: false, awaitingRepeat: null, repeatTries: 0,
     expandedFor: -1, finished: false, startedAt: Date.now(),
@@ -10522,7 +11290,7 @@ function startConversation(themeId){
     helpRequestsThisQuestion: 0, lastHelpSpoken: null,
     questionReady: false, answeredCurrent: false
   };
-  $("conv-title").textContent = THEME_LABEL[themeId] || "Conversa";
+  $("conv-title").textContent = reviewQueue ? "Revisão inteligente" : (THEME_LABEL[themeId] || "Conversa");
   $("conv-level-badge").textContent = s.level;
   $("preview-banner").classList.toggle("hidden", !isPreview());
   $("sr-notice").classList.toggle("hidden", !!SR);
@@ -10565,7 +11333,9 @@ function updateProgress(){
   $("progress-fill").style.width = pct + "%";
   $("progress-bar").setAttribute("aria-valuenow", pct);
   $("progress-text").textContent = session.idx >= session.total
-    ? "Sessão completa!" : "Pergunta " + (session.idx+1) + " de " + session.total;
+    ? "Sessão completa!"
+    : (session.mode === "review" ? "Revisão " : "Pergunta ") +
+      (session.idx+1) + " de " + session.total;
   $("progress-xp").textContent = "★ " + session.xp + " XP nesta sessão";
 }
 function currentPrompt(){
@@ -10646,7 +11416,9 @@ function askCurrent(first){
   updateProgress();
   var firstName = s && !isGuest() ? s.name.split(" ")[0] : "";
   var greeting = first && session.idx === 0
-    ? (firstName ? "Hello, "+firstName+"! " : "Hello! ") : "";
+    ? (session.mode === "review"
+        ? "Let's review together! "
+        : (firstName ? "Hello, "+firstName+"! " : "Hello! ")) : "";
   $("tutor-text").innerHTML = '<span class="typing-dots"><i></i><i></i><i></i></span>';
   later(function(){
     if(!session || session.finished) return;
@@ -11010,6 +11782,37 @@ function submitAnswer(rawText, source){
   }
   updateConvTools();
 
+  /* revisão inteligente: resultado mexe na fila (preview do
+     professor nunca toca a fila do aluno) */
+  var reviewLine = "";
+  var promptAnswered = currentPrompt();
+  if(session.mode === "review" && promptAnswered && promptAnswered._reviewId){
+    if(!isPreview()){
+      var outcome = applyReviewResult(s, promptAnswered._reviewId,
+                                      result.isCorrect, promptAnswered.q);
+      if(outcome){
+        if(outcome.status === "mastered"){
+          session.reviewMastered++;
+          reviewLine = '<p class="explain">' + icon("i-trophy","sm") +
+            " <b>Você fixou essa estrutura!</b> Ela sai da fila de revisão.</p>";
+        } else if(outcome.status === "advanced"){
+          session.reviewAdvanced++;
+          reviewLine = '<p class="explain">' + icon("i-refresh","sm") +
+            " <b>Revisão avançou!</b> Essa estrutura volta " +
+            (outcome.days === 1 ? "amanhã" : "em " + outcome.days + " dias") +
+            ", com outra pergunta parecida.</p>";
+        } else {
+          session.reviewBack++;
+          reviewLine = '<p class="explain">' + icon("i-refresh","sm") +
+            " Sem problema — essa estrutura volta <b>amanhã</b> na revisão, " +
+            "com uma pergunta parecida para você fixar.</p>";
+        }
+      }
+    }
+  } else if(session.mode !== "review" && !result.isCorrect && !isPreview()){
+    recordReviewError(s, result, promptAnswered, session.theme);
+  }
+
   if(result.isCorrect){
     /* XP cheio só no listening; revelar texto/tradução vale um
        pouco menos — banner e crédito usam o MESMO xpGain */
@@ -11031,6 +11834,7 @@ function submitAnswer(rawText, source){
         : helpCat === "revealed"
         ? '<p class="explain">'+icon("i-eye","sm")+' Com o texto da pergunta visível. Só ouvindo vale o XP cheio.</p>'
         : '<p class="explain">'+icon("i-lang","sm")+' Com tradução/dica visível. Só ouvindo vale o XP cheio.</p>')+
+      reviewLine +
       (tip ? '<div class="tip-box">'+icon("i-bulb","sm")+' <b>Dica:</b> '+tip+'</div>' : ""));
     $("tutor-text").textContent = praise2 + (reaction ? " " + reaction : "");
     speakText(praise2 + (reaction ? " " + reaction : ""), tutorRate(s));
@@ -11064,7 +11868,7 @@ function submitAnswer(rawText, source){
         ? '<div class="tip-box">'+icon("i-star","sm")+' <b>+'+effortXp+' XP de esforço</b> — '+
           'você tentou responder à pergunta, e isso conta!</div>'
         : "") +
-      explanations +
+      explanations + reviewLine +
       (tip2 ? '<div class="tip-box">'+icon("i-bulb","sm")+' <b>Dica:</b> '+tip2+'</div>' : "") +
       '<div class="feedback-actions">'+
         '<button class="btn btn-primary btn-sm" id="fb-listen">'+icon("i-volume","sm")+' Ouvir a frase certa</button>'+
@@ -11105,7 +11909,7 @@ function advance(){
   session.idx++;
   updateProgress();
   /* pergunta de memória no meio da conversa: mostra que a Flow escutou */
-  if(!session.memoryUsed && session.idx === 3 && session.idx < session.total){
+  if(session.mode !== "review" && !session.memoryUsed && session.idx === 3 && session.idx < session.total){
     var s = currentStudent();
     var follow = s ? memoryFollowUp(s, session.memory) : null;
     if(follow && s && grammarOK(follow, s) &&
@@ -11154,10 +11958,24 @@ function finishSession(early){
   var acc = session.answers ? Math.round(100*session.correct/session.answers) : 0;
   $("summary-title").textContent = acc >= 80 ? "Amazing work!" :
     acc >= 50 ? "Great job!" : "Good practice!";
-  $("summary-sub").innerHTML = early
-    ? "Você encerrou a sessão de <b>"+esc(THEME_LABEL[session.theme]||"")+"</b>. Cada minutinho falando conta!"
-    : "Você completou a conversa de <b>"+esc(THEME_LABEL[session.theme]||"")+"</b>. "+
-      (s && !isGuest() ? "Sequência atual: <b>"+computeStreak(s)+" dia(s)</b> seguidos." : "");
+  if(session.mode === "review"){
+    var remaining = s ? reviewCounts(s).eligible : 0;
+    $("summary-sub").innerHTML = "Revisão de hoje " + (early ? "encerrada" : "completa") + "! " +
+      (session.reviewMastered
+        ? "<b>" + session.reviewMastered + (session.reviewMastered === 1
+            ? " estrutura fixada</b> de vez. " : " estruturas fixadas</b> de vez. ") : "") +
+      (session.reviewAdvanced
+        ? session.reviewAdvanced + (session.reviewAdvanced === 1
+            ? " avançou" : " avançaram") + " no espaçamento. " : "") +
+      (remaining
+        ? "Ainda tem <b>" + remaining + "</b> para revisar hoje."
+        : "Nada mais para revisar hoje — até amanhã!");
+  } else {
+    $("summary-sub").innerHTML = early
+      ? "Você encerrou a sessão de <b>"+esc(THEME_LABEL[session.theme]||"")+"</b>. Cada minutinho falando conta!"
+      : "Você completou a conversa de <b>"+esc(THEME_LABEL[session.theme]||"")+"</b>. "+
+        (s && !isGuest() ? "Sequência atual: <b>"+computeStreak(s)+" dia(s)</b> seguidos." : "");
+  }
   $("summary-stats").innerHTML =
     '<div class="card stat"><span class="s-num" style="color:#b45309">★ '+session.xp+'</span><span class="s-label">XP ganho</span></div>'+
     '<div class="card stat"><span class="s-num">'+session.answers+'</span><span class="s-label">respostas</span></div>'+
@@ -11193,7 +12011,10 @@ function finishSession(early){
     });
   });
   var theme = session.theme;
-  $("summary-again").onclick = function(){ startConversation(theme); };
+  var wasReview = session.mode === "review";
+  $("summary-again").onclick = function(){
+    if(wasReview) startReview(); else startConversation(theme);
+  };
   show("summary");
   speakText(acc >= 80 ? "Amazing work! See you next time!" : "Great job! See you next time!",
     tutorRate(s));
