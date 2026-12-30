@@ -261,6 +261,70 @@ svg.ic.lg{width:30px;height:30px}
 .teacher-rank-card{margin-bottom:18px;padding:20px 22px}
 .summary-rank{background:var(--soft);border:2px solid var(--line);border-radius:18px;
   padding:15px 17px;font-weight:800;line-height:1.55;margin-bottom:20px;text-align:left}
+/* relatório para WhatsApp: prévia editável, cópia manual */
+.wa-report{border:2px solid var(--line);background:var(--soft);border-radius:20px;
+  padding:18px;margin:0 0 20px;text-align:left}
+.wa-report h4{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:1.12rem;
+  display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.wa-report h4 svg{flex:0 0 auto;margin-top:3px}
+.wa-report .wa-sub{color:var(--muted);font-weight:700;line-height:1.55;font-size:.92rem}
+.wa-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.wa-tabs .btn[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue);
+  box-shadow:0 4px 0 var(--blue-dark)}
+.wa-report textarea.input{min-height:238px;resize:vertical;line-height:1.55;font-weight:700;
+  background:var(--card)}
+.wa-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:var(--muted);font-weight:800;font-size:.84rem;margin-top:8px}
+.wa-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.wa-actions .btn{flex:1 1 170px}
+@media (max-width:560px){.wa-report{padding:15px}.wa-tabs .btn,.wa-actions .btn{flex:1 1 100%}}
+/* shadowing: ouvir, repetir e comparar palavra a palavra */
+.shadow-card{margin-top:16px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(140deg,color-mix(in srgb,#58cc02 13%,var(--card)),var(--card))}
+.shadow-card .r-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(140deg,#84e02e,#357a02)}
+.shadow-card .r-main{flex:1;min-width:220px}
+.shadow-card h3{font-size:1.25rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.shadow-card .r-sub{color:var(--muted);font-weight:700;line-height:1.5;margin-top:5px}
+.shadow-wrap{max-width:760px;margin:0 auto;padding-top:22px}
+.shadow-panel{padding:24px}
+.shadow-step{color:var(--muted);font-weight:900;font-size:.86rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.shadow-listen{display:flex;gap:14px;align-items:center;background:var(--soft);border:2px solid var(--line);
+  border-radius:20px;padding:18px;margin-bottom:16px}
+.shadow-listen .listen-waves i{background:var(--green-dark)}
+.shadow-phrase{font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(1.45rem,4.5vw,2.05rem);
+  font-weight:800;line-height:1.3;color:var(--navy);overflow-wrap:break-word}
+.shadow-meaning{margin-top:12px;background:var(--soft);border:2px dashed var(--line);border-radius:16px;
+  padding:13px 16px;font-weight:800;line-height:1.55}
+.shadow-meaning .r-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900}
+.shadow-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.shadow-actions .btn{flex:1 1 160px}
+.shadow-mic-zone{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 2px;text-align:center}
+.shadow-note{color:var(--muted);font-weight:700;line-height:1.55;font-size:.93rem}
+.shadow-words{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.shadow-word{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 13px;
+  font-weight:900;border:2px solid var(--line);background:var(--card)}
+.shadow-word.heard{background:#f0fdf4;border-color:#86efac;color:#15803d}
+.shadow-word.missed{background:#fffbeb;border-color:#fcd34d;color:#92400e;border-style:dashed}
+.shadow-word.extra{background:var(--soft);color:var(--muted)}
+@media (prefers-color-scheme: dark){
+  .shadow-word.heard{background:#0c2b1a;border-color:#166534;color:#4ade80}
+  .shadow-word.missed{background:#2b2107;border-color:#a16207;color:#fcd34d}}
+.shadow-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-weight:800;font-size:.88rem;margin-top:8px}
+.shadow-audio{width:100%;margin-top:10px}
+.shadow-error{background:#fffbeb;border:2px solid #fcd34d;border-radius:18px;padding:15px 17px;
+  color:#92400e;font-weight:700;line-height:1.55;margin-bottom:16px}
+@media (prefers-color-scheme: dark){.shadow-error{background:#2b2107;border-color:#a16207;color:#fde68a}}
+.shadow-type{display:flex;gap:10px;margin-top:16px}
+.shadow-type .input{flex:1;min-width:0}
+@media (max-width:560px){
+  .shadow-wrap{padding-top:14px}
+  .shadow-panel{padding:18px 16px}
+  .shadow-listen{padding:15px}
+  .shadow-actions .btn{flex:1 1 100%}
+  .shadow-type{flex-direction:column}
+  .shadow-type .btn{width:100%}
+}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .panel{padding:22px}
 .panel h3{font-size:1.15rem;margin-bottom:13px;display:flex;align-items:center;gap:8px}
@@ -804,6 +868,7 @@ footer.site a{color:var(--blue);font-weight:900}
     <div class="stat-row" id="dash-stats"></div>
     <div id="review-slot"></div>
     <div id="ranking-slot"></div>
+    <div id="shadowing-slot"></div>
 
     <h3 class="section-title">Escolha um tema e comece a falar
       <span class="sub">10 trocas por sessão · responda com a voz</span></h3>
@@ -1033,6 +1098,28 @@ footer.site a{color:var(--blue);font-weight:900}
       <div class="conv-footer">
         <button class="btn btn-ghost btn-sm" id="end-session"><svg class="ic sm"><use href="#i-x"/></svg> Encerrar sessão</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= SHADOWING ================= -->
+  <section id="screen-shadowing" class="hidden">
+    <div class="shadow-wrap">
+      <div class="preview-banner hidden" id="shadow-preview-banner">Pré-visualização do professor — este shadowing não entra no XP do aluno.</div>
+      <div class="conv-top">
+        <h2>Shadowing</h2>
+        <span class="badge green" id="shadow-level-badge">A1</span>
+        <span style="margin-left:auto">
+          <button type="button" class="tool-btn" id="shadow-exit"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg> Sair</button>
+        </span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progresso do shadowing" id="shadow-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="shadow-progress-fill"></div>
+      </div>
+      <div class="progress-label">
+        <span id="shadow-progress-text">Frase 1 de 5</span>
+        <span class="xp-now" id="shadow-progress-xp">★ 0 XP neste shadowing</span>
+      </div>
+      <div id="shadowing-root" aria-live="polite"></div>
     </div>
   </section>
 
@@ -7774,7 +7861,7 @@ function toast(msg){
 }
 
 /* ================= Navegação ================= */
-var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","summary"];
+var SCREENS = ["home","student-auth","teacher-auth","student-home","teacher-home","teacher-edit","conversation","shadowing","summary"];
 function show(screen){
   SCREENS.forEach(function(s){ $("screen-"+s).classList.toggle("hidden", s!==screen); });
   window.scrollTo({top:0,behavior:"smooth"});
@@ -7800,6 +7887,7 @@ function renderHeader(){
 }
 function goHome(){
   stopListening(); stopSpeaking(); clearConvTimers();
+  if(typeof stopShadowing === "function") stopShadowing();
   if(previewStudentId){ previewStudentId = null; previewSoundOn = null; renderTeacher(); show("teacher-home"); return; }
   if(DB.session && DB.session.role==="teacher"){
     renderTeacher(); show("teacher-home");
@@ -7813,6 +7901,7 @@ function goHome(){
 $("brand-btn").addEventListener("click", goHome);
 $("logout-btn").addEventListener("click", function(){
   stopListening(); stopSpeaking(); clearConvTimers();
+  if(typeof stopShadowing === "function") stopShadowing();
   /* no preview, o botão do topo volta ao painel do professor —
      não encerra a sessão dele (é o que o aviso do preview promete) */
   if(previewStudentId){
@@ -9432,10 +9521,12 @@ function openReportCloud(s){
   }
   if(!s.claimed || !s.cloudId){
     openModal('<h3>' + esc(s.name) + ' <span class="badge">' + s.level + '</span></h3>' +
-      '<p class="empty">Convite criado na nuvem, <b>aguardando o primeiro acesso</b> de ' +
+      '<p class="empty" style="margin-bottom:16px">Convite criado na nuvem, <b>aguardando o primeiro acesso</b> de ' +
       esc(s.name.split(" ")[0]) + '. Mande o <b>Link do aluno</b> junto com o e-mail e a senha — ' +
-      'assim que ela entrar e praticar, o relatório aparece aqui, de qualquer aparelho.</p>' +
+      'assim que ela entrar e praticar, os dados aparecem aqui, de qualquer aparelho.</p>' +
+      whatsappReportHTML(s) +
       '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Fechar</button></div>');
+    wireWhatsAppReport(s);
     return;
   }
   openModal('<h3>' + esc(s.name) + '</h3><p class="empty">Buscando o relatório na nuvem…</p>');
@@ -10217,6 +10308,7 @@ function renderStudentHome(){
   if(!isGuest() && !isPreview() && seedReviewFromHistory(s)) persistStudent();
   renderReviewCard(s);
   renderRankingCard(s);
+  renderShadowingCard(s);
 
   var grid = $("theme-grid"); grid.innerHTML = "";
   var surprise = document.createElement("button");
@@ -10502,6 +10594,289 @@ function openStudentLink(s){
   });
 }
 
+/* ================= Relatório para WhatsApp =================
+   Prévia editável gerada só com dados já registrados no perfil.
+   Duas versões: aluno/responsável (positiva e curta) e professor
+   (detalhada). Nunca envia sozinho: o professor confere, edita e
+   copia para colar onde quiser. O texto gerado não leva e-mail,
+   senha nem link — e a cópia é bloqueada se a edição incluir
+   e-mail ou link. Erros por categoria são o total registrado
+   (não existe recorte semanal deles) e são rotulados assim. */
+function reportCleanText(text, s){
+  var out = String(text || "")
+    .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g, "[removido]")
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[removido]");
+  if(s && s.email) out = out.split(s.email).join("[removido]");
+  return out;
+}
+function reportHasPrivateData(text, s){
+  var value = String(text || "");
+  return /\b[^\s@]+@[^\s@]+\.[^\s@]+\b/.test(value) ||
+    /\b(?:https?:\/\/|www\.)\S+/i.test(value) ||
+    !!(s && s.email && value.toLowerCase().indexOf(String(s.email).toLowerCase()) >= 0);
+}
+function reportPlural(n, singular, plural){
+  return n + " " + (n === 1 ? singular : plural);
+}
+function reportShort(text, max){
+  var value = String(text || "").replace(/\s+/g, " ").trim();
+  return value.length > max ? value.slice(0, max - 1).trim() + "…" : value;
+}
+function whatsappReportData(s){
+  var weekStart = currentWeekStart();
+  var weekEnd = rankAddDays(weekStart, 7);
+  var entries = ((s && s.history) || []).filter(function(h){
+    if(!h || !h.date || !(h.answers > 0)) return false;
+    var day = spDateStr(h.date);
+    return day >= weekStart && day < weekEnd;
+  });
+  var themes = [], help = {listening:0, revealed:0, translated:0, replays:0, helpRequests:0};
+  var corrected = [], xpWeek = 0;
+  entries.forEach(function(h){
+    var label = THEME_LABEL[h.theme] || h.theme;
+    if(label && themes.indexOf(label) < 0) themes.push(label);
+    xpWeek += Math.max(0, Math.floor(Number(h.xp) || 0));
+    var hh = h.help || {};
+    Object.keys(help).forEach(function(k){
+      help[k] += Math.max(0, Math.floor(Number(hh[k]) || 0));
+    });
+    (h.corrected || []).forEach(function(c){
+      if(c && (c.said || c.corrected)) corrected.push(c);
+    });
+  });
+  var cats = Object.keys(s.errorCounts || {})
+    .filter(function(c){ return s.errorCounts[c] > 0; })
+    .sort(function(a, b){ return s.errorCounts[b] - s.errorCounts[a]; });
+  var review = null;
+  if(s.reviewEnabled !== false && typeof reviewCounts === "function"){
+    try{ review = reviewCounts(s); }catch(e){ review = null; }
+  }
+  return {
+    weekStart:weekStart, entries:entries, themes:themes.slice(0, 4),
+    help:help, corrected:corrected, xpWeek:xpWeek, cats:cats, review:review,
+    wc:weeklyChallenges(s, weekStart),
+    prevPoints:weeklyStats(s, rankAddDays(weekStart, -7)).points,
+    streak:computeStreak(s)
+  };
+}
+function buildWhatsAppReport(s, version){
+  var d = whatsappReportData(s);
+  var stats = d.wc.stats;
+  var fullName = reportCleanText(s.name, s);
+  var first = fullName.split(" ")[0] || "aluno";
+  var week = weekRangeLabel(d.weekStart);
+  var weekAcc = stats.answers ? Math.round(100 * stats.correct / stats.answers) : null;
+  var totalAcc = accuracy(s);
+  var doneChallenges = d.wc.challenges.filter(function(c){ return c.done; });
+  var lines = [];
+  var xpTotal = Math.max(0, Math.floor(Number(s.xp) || 0));
+
+  if(version === "teacher"){
+    lines.push("*Relatório do professor — " + fullName + "*");
+    lines.push("Semana " + week + " · Nível " + s.level +
+      " · última prática: " + fmtDate(s.lastPractice));
+    if(stats.sessions){
+      lines.push("• Prática: " + reportPlural(stats.sessions, "sessão", "sessões") +
+        " em " + reportPlural(stats.activeDays, "dia", "dias") + " · " +
+        reportPlural(stats.answers, "resposta", "respostas") + " · " +
+        reportPlural(stats.correct, "acerto", "acertos") +
+        (weekAcc === null ? "" : " (" + weekAcc + "%)") + ".");
+      lines.push("• XP nas sessões: " + d.xpWeek + " · pontos da semana: " +
+        stats.points + " (XP contado: " + stats.cappedXp + ").");
+      if(d.themes.length) lines.push("• Temas: " + d.themes.join(", ") + ".");
+      if(d.help.listening + d.help.revealed + d.help.translated +
+         d.help.replays + d.help.helpRequests > 0){
+        lines.push("• Ajuda usada: " + d.help.listening + " só no listening · " +
+          d.help.revealed + " revelando texto · " + d.help.translated +
+          " com tradução · ouviu de novo " + d.help.replays + "×" +
+          (d.help.helpRequests ? " · pediu ajuda " + d.help.helpRequests + "×" : "") + ".");
+      }
+    } else {
+      lines.push("• Sem prática registrada nesta semana.");
+    }
+    if(s.reviewEnabled === false){
+      lines.push("• Revisão inteligente: desativada para este aluno.");
+    } else if(d.review){
+      lines.push("• Revisão: " + reportPlural(stats.reviewSessions, "sessão", "sessões") +
+        " nesta semana · " + d.review.eligible + " para revisar hoje · " +
+        d.review.total + " na fila · " + d.review.done + " fixadas no total.");
+    }
+    lines.push("• Desafios (" + d.wc.doneCount + "/3): " + d.wc.challenges.map(function(c){
+      return c.title + " " + c.progress + "/" + c.target + (c.done ? " ✓" : "");
+    }).join(" · ") + ".");
+    lines.push("• Evolução: " + stats.points + " pts nesta semana · " +
+      d.prevPoints + " pts na semana passada.");
+    if(d.cats.length){
+      lines.push("• Erros mais frequentes (total registrado): " +
+        d.cats.slice(0, 3).map(function(c){
+          return (ERROR_CATEGORIES[c] || c) + " " + s.errorCounts[c] + "×";
+        }).join(" · ") + ".");
+    }
+    if(d.corrected.length){
+      lines.push("• Correções da semana: " + d.corrected.length + ".");
+      d.corrected.slice(-2).forEach(function(c){
+        lines.push("  “" + reportShort(c.said, 70) + "” → “" +
+          reportShort(c.corrected, 70) + "”");
+      });
+    }
+    lines.push("• Totais: " + xpTotal + " XP · " +
+      reportPlural((s.history || []).length, "conversa", "conversas") + " · " +
+      reportPlural(s.totalAnswers || 0, "resposta", "respostas") +
+      (totalAcc === null ? "" : " · " + totalAcc + "% de acertos") +
+      " · sequência atual: " + reportPlural(d.streak, "dia", "dias") + ".");
+    return reportCleanText(lines.join("\n"), s);
+  }
+
+  lines.push("*Relatório da semana — " + fullName + "* 💙");
+  lines.push("Oi, " + first + "! Semana de " + week + " no English Flow (nível " + s.level + ").");
+  if(stats.sessions){
+    lines.push("🎙️ Você praticou em " + reportPlural(stats.activeDays, "dia", "dias") +
+      ", fez " + reportPlural(stats.sessions, "sessão", "sessões") +
+      " e respondeu " + reportPlural(stats.answers, "vez", "vezes") + " falando inglês.");
+    lines.push("⭐ Acertos: " + stats.correct + " de " + stats.answers +
+      (weekAcc === null ? "" : " (" + weekAcc + "%)") +
+      " · XP da semana: " + d.xpWeek + " · XP total: " + xpTotal + ".");
+    if(d.themes.length) lines.push("💬 Temas praticados: " + d.themes.join(", ") + ".");
+    if(doneChallenges.length){
+      lines.push("🏆 Desafios concluídos: " +
+        doneChallenges.map(function(c){ return c.title; }).join(" · ") + ".");
+    } else if(stats.points){
+      lines.push("🏆 Desafios da semana: " + d.wc.doneCount + "/3 · " +
+        stats.points + " pontos. Você está no caminho!");
+    }
+    if(stats.reviewSessions || (d.review && d.review.done)){
+      lines.push("🔁 Revisão inteligente: " +
+        (stats.reviewSessions
+          ? reportPlural(stats.reviewSessions, "sessão", "sessões") + " nesta semana"
+          : "em andamento") +
+        (d.review && d.review.done
+          ? " · " + reportPlural(d.review.done, "estrutura fixada", "estruturas fixadas") + " no total"
+          : "") + ".");
+    }
+    if(d.review && d.review.eligible > 0){
+      lines.push("Próximo passo: tem " +
+        reportPlural(d.review.eligible, "revisão esperando", "revisões esperando") +
+        " hoje — pouquinhos minutos já ajudam. 🔁");
+    } else if(d.cats.length){
+      lines.push("Ponto para continuar treinando: " +
+        (ERROR_CATEGORIES[d.cats[0]] || d.cats[0]) + ". Um passo de cada vez! 🌱");
+    }
+    lines.push(stats.activeDays >= 2
+      ? "Parabéns pela constância, " + first + "! Continue assim. 🎉"
+      : "Parabéns por praticar, " + first + "! Cada minutinho falando conta. 🎉");
+  } else {
+    lines.push("Nesta semana ainda não há prática registrada no English Flow.");
+    if(s.lastPractice){
+      lines.push("Última prática registrada: " + fmtDate(s.lastPractice) +
+        " · XP total: " + xpTotal + ".");
+    } else {
+      lines.push("Ainda não há conversa registrada neste perfil.");
+    }
+    lines.push("Um pouquinho de prática já conta — sem pressa. 💙");
+  }
+  return reportCleanText(lines.join("\n"), s);
+}
+function whatsappReportHTML(s){
+  return '<section class="wa-report" aria-label="Relatório para WhatsApp de ' + esc(s.name) + '">' +
+    '<h4>' + icon("i-copy", "sm") + '<span>Relatório para WhatsApp — ' + esc(s.name) + '</span></h4>' +
+    '<p class="wa-sub">Prévia editável, só com dados registrados. ' +
+    '<b>Nada é enviado automaticamente</b>: confira, edite se quiser e copie para colar no WhatsApp. ' +
+    'O texto não leva e-mail, senha nem link.</p>' +
+    '<div class="wa-tabs" role="group" aria-label="Versão do relatório">' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="wa-version-family" aria-pressed="true">Aluno / responsável</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="wa-version-teacher" aria-pressed="false">Professor (detalhado)</button>' +
+    '</div>' +
+    '<label class="sr-only" for="wa-report-text">Texto do relatório de ' + esc(s.name) + '</label>' +
+    '<textarea class="input" id="wa-report-text" rows="11" maxlength="1600" spellcheck="true" ' +
+      'aria-label="Texto do relatório de ' + esc(s.name) + '"></textarea>' +
+    '<div class="wa-meta"><span id="wa-report-version-label"></span>' +
+    '<span id="wa-report-count" aria-live="polite"></span></div>' +
+    '<div class="wa-actions">' +
+      '<button type="button" class="btn btn-green" id="wa-report-copy">' +
+        icon("i-copy", "sm") + ' Copiar relatório</button>' +
+      '<button type="button" class="btn btn-ghost" id="wa-report-regenerate">' +
+        icon("i-refresh", "sm") + ' Gerar de novo</button>' +
+    '</div>' +
+    '<p class="wa-sub" id="wa-report-status" role="status" style="margin-top:10px"></p>' +
+  '</section>';
+}
+function wireWhatsAppReport(s){
+  var text = $("wa-report-text");
+  if(!text) return;
+  var drafts = {
+    family: buildWhatsAppReport(s, "family"),
+    teacher: buildWhatsAppReport(s, "teacher")
+  };
+  var version = "family";
+  function updateMeta(){
+    $("wa-version-family").setAttribute("aria-pressed", version === "family" ? "true" : "false");
+    $("wa-version-teacher").setAttribute("aria-pressed", version === "teacher" ? "true" : "false");
+    $("wa-report-version-label").textContent = version === "family"
+      ? "Versão aluno / responsável — positiva e curta"
+      : "Versão professor — detalhada";
+    $("wa-report-count").textContent = text.value.length + " caracteres";
+  }
+  function render(status){
+    text.value = drafts[version];
+    updateMeta();
+    $("wa-report-status").textContent = status || "";
+  }
+  function switchVersion(next){
+    if(next === version) return;
+    drafts[version] = text.value;
+    version = next;
+    render("");
+  }
+  $("wa-version-family").addEventListener("click", function(){ switchVersion("family"); });
+  $("wa-version-teacher").addEventListener("click", function(){ switchVersion("teacher"); });
+  text.addEventListener("input", function(){
+    drafts[version] = text.value;
+    updateMeta();
+  });
+  $("wa-report-regenerate").addEventListener("click", function(){
+    drafts[version] = buildWhatsAppReport(s, version);
+    render("Texto gerado de novo com os dados registrados agora.");
+  });
+  $("wa-report-copy").addEventListener("click", function(){
+    drafts[version] = text.value;
+    var value = text.value.trim();
+    if(!value){
+      $("wa-report-status").textContent = "O relatório está vazio — gere de novo ou escreva o texto antes de copiar.";
+      text.focus();
+      return;
+    }
+    if(reportHasPrivateData(value, s)){
+      $("wa-report-status").textContent =
+        "Remova e-mail ou link antes de copiar — o relatório não leva esses dados.";
+      toast("Remova e-mail ou link do relatório antes de copiar.");
+      text.focus();
+      return;
+    }
+    var btn = this;
+    function done(){
+      btn.innerHTML = icon("i-check", "sm") + " Relatório copiado!";
+      $("wa-report-status").textContent = "Relatório de " + s.name +
+        " copiado. Agora cole no WhatsApp para quem você escolher — nada foi enviado.";
+      toast("Relatório de " + s.name.split(" ")[0] + " copiado!");
+      setTimeout(function(){
+        btn.innerHTML = icon("i-copy", "sm") + " Copiar relatório";
+      }, 2600);
+    }
+    function fallback(){
+      text.focus(); text.select();
+      try{
+        if(document.execCommand("copy")){ done(); return; }
+      }catch(e){}
+      $("wa-report-status").textContent = "Selecione o texto e copie manualmente.";
+      toast("Selecione o relatório e copie manualmente.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(value).then(done, fallback);
+    } else fallback();
+  });
+  render("");
+}
+
 function openReport(s){
   var acc = accuracy(s);
   var cats = Object.keys(s.errorCounts||{}).sort(function(a,b){return s.errorCounts[b]-s.errorCounts[a];});
@@ -10520,6 +10895,7 @@ function openReport(s){
       '<div class="card stat"><span class="s-num">'+(s.history||[]).length+'</span><span class="s-label">conversas</span></div>'+
       '<div class="card stat"><span class="s-num">'+(acc===null?"—":acc+"%")+'</span><span class="s-label">acertos ('+s.totalCorrect+'/'+s.totalAnswers+')</span></div>'+
     '</div>'+
+    whatsappReportHTML(s)+
     '<h3 style="font-size:1.1rem">Listening (ajuda usada nas respostas)</h3>'+
     (s.helpStats && (s.helpStats.listening+s.helpStats.revealed+s.helpStats.translated) > 0
       ? '<div class="help-stats" style="justify-content:flex-start;margin-bottom:16px">'+
@@ -10590,6 +10966,7 @@ function openReport(s){
     }).join("") : '<p class="empty">Nenhuma conversa ainda.</p>')+
     '<div class="m-actions"><button class="btn btn-primary" data-close-modal>Fechar</button></div>'
   );
+  wireWhatsAppReport(s);
 }
 
 $("teacher-pass-btn").addEventListener("click", function(){
@@ -11898,6 +12275,734 @@ function startReview(){
   }
   startConversation("review", queue);
 }
+
+/* ================= Shadowing =================
+   Ouvir uma frase curta, repetir em voz alta e comparar palavra a
+   palavra com o que o reconhecimento de voz ouviu. NÃO é nota de
+   pronúncia: o reconhecimento erra (sotaque, ruído, microfone), então
+   a tela mostra só "palavras reconhecidas / para conferir", sem
+   porcentagem científica nem julgamento. A gravação da própria voz
+   vive só na memória desta aba (Blob local): nunca é enviada para a
+   nuvem, nunca entra no perfil e é apagada ao trocar de frase, tentar
+   de novo ou sair. Tentar de novo nunca tira XP já ganho. */
+function SH(lvl, grammar, en, pt){ return {lvl:lvl, grammar:grammar, en:en, pt:pt}; }
+var SHADOW_SENTENCES = [
+  SH(1,"tobe","I am happy today.","Estou feliz hoje."),
+  SH(1,"tobe","She is my best friend.","Ela é minha melhor amiga."),
+  SH(1,"tobe","They are at home now.","Eles estão em casa agora."),
+  SH(1,"presentSimple","I drink coffee every morning.","Eu tomo café toda manhã."),
+  SH(1,"presentSimple","She works on Mondays.","Ela trabalha às segundas."),
+  SH(1,"presentSimple","We live near the beach.","Nós moramos perto da praia."),
+  SH(1,"presentContinuous","I am studying English now.","Estou estudando inglês agora."),
+  SH(1,"presentContinuous","She is cooking dinner tonight.","Ela está cozinhando o jantar hoje à noite."),
+  SH(1,"presentContinuous","They are playing soccer today.","Eles estão jogando futebol hoje."),
+  SH(2,"pastSimple","I visited my family yesterday.","Visitei minha família ontem."),
+  SH(2,"pastSimple","She watched a movie last night.","Ela assistiu a um filme ontem à noite."),
+  SH(2,"pastSimple","We traveled by bus last week.","Nós viajamos de ônibus na semana passada."),
+  SH(3,"pastContinuous","At eight, we were having dinner.","Às oito, estávamos jantando."),
+  SH(3,"pastContinuous","It was raining all morning.","Estava chovendo a manhã toda."),
+  SH(3,"pastContinuous","They were studying in the library.","Eles estavam estudando na biblioteca."),
+  SH(2,"futureGoing","I am going to travel tomorrow.","Vou viajar amanhã."),
+  SH(2,"futureGoing","She is going to study tonight.","Ela vai estudar hoje à noite."),
+  SH(2,"futureGoing","We are going to visit Ana on Sunday.","Vamos visitar a Ana no domingo."),
+  SH(3,"futureWill","I will help you tomorrow.","Eu vou te ajudar amanhã."),
+  SH(3,"futureWill","It will rain later today.","Vai chover mais tarde hoje."),
+  SH(3,"futureWill","We will call you tonight.","Nós ligaremos para você hoje à noite."),
+  SH(3,"presentPerfect","I have visited Brazil twice.","Já visitei o Brasil duas vezes."),
+  SH(3,"presentPerfect","She has never tried sushi.","Ela nunca experimentou sushi."),
+  SH(3,"presentPerfect","We have lived here for years.","Moramos aqui há anos."),
+  SH(2,"comparatives","Today is hotter than yesterday.","Hoje está mais quente que ontem."),
+  SH(2,"comparatives","She runs faster than me.","Ela corre mais rápido que eu."),
+  SH(2,"comparatives","This is the best day of my life.","Este é o melhor dia da minha vida."),
+  SH(1,"modals","I can speak English a little.","Consigo falar um pouco de inglês."),
+  SH(1,"modals","You should drink more water.","Você deveria beber mais água."),
+  SH(1,"modals","We must leave now.","Precisamos sair agora."),
+  SH(1,"prepositions","The keys are on the table.","As chaves estão sobre a mesa."),
+  SH(1,"prepositions","I live near my school.","Moro perto da minha escola."),
+  SH(1,"prepositions","She arrives at seven o'clock.","Ela chega às sete horas."),
+  SH(1,"questionWords","Where do you live?","Onde você mora?"),
+  SH(1,"questionWords","What time is it now?","Que horas são agora?"),
+  SH(1,"questionWords","How are you today?","Como você está hoje?"),
+  SH(1,"thereis","There is a park near here.","Há um parque aqui perto."),
+  SH(1,"thereis","There are two cats at home.","Há dois gatos em casa."),
+  SH(1,"thereis","There is a bottle on the table.","Há uma garrafa sobre a mesa."),
+  SH(2,"countable","I need some water, please.","Preciso de um pouco de água, por favor."),
+  SH(2,"countable","Do you have any questions?","Você tem alguma pergunta?"),
+  SH(2,"countable","She bought a lot of fruit.","Ela comprou muita fruta."),
+  SH(1,"adverbsFrequency","I always brush my teeth at night.","Eu sempre escovo os dentes à noite."),
+  SH(1,"adverbsFrequency","She usually arrives early.","Ela geralmente chega cedo."),
+  SH(1,"adverbsFrequency","We never drink coffee at night.","Nós nunca tomamos café à noite."),
+  SH(2,"gerund","I like cooking on Sundays.","Gosto de cozinhar aos domingos."),
+  SH(2,"gerund","She wants to travel next year.","Ela quer viajar no ano que vem."),
+  SH(2,"gerund","We enjoy listening to music.","Nós gostamos de ouvir música."),
+  SH(3,"firstConditional","If you study, you will learn fast.","Se você estudar, vai aprender rápido."),
+  SH(3,"firstConditional","If it rains tomorrow, we will stay home.","Se chover amanhã, ficaremos em casa."),
+  SH(3,"firstConditional","I will call you if I arrive early.","Ligo para você se eu chegar cedo."),
+  SH(4,"secondConditional","If I had more time, I would travel.","Se eu tivesse mais tempo, viajaria."),
+  SH(4,"secondConditional","I would buy a house if I won the lottery.","Eu compraria uma casa se ganhasse na loteria."),
+  SH(4,"secondConditional","She would help us if she could.","Ela nos ajudaria se pudesse."),
+  SH(4,"passive","This bridge was built many years ago.","Esta ponte foi construída há muitos anos."),
+  SH(4,"passive","English is spoken in many countries.","O inglês é falado em muitos países."),
+  SH(4,"passive","The room was cleaned yesterday.","O quarto foi limpo ontem."),
+  SH(4,"reported","She said that she was tired.","Ela disse que estava cansada."),
+  SH(4,"reported","He told me to wait outside.","Ele me disse para esperar lá fora."),
+  SH(4,"reported","They asked where I lived.","Eles perguntaram onde eu morava."),
+  SH(2,"phrasal","I get up at six every day.","Eu acordo às seis todos os dias."),
+  SH(2,"phrasal","Please turn off the light.","Por favor, apague a luz."),
+  SH(2,"phrasal","They go out on Fridays.","Eles saem às sextas-feiras.")
+];
+var SHADOW_MAX = 5, SHADOW_XP = 3;
+var shadow = null;
+
+function shadowPool(student){
+  var lvlNum = LEVELS.indexOf(student.level) + 1;
+  var grammar = student.grammar || [];
+  /* sem gramática marcada: só verb to be simples, como nas conversas */
+  var allowed = grammar.length ? grammar : ["tobe"];
+  function ok(p, relaxLevel){
+    return allowed.indexOf(p.grammar) >= 0 && (relaxLevel || p.lvl <= lvlNum);
+  }
+  var pool = SHADOW_SENTENCES.filter(function(p){ return ok(p, false); });
+  if(pool.length < SHADOW_MAX){
+    /* gramática marcada de propósito pelo professor, mesmo acima do
+       nível: o nível cede, a gramática nunca */
+    SHADOW_SENTENCES.forEach(function(p){
+      if(ok(p, true) && pool.indexOf(p) < 0) pool.push(p);
+    });
+  }
+  /* embaralha, prefere frases perto do nível e estruturas variadas */
+  pool = pool.map(function(p){ return {p:p, r:Math.random()}; })
+    .sort(function(a,b){ return (b.p.lvl - a.p.lvl) || (a.r - b.r); })
+    .map(function(x){ return x.p; });
+  var picked = [], seenGrammar = {};
+  pool.forEach(function(p){
+    if(picked.length < SHADOW_MAX && !seenGrammar[p.grammar]){
+      picked.push(p); seenGrammar[p.grammar] = true;
+    }
+  });
+  pool.forEach(function(p){
+    if(picked.length < SHADOW_MAX && picked.indexOf(p) < 0) picked.push(p);
+  });
+  return picked;
+}
+function renderShadowingCard(s){
+  var slot = $("shadowing-slot");
+  if(!slot || !s) return;
+  var pool = shadowPool(s);
+  var lvlNum = LEVELS.indexOf(s.level) + 1;
+  var aboveLevel = pool.some(function(p){ return p.lvl > lvlNum; });
+  var sub = pool.length
+    ? "Ouça a Flow, repita em voz alta e compare palavra a palavra. <b>" +
+      Math.min(SHADOW_MAX, pool.length) + " frases curtas</b> " +
+      (aboveLevel
+        ? "só com a gramática liberada (alguma estrutura marcada pelo professor pode estar acima do seu nível atual, " + esc(s.level) + ")."
+        : "do seu nível (" + esc(s.level) + "), só com a gramática liberada.") +
+      " Tentar de novo não tira XP — e a gravação para você se ouvir não é salva nem enviada pelo English Flow."
+    : "Ainda não há frases com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar uma estrutura em aula.";
+  slot.innerHTML = '<div class="card shadow-card">' +
+    '<span class="r-ic">' + icon("i-mic","lg") + "</span>" +
+    '<div class="r-main"><h3>Shadowing <span class="chip">' + icon("i-volume","sm") +
+      " ouvir · repetir · comparar</span></h3>" +
+    '<p class="r-sub">' + sub + "</p></div>" +
+    (pool.length
+      ? '<button class="btn btn-green" id="shadow-start-btn">' + icon("i-play","sm") + " Começar shadowing</button>"
+      : "") +
+    "</div>";
+  var b = $("shadow-start-btn");
+  if(b) b.addEventListener("click", startShadowing);
+}
+function shadowCurrent(){
+  return shadow && shadow.queue[shadow.idx] ? shadow.queue[shadow.idx] : null;
+}
+function clearShadowRecording(){
+  if(!shadow) return;
+  if(shadow.recordingUrl){
+    try{ URL.revokeObjectURL(shadow.recordingUrl); }catch(e){}
+    shadow.recordingUrl = null;
+  }
+}
+function stopShadowCapture(discardRecording){
+  if(!shadow) return;
+  if(shadow.timer){ clearTimeout(shadow.timer); shadow.timer = null; }
+  if(shadow.recognition){
+    try{ shadow.recognition.abort(); }catch(e){}
+    shadow.recognition = null;
+  }
+  if(shadow.recorder && shadow.recorder.state !== "inactive"){
+    shadow.discardRecording = !!discardRecording;
+    try{ shadow.recorder.stop(); }catch(e){}
+  }
+  if(shadow.stream){
+    shadow.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+    shadow.stream = null;
+  }
+  shadow.listening = false;
+  shadow.recordingOnly = false;
+}
+function stopShadowing(){
+  if(!shadow) return;
+  stopShadowCapture(true);
+  clearShadowRecording();
+  shadow = null;
+}
+function startShadowing(){
+  var s = currentStudent(); if(!s) return;
+  var queue = shadowPool(s);
+  if(!queue.length){
+    toast("Ainda não há frases de shadowing com a gramática marcada no seu perfil.");
+    return;
+  }
+  stopListening(); stopSpeaking(); clearConvTimers(); stopShadowing();
+  shadow = {
+    queue: queue, idx: 0, xp: 0, attempted: {}, phase: "listen",
+    revealed: !effectiveSoundOn(s), transcript: "", comparison: null,
+    source: "", error: "", interim: "", listening: false, busy: false,
+    recordingOnly: false, recognition: null, recorder: null, stream: null,
+    chunks: [], recordingUrl: null, discardRecording: false, timer: null,
+    finished: false
+  };
+  $("shadow-level-badge").textContent = s.level;
+  $("shadow-preview-banner").classList.toggle("hidden", !isPreview());
+  show("shadowing");
+  renderShadowing();
+  shadowSpeak(false, false);
+}
+function shadowSpeak(slow, force){
+  var p = shadowCurrent(); var s = currentStudent();
+  if(!p || !s) return;
+  var rate = tutorRate(s) * (slow ? 0.68 : 1);
+  speakText(p.en, Math.max(0.45, rate), !!force);
+}
+function shadowProgress(){
+  if(!shadow) return;
+  var total = shadow.queue.length;
+  var done = shadow.phase === "done" ? total
+    : shadow.idx + (shadow.phase === "result" ? 1 : 0);
+  var pct = total ? Math.round(100 * done / total) : 0;
+  $("shadow-progress-fill").style.width = pct + "%";
+  $("shadow-progress-bar").setAttribute("aria-valuenow", pct);
+  $("shadow-progress-text").textContent = shadow.phase === "done"
+    ? "Shadowing completo!"
+    : "Frase " + (shadow.idx + 1) + " de " + total;
+  $("shadow-progress-xp").textContent = "★ " + shadow.xp + " XP neste shadowing";
+}
+/* comparação palavra a palavra (alinhamento por LCS): contrações são
+   abertas dos dois lados, então "I'm" ouvido conta como "I am" dito */
+var SHADOW_CONTRACTIONS = {
+  "i'm":"i am","you're":"you are","he's":"he is","she's":"she is","it's":"it is",
+  "we're":"we are","they're":"they are","i've":"i have","we've":"we have",
+  "they've":"they have","she's never":"she has never","don't":"do not",
+  "doesn't":"does not","didn't":"did not","can't":"can not","cannot":"can not",
+  "won't":"will not","i'll":"i will","you'll":"you will","we'll":"we will",
+  "it'll":"it will","i'd":"i would","she'd":"she would","he'd":"he would",
+  "gonna":"going to","wanna":"want to","o'clock":"oclock"
+};
+function shadowTokens(text){
+  var clean = normalizeApostrophes(String(text || "")).toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ").trim();
+  if(!clean) return [];
+  var out = [];
+  clean.split(" ").forEach(function(w){
+    var expanded = SHADOW_CONTRACTIONS[w] || w.replace(/'/g, "");
+    expanded.split(" ").forEach(function(x){ if(x) out.push(x); });
+  });
+  return out;
+}
+function shadowCompare(target, heard){
+  var t = shadowTokens(target), h = shadowTokens(heard);
+  var n = t.length, m = h.length, dp = [], i, j;
+  for(i = 0; i <= n; i++){ dp.push([]); for(j = 0; j <= m; j++) dp[i][j] = 0; }
+  for(i = n - 1; i >= 0; i--) for(j = m - 1; j >= 0; j--){
+    dp[i][j] = t[i] === h[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  }
+  var matchedTarget = {}, matchedHeard = {};
+  i = 0; j = 0;
+  while(i < n && j < m){
+    if(t[i] === h[j]){ matchedTarget[i] = true; matchedHeard[j] = true; i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]) i++;
+    else j++;
+  }
+  return {
+    target: t, heard: h, matchedTarget: matchedTarget,
+    extra: h.filter(function(w, k){ return !matchedHeard[k]; }),
+    heardCount: Object.keys(matchedTarget).length
+  };
+}
+function shadowAward(){
+  var s = currentStudent();
+  if(!shadow || shadow.attempted[shadow.idx]) return false;
+  shadow.attempted[shadow.idx] = true;
+  shadow.xp += SHADOW_XP;
+  if(s && !isPreview()){
+    s.xp += SHADOW_XP;
+    var today = todayStr();
+    if(s.practiceDates.indexOf(today) < 0) s.practiceDates.push(today);
+    s.lastPractice = Date.now();
+    if(typeof checkAchievements === "function") checkAchievements(s);
+    persistStudent();
+  }
+  return true;
+}
+function finishShadowAttempt(transcript, source){
+  if(!shadow || shadow.finished || shadow.phase === "result") return;
+  var p = shadowCurrent(); if(!p) return;
+  shadow.transcript = transcript || "";
+  shadow.source = source;
+  shadow.comparison = transcript ? shadowCompare(p.en, transcript) : null;
+  shadow.phase = "result";
+  shadow.revealed = true;
+  shadow.error = "";
+  shadowAward();
+  renderShadowing();
+}
+function shadowRecorderSupported(){
+  return typeof MediaRecorder !== "undefined" &&
+    !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+/* Grava a própria voz só para ouvir na hora: Blob em memória, sem
+   upload, sem salvar no perfil. Se a gravação falhar, o shadowing
+   segue normalmente — ela é um apoio, não um requisito. */
+function startShadowRecording(){
+  return new Promise(function(resolve){
+    if(!shadowRecorderSupported()){ resolve(false); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      if(!shadow){ stream.getTracks().forEach(function(t){ t.stop(); }); resolve(false); return; }
+      shadow.stream = stream;
+      shadow.chunks = [];
+      shadow.discardRecording = false;
+      var rec;
+      try{ rec = new MediaRecorder(stream); }
+      catch(e){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        shadow.stream = null; resolve(false); return;
+      }
+      shadow.recorder = rec;
+      rec.ondataavailable = function(ev){
+        if(ev.data && ev.data.size) shadow.chunks.push(ev.data);
+      };
+      rec.onstop = function(){
+        var chunks = shadow ? shadow.chunks : [];
+        var discard = shadow && shadow.discardRecording;
+        if(shadow){
+          if(shadow.stream){
+            shadow.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+            shadow.stream = null;
+          }
+          shadow.recorder = null;
+          shadow.chunks = [];
+        }
+        if(!discard && shadow && chunks.length){
+          clearShadowRecording();
+          try{
+            shadow.recordingUrl = URL.createObjectURL(
+              new Blob(chunks, {type: rec.mimeType || "audio/webm"}));
+          }catch(e){ shadow.recordingUrl = null; }
+        }
+        if(shadow && shadow.onRecordingStopped){
+          var cb = shadow.onRecordingStopped;
+          shadow.onRecordingStopped = null;
+          cb();
+        }
+      };
+      try{ rec.start(); resolve(true); }
+      catch(e){ resolve(false); }
+    }).catch(function(){ resolve(false); });
+  });
+}
+function stopShadowRecordingThen(cb){
+  if(!shadow || !shadow.recorder || shadow.recorder.state === "inactive"){
+    if(cb) cb();
+    return;
+  }
+  var called = false;
+  shadow.onRecordingStopped = function(){ if(!called){ called = true; if(cb) cb(); } };
+  setTimeout(function(){
+    if(shadow && shadow.onRecordingStopped){
+      shadow.onRecordingStopped = null;
+      if(!called){ called = true; if(cb) cb(); }
+    }
+  }, 900);
+  try{ shadow.recorder.stop(); }catch(e){
+    shadow.onRecordingStopped = null;
+    if(!called){ called = true; if(cb) cb(); }
+  }
+}
+function shadowMicError(kind, code){
+  stopShadowCapture(true);
+  if(!shadow) return;
+  shadow.busy = false;
+  shadow.phase = "listen";
+  if(kind === "iframe"){
+    shadow.error = "<b>O microfone não funciona dentro desta janela.</b> Abra o site como página principal " +
+      "(botão abaixo) e toque em <b>Permitir</b>. Enquanto isso, ouça a frase, repita em voz alta e " +
+      "compare digitando o que você disse — o XP é o mesmo." +
+      '<div class="shadow-actions"><button type="button" class="btn btn-green btn-sm" id="shadow-open-outside">' +
+      icon("i-external","sm") + " Abrir fora desta janela</button>" +
+      '<button type="button" class="btn btn-ghost btn-sm" id="shadow-copy-link">' +
+      icon("i-copy","sm") + " Copiar link</button></div>";
+  } else if(kind === "denied"){
+    shadow.error = "<b>O microfone está bloqueado neste navegador.</b> Libere nas configurações do site " +
+      "(cadeado ao lado do endereço → Microfone → Permitir) e tente de novo. " +
+      "Ou repita em voz alta e compare digitando — sem perder XP.";
+  } else if(kind === "no-speech"){
+    shadow.error = "<b>Não ouvi nada dessa vez.</b> Aperte o microfone e repita a frase pertinho do aparelho, " +
+      "com calma. Tentar de novo não tira XP.";
+  } else if(kind === "network"){
+    shadow.error = "<b>O reconhecimento de voz precisa de internet.</b> Confira a conexão e tente de novo, " +
+      "ou compare digitando o que você repetiu.";
+  } else if(kind === "unsupported"){
+    shadow.error = "<b>Este navegador não reconhece voz</b> (comum no iPhone/Safari). Sem problema: ouça a frase, " +
+      "grave sua repetição para se ouvir e comparar, ou digite o que você disse. Para reconhecimento " +
+      "automático, abra no <b>Chrome</b>.";
+  } else {
+    shadow.error = "<b>Algo falhou no microfone.</b> Tente de novo em alguns segundos ou compare digitando — " +
+      "você não perde a frase nem o XP.";
+  }
+  if(code) shadow.error += '<div style="margin-top:8px;font-size:.78rem;opacity:.75">código: ' + esc(code) + "</div>";
+  renderShadowing();
+}
+function startShadowListening(){
+  if(!shadow || shadow.busy) return;
+  if(shadow.listening){
+    /* toque para parar: envia o que já foi ouvido */
+    if(shadow.recognition){ try{ shadow.recognition.stop(); }catch(e){} }
+    return;
+  }
+  if(!SR){ shadowMicError("unsupported", "speech-recognition-unsupported"); return; }
+  shadow.error = "";
+  shadow.interim = "";
+  stopSpeaking();
+  shadow.busy = true;
+  renderShadowing();
+  ensureMicPermission().then(function(problem){
+    if(!shadow) return;
+    shadow.busy = false;
+    if(problem){ shadowMicError(problem.kind, problem.code); return; }
+    clearShadowRecording();
+    startShadowRecording().then(function(){
+      if(!shadow) return;
+      beginShadowRecognition();
+    });
+  });
+}
+function beginShadowRecognition(){
+  var rec;
+  try{ rec = new SR(); }
+  catch(e){ shadowMicError("unsupported", (e && e.name) || "speech-recognition-unsupported"); return; }
+  shadow.recognition = rec;
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 3;
+  var finalSegments = [], finalAlts = [], heardError = null;
+  shadow.listening = true;
+  renderShadowing();
+  if(shadow.timer) clearTimeout(shadow.timer);
+  shadow.timer = setTimeout(function(){
+    if(shadow && shadow.recognition === rec && shadow.listening){
+      try{ rec.stop(); }catch(e){}
+    }
+  }, 20000);
+  rec.onresult = function(ev){
+    var interim = "";
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      var r = ev.results[i];
+      if(r.isFinal){
+        finalSegments.push(r[0].transcript);
+        finalAlts = [];
+        for(var a = 0; a < r.length; a++) finalAlts.push(r[a].transcript);
+      } else interim += r[0].transcript;
+    }
+    if(shadow){
+      shadow.interim = (finalSegments.join(" ") + " " + interim).trim();
+      var box = $("shadow-transcript");
+      if(box && shadow.interim) box.textContent = "“" + shadow.interim + "”";
+    }
+  };
+  rec.onerror = function(ev){
+    heardError = ev.error;
+    if(ev.error === "aborted") return;
+    if(!shadow) return;
+    shadow.listening = false;
+    if(shadow.timer){ clearTimeout(shadow.timer); shadow.timer = null; }
+    if(ev.error === "not-allowed" || ev.error === "service-not-allowed")
+      shadowMicError(inIframe ? "iframe" : "denied", ev.error);
+    else if(ev.error === "no-speech") shadowMicError("no-speech", ev.error);
+    else if(ev.error === "network") shadowMicError("network", ev.error);
+    else shadowMicError("generic", ev.error || "recognition-error");
+  };
+  rec.onend = function(){
+    if(!shadow) return;
+    if(shadow.timer){ clearTimeout(shadow.timer); shadow.timer = null; }
+    var wasListening = shadow.listening;
+    shadow.listening = false;
+    if(shadow.recognition === rec) shadow.recognition = null;
+    if(!wasListening || heardError) return;
+    var p = shadowCurrent();
+    var candidates = finalAlts.length && finalSegments.length <= 1
+      ? finalAlts : [finalSegments.join(" ")];
+    var best = "", bestScore = -Infinity;
+    candidates.forEach(function(c){
+      var text = (c || "").trim();
+      if(!text) return;
+      var score = p ? similarity(text, p.en) : 0;
+      if(score > bestScore){ bestScore = score; best = text; }
+    });
+    if(best){
+      stopShadowRecordingThen(function(){ finishShadowAttempt(best, "voice"); });
+    } else {
+      shadowMicError("no-speech", "empty-transcript");
+    }
+  };
+  try{ rec.start(); }
+  catch(e){
+    shadow.listening = false;
+    shadow.recognition = null;
+    shadowMicError("generic", (e && e.name) || "recognition-start-error");
+  }
+}
+/* iPhone/Safari (sem reconhecimento): gravar a repetição, se ouvir e
+   comparar com a frase revelada — o XP é o mesmo, sem nota falsa. */
+function toggleShadowRecordOnly(){
+  if(!shadow || shadow.busy) return;
+  if(shadow.recordingOnly){
+    shadow.recordingOnly = false;
+    if(shadow.timer){ clearTimeout(shadow.timer); shadow.timer = null; }
+    stopShadowRecordingThen(function(){ finishShadowAttempt("", "record"); });
+    return;
+  }
+  shadow.error = "";
+  stopSpeaking();
+  shadow.busy = true;
+  renderShadowing();
+  ensureMicPermission().then(function(problem){
+    if(!shadow) return;
+    shadow.busy = false;
+    if(problem){ shadowMicError(problem.kind, problem.code); return; }
+    clearShadowRecording();
+    startShadowRecording().then(function(ok){
+      if(!shadow) return;
+      if(!ok){
+        shadow.error = "<b>Não consegui gravar neste navegador.</b> Ouça a frase, repita em voz alta e " +
+          "toque em <b>Repeti em voz alta</b> — ou digite o que você disse.";
+        renderShadowing();
+        return;
+      }
+      shadow.recordingOnly = true;
+      renderShadowing();
+      if(shadow.timer) clearTimeout(shadow.timer);
+      shadow.timer = setTimeout(function(){
+        if(shadow && shadow.recordingOnly) toggleShadowRecordOnly();
+      }, 15000);
+    });
+  });
+}
+function shadowWordsHTML(cmp){
+  return '<div class="shadow-words">' + cmp.target.map(function(w, i){
+    var heard = !!cmp.matchedTarget[i];
+    return '<span class="shadow-word ' + (heard ? "heard" : "missed") + '">' +
+      icon(heard ? "i-check" : "i-eye", "sm") + esc(w) + "</span>";
+  }).join("") + "</div>" +
+  '<div class="shadow-legend"><span>✓ palavra reconhecida</span>' +
+  "<span>◌ para conferir (o reconhecimento pode não ter ouvido)</span></div>" +
+  (cmp.extra.length
+    ? '<p class="shadow-note" style="margin-top:10px">Palavras a mais que ele ouviu: ' +
+      cmp.extra.map(function(w){
+        return '<span class="shadow-word extra">' + esc(w) + "</span>";
+      }).join(" ") + "</p>"
+    : "");
+}
+function renderShadowing(){
+  var root = $("shadowing-root");
+  if(!root || !shadow) return;
+  shadowProgress();
+  var s = currentStudent();
+  var p = shadowCurrent();
+  if(shadow.phase === "done" || !p){
+    var attempted = Object.keys(shadow.attempted).length;
+    root.innerHTML = '<div class="card shadow-panel" style="text-align:center">' +
+      '<div class="shadow-step">Shadowing completo</div>' +
+      '<p class="shadow-phrase">Great shadowing!</p>' +
+      '<p class="shadow-note" style="margin-top:12px">Você repetiu <b>' + attempted +
+      (attempted === 1 ? " frase" : " frases") + "</b> e ganhou <b>★ " + shadow.xp + " XP</b>. " +
+      "O English Flow não salvou sua voz — as gravações locais já foram apagadas deste aparelho.</p>" +
+      '<div class="shadow-actions">' +
+      '<button type="button" class="btn btn-green" id="shadow-again">' + icon("i-refresh","sm") +
+      " Outras 5 frases</button>" +
+      '<button type="button" class="btn btn-ghost" id="shadow-home">Voltar</button></div></div>';
+    $("shadow-again").addEventListener("click", startShadowing);
+    $("shadow-home").addEventListener("click", exitShadowing);
+    return;
+  }
+  var grammarLabel = GRAMMAR_LABEL[p.grammar] || p.grammar;
+  var html = '<div class="card shadow-panel">';
+  if(shadow.error) html += '<div class="shadow-error" role="alert">' + shadow.error + "</div>";
+
+  if(shadow.phase === "listen"){
+    html += '<div class="shadow-step">1 · Ouça &nbsp;→&nbsp; 2 · Repita em voz alta</div>';
+    if(shadow.revealed){
+      html += '<p class="shadow-phrase">' + esc(p.en) + "</p>" +
+        '<p class="shadow-note" style="margin-top:8px">Estrutura: <b>' + esc(grammarLabel) +
+        "</b> · o significado aparece depois da sua repetição.</p>";
+    } else {
+      html += '<div class="shadow-listen"><span class="listen-waves" aria-hidden="true">' +
+        "<i></i><i></i><i></i><i></i><i></i></span><span>" +
+        '<span class="listen-title">Ouça a frase da Flow</span>' +
+        '<span class="listen-sub" style="display:block">Sem ler primeiro: escute o ritmo e repita do mesmo jeito. ' +
+        "Estrutura: <b>" + esc(grammarLabel) + "</b>.</span></span></div>";
+    }
+    html += '<div class="shadow-actions">' +
+      '<button type="button" class="btn btn-primary" id="shadow-listen">' + icon("i-volume","sm") +
+      " Ouvir a frase</button>" +
+      '<button type="button" class="btn btn-ghost" id="shadow-listen-slow">' + icon("i-volume","sm") +
+      " Ouvir devagar</button>" +
+      (shadow.revealed ? "" :
+        '<button type="button" class="btn btn-ghost" id="shadow-reveal">' + icon("i-eye","sm") +
+        " Ver a frase</button>") +
+      "</div>";
+    if(SR){
+      html += '<div class="shadow-mic-zone">' +
+        '<button type="button" class="mic-btn' + (shadow.listening ? " listening" : "") +
+        '" id="shadow-mic" ' + (shadow.busy ? "disabled" : "") +
+        ' aria-label="' + (shadow.listening ? "Ouvindo… aperte para parar" : "Aperte e repita a frase") + '">' +
+        '<svg class="ic" style="width:46px;height:46px" aria-hidden="true"><use href="#i-mic"/></svg></button>' +
+        '<div class="mic-label">' + (shadow.listening ? "Ouvindo você… repita a frase" :
+          shadow.busy ? "Ligando o microfone…" : "Aperte e repita a frase") + "</div>" +
+        '<p class="mic-sub">A gravação para você se ouvir fica só neste aparelho: o English Flow ' +
+        "não salva nem envia sua voz para a nuvem dele. O reconhecimento do navegador (Chrome) " +
+        "pode processar o áudio online para transcrever.</p>" +
+        '<div class="transcript" id="shadow-transcript" aria-live="polite">' +
+        (shadow.interim ? "“" + esc(shadow.interim) + "”"
+          : '<span class="ph">O que você repetir aparece aqui…</span>') + "</div></div>";
+    } else {
+      html += '<div class="sr-notice" style="margin-top:16px">' + icon("i-info") +
+        "<div>Neste navegador o reconhecimento de voz não está disponível (comum no iPhone/Safari). " +
+        "Ouça a frase, <b>grave sua repetição</b> para se ouvir e comparar — ou digite o que você disse. " +
+        "O XP é o mesmo.</div></div>" +
+        '<div class="shadow-mic-zone">' +
+        '<button type="button" class="mic-btn' + (shadow.recordingOnly ? " listening" : "") +
+        '" id="shadow-record" ' + (shadow.busy ? "disabled" : "") +
+        ' aria-label="' + (shadow.recordingOnly ? "Gravando… aperte para parar" : "Gravar minha repetição") + '">' +
+        '<svg class="ic" style="width:46px;height:46px" aria-hidden="true"><use href="#i-mic"/></svg></button>' +
+        '<div class="mic-label">' + (shadow.recordingOnly ? "Gravando… repita a frase e aperte para parar" :
+          shadow.busy ? "Ligando o microfone…" : "Gravar minha repetição") + "</div>" +
+        '<p class="mic-sub">A gravação fica só neste aparelho e é apagada ao trocar de frase.</p></div>' +
+        '<div class="shadow-actions"><button type="button" class="btn btn-ghost" id="shadow-aloud">' +
+        icon("i-check","sm") + " Repeti em voz alta (sem gravar)</button></div>";
+    }
+    html += '<form class="shadow-type" id="shadow-type-form">' +
+      '<input class="input" id="shadow-type-input" type="text" autocomplete="off" ' +
+      'autocapitalize="sentences" placeholder="Ou digite o que você repetiu, em inglês…" ' +
+      'aria-label="Digite o que você repetiu em inglês">' +
+      '<button class="btn btn-ghost" type="submit">Comparar</button></form>' +
+      '<p class="shadow-note" style="margin-top:12px">Vale <b>★ ' + SHADOW_XP +
+      " XP</b> na primeira repetição desta frase. Tentar de novo é grátis: nunca tira XP.</p>";
+  } else {
+    var cmp = shadow.comparison;
+    html += '<div class="shadow-step">Compare com calma</div>' +
+      '<p class="shadow-phrase">' + esc(p.en) + "</p>";
+    if(cmp){
+      html += shadowWordsHTML(cmp) +
+        '<p class="shadow-note" style="margin-top:12px">O reconhecimento ouviu <b>' +
+        cmp.heardCount + " de " + cmp.target.length + " palavras</b>: “" +
+        esc(shadow.transcript) + "”. Isso <b>não é nota de pronúncia</b> — o reconhecimento " +
+        "erra com ruído e microfone. Use as palavras marcadas só como pista do que conferir.</p>";
+    } else {
+      html += '<p class="shadow-note" style="margin-top:12px">' +
+        (shadow.source === "record"
+          ? "Ouça sua gravação e compare com a frase da Flow: ritmo, pausas e cada palavra."
+          : "Compare o que você disse com a frase da Flow: ritmo, pausas e cada palavra.") +
+        " Sem nota de pronúncia — quem julga é o seu ouvido.</p>";
+    }
+    html += '<div class="shadow-meaning"><div class="r-label">Significado</div>' +
+      esc(p.pt) + ' <span style="color:var(--muted)">· ' + esc(grammarLabel) + "</span></div>";
+    if(shadow.recordingUrl){
+      html += '<p class="shadow-note" style="margin-top:14px"><b>Sua gravação</b> ' +
+        "(só neste aparelho, apagada ao sair desta frase):</p>" +
+        '<audio class="shadow-audio" controls preload="metadata" src="' +
+        esc(shadow.recordingUrl) + '"></audio>';
+    } else if(shadow.source === "voice"){
+      html += '<p class="shadow-note" style="margin-top:14px">A gravação da sua voz não ficou ' +
+        "disponível neste navegador — mas a comparação acima já ajuda. Ouça a Flow de novo e repita.</p>";
+    }
+    var last = shadow.idx >= shadow.queue.length - 1;
+    html += '<div class="shadow-actions">' +
+      '<button type="button" class="btn btn-primary" id="shadow-listen">' + icon("i-volume","sm") +
+      " Ouvir a Flow</button>" +
+      '<button type="button" class="btn btn-ghost" id="shadow-retry">' + icon("i-refresh","sm") +
+      " Tentar de novo (sem perder XP)</button>" +
+      '<button type="button" class="btn btn-green" id="shadow-next">' +
+      (last ? "Concluir" : "Próxima frase") + " " + icon("i-arrow","sm") + "</button></div>";
+  }
+  html += "</div>";
+  root.innerHTML = html;
+
+  var listenBtn = $("shadow-listen");
+  if(listenBtn) listenBtn.addEventListener("click", function(){ shadowSpeak(false, true); });
+  var slowBtn = $("shadow-listen-slow");
+  if(slowBtn) slowBtn.addEventListener("click", function(){ shadowSpeak(true, true); });
+  var revealBtn = $("shadow-reveal");
+  if(revealBtn) revealBtn.addEventListener("click", function(){
+    shadow.revealed = true; renderShadowing();
+  });
+  var micBtn = $("shadow-mic");
+  if(micBtn) micBtn.addEventListener("click", startShadowListening);
+  var recordBtn = $("shadow-record");
+  if(recordBtn) recordBtn.addEventListener("click", toggleShadowRecordOnly);
+  var aloudBtn = $("shadow-aloud");
+  if(aloudBtn) aloudBtn.addEventListener("click", function(){ finishShadowAttempt("", "aloud"); });
+  var typeForm = $("shadow-type-form");
+  if(typeForm) typeForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(shadow.listening || shadow.busy || shadow.recordingOnly){
+      toast("Termine a repetição primeiro — ou aperte o microfone para parar.");
+      return;
+    }
+    var text = $("shadow-type-input").value.trim();
+    if(!text){ toast("Digite o que você repetiu, em inglês."); return; }
+    clearShadowRecording();
+    finishShadowAttempt(text, "typed");
+  });
+  var retryBtn = $("shadow-retry");
+  if(retryBtn) retryBtn.addEventListener("click", function(){
+    stopSpeaking();
+    clearShadowRecording();
+    shadow.phase = "listen";
+    shadow.transcript = ""; shadow.comparison = null; shadow.interim = "";
+    shadow.error = ""; shadow.revealed = true;
+    renderShadowing();
+  });
+  var nextBtn = $("shadow-next");
+  if(nextBtn) nextBtn.addEventListener("click", function(){
+    stopSpeaking();
+    clearShadowRecording();
+    if(shadow.idx >= shadow.queue.length - 1){
+      shadow.phase = "done";
+      shadow.finished = true;
+      renderShadowing();
+      speakText("Great shadowing! See you next time!", tutorRate(s));
+      return;
+    }
+    shadow.idx++;
+    shadow.phase = "listen";
+    shadow.revealed = !effectiveSoundOn(s);
+    shadow.transcript = ""; shadow.comparison = null; shadow.interim = "";
+    shadow.error = "";
+    renderShadowing();
+    shadowSpeak(false, false);
+  });
+  var openBtn = $("shadow-open-outside");
+  if(openBtn) openBtn.addEventListener("click", openOutsideWindow);
+  var copyBtn = $("shadow-copy-link");
+  if(copyBtn) copyBtn.addEventListener("click", function(){ copyDirectLink(this); });
+}
+function exitShadowing(){
+  stopSpeaking();
+  stopShadowing();
+  renderStudentHome();
+  show("student-home");
+}
+$("shadow-exit").addEventListener("click", exitShadowing);
 </script>
 <script>
 /* ================= Sessão de conversa ================= */
@@ -11918,6 +13023,7 @@ function startConversation(themeId, reviewQueue){
     return;
   }
   stopListening(); stopSpeaking(); clearConvTimers();
+  if(typeof stopShadowing === "function") stopShadowing();
   var queue = reviewQueue || buildQueue(s, themeId);
   if(!queue.length){
     toast("Ainda não há perguntas liberadas com a gramática marcada no seu perfil. Peça ao Teacher Pedro para marcar mais estruturas em aula.");
