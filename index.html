@@ -1511,6 +1511,13 @@ function answerPolarity(text){
      "because" ("Yes, I am hungry because I did not eat lunch")
      não inverte o Yes */
   var clause = t.replace(/^(yes|no),?\s+/,"").split(/\bbut\b|\bbecause\b|;/)[0];
+  /* "never give up / never quit / never stop trying" é persistência
+     positiva, não negação da resposta: "Yes, I never give up
+     studying English" continua Yes (nunca vira No). O never comum
+     ("Yes, I never exercise") continua sendo negativa. */
+  clause = clause.replace(/\bnever\s+(?:give|gives|gave)\s+up\b/g,"")
+                 .replace(/\bnever\s+(?:quit|quits)\b/g,"")
+                 .replace(/\bnever\s+(?:stop|stops)\s+trying\b/g,"");
   if(/\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/.test(clause) ||
      /\bthere (is|are) no\b/.test(clause) || /\bhave no\b/.test(clause) ||
      (/^no\b/.test(t) && /\bno\s+[a-z]/.test(clause)))
@@ -2407,6 +2414,11 @@ function patternsFor(prompt){
     info.type = "howManyHave"; info.strict = true;
     T = ["I have {num} brothers and {num} sisters","I have {num} sisters and {num} brothers",
          "I have {num} brothers","I have {num} sisters","I have {num}",
+         /* quantidade vaga também responde: "I have a few brothers" */
+         "I have a few brothers","I have a few sisters",
+         "I have a few brothers and sisters","I have a few sisters and brothers",
+         "I have a few brothers and {num} sisters","I have a few sisters and {num} brothers",
+         "I have {num} brothers and a few sisters","I have {num} sisters and a few brothers",
          "I don't have any {blank}","I have no {blank}","I am an only child",
          "{num} brothers and {num} sisters","{num} brothers","{num} sisters","{num}"];
     info.display = "I have ___ brothers and ___ sisters";
@@ -2415,6 +2427,8 @@ function patternsFor(prompt){
   else if(/how many people are there/.test(ql)){
     info.type = "howManyThere"; info.strict = true;
     T = ["There are {num} people in my family","There are {blank}",
+         "There are enough {blank}","There are too many {blank}",
+         "There aren't enough {blank}","There are not enough {blank}",
          "{num} people live in my family","We are {num} people in my family",
          "{num} people","{num}"];
     info.display = "There are ___ people in my family";
@@ -2424,6 +2438,8 @@ function patternsFor(prompt){
   else if(/how much money do you spend/.test(ql)){
     info.type = "howMuch"; info.strict = true;
     T = ["I spend {blank} every week","I spend {blank}","About {num} reais",
+         "I don't spend enough {blank}","I spend enough {blank}",
+         "I spend too much {blank}","I don't spend much {blank}",
          "{num} reais","About {num}","{short}"];
     info.display = "I spend ___ every week";
     info.explain = "O padrão é <b>I spend ___ every week</b> (o valor é o seu).";
@@ -2431,6 +2447,8 @@ function patternsFor(prompt){
   else if(/how much water do you drink/.test(ql)){
     info.type = "howMuch"; info.strict = true;
     T = ["I drink {num} glasses of water every day","I drink {blank}",
+         "I don't drink enough {blank}","I drink enough {blank}",
+         "I drink too much {blank}","I don't drink much {blank}",
          "{num} glasses of water","{num} glasses","{short}"];
     info.display = "I drink ___ glasses of water every day";
     info.explain = "O padrão é <b>I drink ___ glasses of water every day</b>.";
@@ -2584,10 +2602,12 @@ function patternsFor(prompt){
     info.type = "pastNarrative"; info.structure = "past";
     if(/what did you eat/.test(ql)) info.relevance = ["ate","eat","rice","beans","pizza","chicken","food","bread","pasta","salad","soup","fish","meat","fruit","breakfast","lunch","dinner","sandwich","cake","egg","eggs","cheese","sushi","burger","hamburger","feijoada"];
     else if(/what did you watch/.test(ql)) info.relevance = ["watched","watch","movie","movies","series","tv","film","netflix","game","soccer","football","news","video"];
-    else if(/what did you buy/.test(ql)) info.relevance = ["bought","buy"];
+    else if(/what did you buy/.test(ql)) info.relevance = ["bought","buy","buying","buys"];
     else if(/what did you learn/.test(ql)) info.relevance = ["learned","learnt","learn","studied","study","words","word","grammar","english","vocabulary","verbs","verb","pronunciation","speaking","listening"];
     else if(/boss said/.test(ql)) info.relevance = ["said","told","asked"];
-    else if(/where did you go|where you went/.test(ql)) info.relevance = ["went","go","to","visited","traveled","travelled"];
+    /* "I arrived in Santos on my last trip" também responde onde:
+       arrived in/at + lugar é relato certo, nunca vira went to ___ */
+    else if(/where did you go|where you went/.test(ql)) info.relevance = ["went","go","to","visited","traveled","travelled","arrived"];
     T = ["{short}"];
   }
   else if(/what are you going to\b/.test(ql)){
@@ -2769,7 +2789,7 @@ function typeRelevant(orig, info){
   }
   if(info.type === "howOften")
     return w.some(function(x){
-      return x === info.verb || /^(always|usually|often|sometimes|never|every|twice|once|rarely|seldom|hardly|ever|frequently|occasionally|generally|normally|regularly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekend|weekends|weekdays|times|week|day|morning|night)$/.test(x);
+      return x === info.verb || /^(always|usually|often|sometimes|never|every|twice|once|rarely|seldom|hardly|ever|frequently|occasionally|generally|normally|regularly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekend|weekends|weekdays|times|week|day|morning|night|enough)$/.test(x);
     });
   return false;
 }
@@ -3011,6 +3031,11 @@ function clauseHasExplicitNegation(clause){
   /* negação só na cláusula do "because" não nega a principal:
      "Yes, I like pizza because I do not like hamburgers" fica Yes */
   var first = normalizeApostrophes(clause).split(/\bbut\b|\bbecause\b|;/)[0];
+  /* persistência não é negação: "never give up / never quit / never
+     stop trying" não inverte o Yes (o never comum, sim) */
+  first = first.replace(/\bnever\s+(?:give|gives|gave)\s+up\b/gi,"")
+               .replace(/\bnever\s+(?:quit|quits)\b/gi,"")
+               .replace(/\bnever\s+(?:stop|stops)\s+trying\b/gi,"");
   return /\b(don't|doesn't|didn't|can't|cannot|can not|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|won't|am not|is not|are not|was not|were not|do not|does not|did not|have not|has not|should not|would not|will not|never|not really|not yet)\b/i.test(first) ||
     /\bthere (is|are) no\b/i.test(first) || /\bhave no\b/i.test(first);
 }
@@ -3192,6 +3217,27 @@ function patternNearMiss(cleaned, prompt, info){
       var ing = base === "live" ? "living" : "working";
       if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?) for " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
         return done("I have " + part + " " + m[1] + " for " + m[2] + (m[3] || ""), info.explain, "verbTense");
+      /* contínuo + since ponto no tempo: "I am living here since
+         2020" -> "I have lived here since 2020" — o since e o ano
+         do aluno ficam, nunca viram "for ___ years" */
+      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?|there) since " + POINT + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " since " + m[2] + (m[3] || ""),
+          "Desde um ponto no tempo usa <b>have " + part + " + since</b>: <b>I have " +
+          part + " " + m[1] + " since " + m[2] + "</b> (não “I am " + ing + " … since”).",
+          "verbTense");
+      if(m = t.match(new RegExp("^i am " + ing + " since " + POINT + EXTRA + "$","i")))
+        return done("I have " + part + " here since " + m[1] + (m[2] || ""),
+          "Desde um ponto no tempo usa <b>have " + part + " + since</b>: <b>I have " +
+          part + " here since " + m[1] + "</b> (não “I am " + ing + " … since”).",
+          "verbTense");
+      /* contínuo + since/for duração: "I am living here since five
+         years" -> for + tempo, na unidade do aluno */
+      if(m = t.match(new RegExp("^i am " + ing + " (here|in .+?|there) (?:since|for) " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " " + m[1] + " for " + m[2] + (m[3] || ""),
+          "Duração até hoje usa <b>have " + part + " + for</b>: <b>I have " + part +
+          " here for " + m[2] + "</b> (<b>for</b> + tempo, não “since” nem “ago”).", "verbTense");
+      if(m = t.match(new RegExp("^i am " + ing + " (?:since|for) " + AMOUNT + "(?: ago)?" + EXTRA + "$","i")))
+        return done("I have " + part + " here for " + m[1] + (m[2] || ""), info.explain, "verbTense");
       /* presente + since/for duração: "I live here since five years"
          (o "ago" cai: duração até hoje é for + tempo, nunca
          "for five years ago") */
@@ -3323,6 +3369,9 @@ function structureSatisfied(info, text, prompt){
   switch(info.structure){
     case "past": {
       if(frag) return true;
+      /* remember presente + -ing relata fato passado:
+         "I remember buying a book last week" responde no passado */
+      if(/\b(remember|remembers)\s+\w+ing\b/.test(t)) return true;
       if(/\b(was|were|did|didn't|had)\b/.test(t)) return true;
       var words = t.trim().split(/\s+/);
       for(var i=0;i<words.length;i++){
@@ -3390,7 +3439,10 @@ function structureSatisfied(info, text, prompt){
       return false;
     }
     case "choice": {
-      if(/\bboth\b/.test(t)) return true;
+      /* both/neither/either respondem à escolha sem escolher um
+         lado só: "I drink both…", "I live in neither…",
+         "I drink either coffee or tea" */
+      if(/\b(both|neither|either)\b/.test(t)) return true;
       /* só palavras das OPÇÕES contam: em "Is your family big or
          small?", "family" na resposta não escolhe opção nenhuma */
       var ql = prompt.q.toLowerCase().replace(/[^a-z'\s]/g," ").replace(/\s+/g," ").trim();
@@ -3474,8 +3526,13 @@ function choiceThirdOption(info, orig, prompt){
   if(/coffee or tea/.test(q))
     return /\b(water|juice|milk|soda|hot chocolate|neither)\b/.test(t);
   if(/by bus or by car/.test(q))
+    /* a pé também responde: "on foot" certo, "by foot" (corrigido
+       palavra por palavra para on foot) e o verbo walk ("I walk
+       to work every day") — nenhum vira "I travel by ___" */
     return /\bby (plane|bike|bicycle|train|motorcycle|boat|subway|metro|taxi|uber)\b/.test(t) ||
-           /\bon foot\b/.test(t);
+           /\b(?:on|by) foot\b/.test(t) ||
+           /\b(?:i|we) (?:walk|walked|am walking|are walking)\b/.test(t) ||
+           /\bwalking to (?:work|school|home|the)\b/.test(t);
   if(/office or at home/.test(q))
     return /\b(in a school|in a hospital|in a store|in a restaurant|at school|outside|online|remotely)\b/.test(t);
   if(/reading or watching/.test(q))
@@ -3524,7 +3581,7 @@ function knownWords(){
     Object.keys(o).forEach(add);
   });
   ("i you he she it we they my your his her our their mine yours hers ours theirs me him us them this that these those " +
-   "the a an and but or because so very really too much many more most less few some any no not " +
+   "the a an and but or because so very really too much many more most less few some any no not both neither either nor enough prefer prefers rather myself yourself himself herself itself ourselves yourselves themselves " +
    "yes never always usually often sometimes rarely seldom hardly ever frequently occasionally generally normally regularly every day week month year morning afternoon evening night today tomorrow yesterday " +
    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december " +
    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand " +
@@ -3637,7 +3694,7 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
      nunca viram "every day". Weekend sozinho, sem preposição,
      continua não contando. */
   if(info.type === "howOften" && errors.length === 0 &&
-     !/\b(always|usually|often|sometimes|never|rarely|seldom|hardly ever|frequently|occasionally|generally|normally|regularly|every|twice|once|times|daily|weekly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|weekdays|morning|night|week|day)\b/i.test(String(orig)) &&
+     !/\b(always|usually|often|sometimes|never|rarely|seldom|hardly ever|frequently|occasionally|generally|normally|regularly|every|twice|once|times|daily|weekly|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|weekdays|morning|night|week|day|enough|too much|a lot)\b/i.test(String(orig)) &&
      !/\b(?:at|on) the weekend\b/i.test(String(orig))){
     return {corrected:modelForPrompt(prompt, info, orig),
       errors:[{cat:"pattern",
@@ -3654,7 +3711,12 @@ function patternPostCheck(orig, corrected, errors, prompt, info){
     var tnm = String(orig).match(/\b(?:there is|there's|there are|have|has)\s+(?:an?|no|any|some|many|\d+|two|three|four|five)?\s*([a-zà-ÿ]+)/i);
     if(tnm && thereIsValue(info, tnm[1])) return {corrected:corrected, errors:errors};
   }
-  if(info.relevance && !isValueFragment(orig) &&
+  /* "picked up" = comprou/pegou: sinônimo válido de bought na
+     pergunta "What did you buy…?" — aceito como está, sem apagar
+     o valor com ___ */
+  var pickedUpBuy = /what did you buy/i.test(prompt.q) &&
+    /\bpicked up\s+(?!my\s+(?:brother|sister|mother|father|friend|son|daughter|husband|wife|kids?|children|grandmother|grandfather)\b|him\b|her\b|them\b|the\s+(?:kids?|children)\b)/i.test(String(orig));
+  if(info.relevance && !pickedUpBuy && !isValueFragment(orig) &&
      !info.relevance.some(function(w){
        return new RegExp("\\b" + w + "\\b","i").test(orig) ||
               new RegExp("\\b" + w + "\\b","i").test(corrected);
@@ -4258,8 +4320,17 @@ function analyzeAnswer(raw, student, prompt, source){
   apply(new RegExp("\\b(didn't|did not|did)\\s+("+PASTS+")\\b","gi"), function(m,aux,p){
       return aux+" "+IRREGULAR_PAST[p.toLowerCase()];
     },"verbTense","Depois de <b>did/didn't</b>, o verbo volta à forma base: <b>I didn't go</b>.");
+  /* used to depois de did/didn't volta para use to (nunca "us to") */
+  apply(/\b(didn't|did not|did)(\s+(?:I|you|he|she|it|we|they))?\s+used\s+to\b/gi,
+    function(m,aux,subj){ return aux+(subj||"")+" use to"; },
+    "verbTense","Depois de <b>did/didn't</b>, <b>used to</b> volta para <b>use to</b>: <b>I didn't use to work on Sundays</b>.");
   apply(/\b(didn't|did not|did)\s+(\w+ed)\b/gi, function(m,aux,p){
-      var base = p.toLowerCase().replace(/ied$/,"y").replace(/ed$/,"");
+      var stem = p.toLowerCase().replace(/ied$/,"y").replace(/ed$/,"");
+      /* used->use, danced->dance, stopped->stop: a base precisa
+         existir, senão fica o radical como antes */
+      var cands = [stem, stem+"e", stem.slice(0,-1)], base = stem;
+      for(var i=0;i<cands.length;i++)
+        if(BASE_VERBS.indexOf(cands[i])>=0){ base = cands[i]; break; }
       return aux+" "+base;
     },"verbTense","Depois de <b>did/didn't</b>, use a forma base do verbo: <b>I didn't watch</b>.");
 
@@ -4525,7 +4596,7 @@ function analyzeAnswer(raw, student, prompt, source){
     [/\bmarried with\b/gi,"married to","<b>Married to</b> alguém — a preposição é <b>to</b>."],
     [/\bdiscuss about\b/gi,"discuss","<b>Discuss</b> não pede “about”: <b>discuss the problem</b>."],
     [/\barrive (to|in) home\b/gi,"arrive home","<b>Arrive home</b>, sem preposição."],
-    [/\bgo to home\b/gi,"go home","<b>Go home</b>, sem “to”."],
+    [/\b(go|goes|going|went|come|comes|came|coming|return|returns|returned|get|gets|got|getting) to home(?!\s+(?:page|screen|button|office|town|work|school|base|run|plate|stretch|remedy|game|team|address|phone|computer|security|care|delivery|improvement|economics)\b)/gi,"$1 home","<b>Go home / went home</b>, sem “to”: <b>home</b> aqui é advérbio (não “went to home”)."],
     [/\b(am|is|are) in home(?!\s+economics\b)/gi,"$1 at home","Em casa é <b>at home</b>."],
     [/\bin home(?=\s*(?:\.|,|$|and\b|but\b|because\b|with\b|today\b|now\b|yesterday\b|tomorrow\b))/gi,"at home","Em casa é <b>at home</b> (não “in home”)."],
     [/\benter in\b/gi,"enter","<b>Enter</b> já significa “entrar em”: sem “in” depois."],
@@ -4533,11 +4604,22 @@ function analyzeAnswer(raw, student, prompt, source){
     [/\blisten (music|the radio|english)\b/gi,"listen to $1","<b>Listen to</b> music — não esqueça o <b>to</b>."],
     [/\bwait me\b/gi,"wait for me","Esperar alguém é <b>wait for</b> me."],
     [/\bwait (you|him|her|them|us)\b/gi,"wait for $1","Esperar alguém é <b>wait for</b> + pessoa."],
+    /* esperar algo também pede for: "waiting the bus" -> "waiting
+       for the bus". "wait your turn" (sua vez) e duração ("wait a
+       minute / a little / a few minutes") ficam como estão */
+    [/\b(wait|waits|waited|waiting) (the|my|your|his|her|our|their|this|that) (?!turn\b)/gi,"$1 for $2 ","Esperar algo/alguém é <b>wait for</b>: <b>waiting for the bus</b> (não esqueça o <b>for</b>)."],
+    [/\b(wait|waits|waited|waiting) (a|an) (?!(?:minute|second|moment|hour|day|week|month|year|little|bit|while|lot|few|couple|long)\b)/gi,"$1 for $2 ","Esperar algo/alguém é <b>wait for</b>: <b>waiting for the bus</b> (não esqueça o <b>for</b>)."],
     [/\bexplain me\b/gi,"explain to me","<b>Explain to me</b> — o “to” é obrigatório."],
     [/\b(good|bad) in (english|math|maths|sports|soccer|football|basketball|volleyball|tennis|music|art|science|history|geography|running|swimming|reading|cooking|dancing|singing|speaking|writing|drawing|painting|playing|studying|working|learning|teaching|listening|walking|exercising|practicing|traveling|travelling)\b/gi,"$1 at $2","Bom/ruim em algo é <b>good at / bad at</b>: <b>good at soccer</b>, <b>bad at running</b>."],
-    [/\binterested for\b/gi,"interested in","Interessado em é <b>interested in</b>."],
+    [/\binterested (?:for|on|about)\b/gi,"interested in","Interessado em é <b>interested in</b>: <b>interested in languages</b> (não “interested on/about”)."],
+    [/\bproud from\b/gi,"proud of","Orgulhoso de é <b>proud of</b>: <b>proud of my work</b> (não “proud from”)."],
+    [/\bworried with\b/gi,"worried about","Preocupado com é <b>worried about</b>: <b>worried about my work</b> (não “worried with”)."],
     [/\bafraid from\b/gi,"afraid of","Com medo de é <b>afraid of</b>."],
     [/\bdifferent of\b/gi,"different from","Diferente de é <b>different from</b>."],
+    /* a pé é on foot, nunca by foot — o resto da frase do aluno
+       fica palavra por palavra ("I go to work by foot" ->
+       "I go to work on foot") */
+    [/\bby foot\b/gi,"on foot","A pé é <b>on foot</b> (não “by foot”): <b>I go to work on foot</b>, <b>I travel on foot</b>."],
     [/\bcongratulations for\b/gi,"congratulations on","Parabéns por é <b>congratulations on</b>."],
     [/\bresponsible of\b/gi,"responsible for","Responsável por é <b>responsible for</b>."],
     [/\bdream with\b/gi,"dream about","Sonhar com é <b>dream about</b>."],
@@ -4565,7 +4647,14 @@ function analyzeAnswer(raw, student, prompt, source){
     [/\b(speak|play|sing|dance|cook) (english|portuguese|soccer|football|guitar|piano) good\b/gi,"$1 $2 well","Depois do verbo usamos <b>well</b>: <b>speak English well</b>."],
     [/\b(swim|speak|play|sing|dance|cook|sleep|work|study|drive|run|read|write|walk|listen|talk|teach|learn|draw|paint|exercise|practice|travel|live) (very|really|so) good\b/gi,"$1 $2 well","Depois de verbo de ação usamos <b>well</b>: <b>swim very well</b> (não “very good”)."],
     [/\b(speak|play|sing|dance|cook|read|write|teach|learn) (english|portuguese|spanish|soccer|football|guitar|piano|music) (very|really|so) good\b/gi,"$1 $2 $3 well","Depois de verbo de ação usamos <b>well</b>: <b>speak English very well</b>."],
-    [/\bvery like\b/gi,"really like","A ordem é <b>I really like…</b> (não “very like”)."]
+    [/\bvery like\b/gi,"really like","A ordem é <b>I really like…</b> (não “very like”)."],
+    /* assistir TV é watch, não look ("look at the picture" fica) */
+    [/\blook (?:the )?(TV|television)\b/gi,"watch $1","Assistir TV é <b>watch TV</b> (<b>look</b> é olhar para algo: <b>look at the picture</b>)."],
+    [/\blooks (?:the )?(TV|television)\b/gi,"watches $1","Assistir TV é <b>watch TV</b> (<b>look</b> é olhar para algo: <b>look at the picture</b>)."],
+    [/\blooked (?:the )?(TV|television)\b/gi,"watched $1","Assistir TV é <b>watch TV</b> (<b>look</b> é olhar para algo: <b>look at the picture</b>)."],
+    [/\blooking (?:the )?(TV|television)\b/gi,"watching $1","Assistir TV é <b>watch TV</b> (<b>look</b> é olhar para algo: <b>look at the picture</b>)."],
+    /* fast já é advérbio: sem -ly */
+    [/\bfastly\b/gi,"fast","<b>Fast</b> já é advérbio, sem <b>-ly</b>: <b>run very fast</b> (não “fastly”)."]
   ];
   VOCAB_RULES.forEach(function(r){
     apply(r[0], function(m){
@@ -4574,6 +4663,44 @@ function analyzeAnswer(raw, student, prompt, source){
     },"vocabulary",r[2]);
   });
 
+  /* make x do: mistake/decision/progress são com make, na mesma
+     forma verbal do aluno ("did a mistake" -> "made a mistake",
+     "does a decision" -> "makes a decision"); progress é
+     incontável, sem a/an ("do a progress" -> "make progress").
+     As certas (made a mistake, make progress, do my homework)
+     não são tocadas. Do/does/did no começo da frase é auxiliar
+     de pergunta ("Does a decision need approval?"), não o verbo
+     principal — fica como está. */
+  function auxAtClauseStart(args){
+    var offset = args[args.length-2], str = args[args.length-1];
+    if(typeof offset !== "number" || typeof str !== "string") return false;
+    var before = str.slice(0, offset).trim();
+    return !before || /[.!?,;]$/.test(before);
+  }
+  apply(/\b(do|does|did|doing|done) (a|an) ((?:big|small|good|bad|important|serious|terrible|great|difficult|hard|easy|quick|final|wrong|right) )?(mistake|decision)\b/gi,
+    function(m,verb,art,adj,noun){
+      if(/^(do|does|did)$/i.test(verb) && auxAtClauseStart(arguments)) return m;
+      var make = {do:"make",does:"makes",did:"made",doing:"making",done:"made"}[verb.toLowerCase()];
+      return make+" "+art.toLowerCase()+" "+(adj ? adj.toLowerCase() : "")+noun.toLowerCase();
+    },"vocabulary","Erro/decisão é com <b>make</b>: <b>made a mistake</b>, <b>made a decision</b> (não “did a mistake/decision”).");
+  apply(/\b(do|does|did|doing|done) (mistakes|decisions)\b/gi,
+    function(m,verb,noun){
+      if(/^(do|does|did)$/i.test(verb) && auxAtClauseStart(arguments)) return m;
+      var make = {do:"make",does:"makes",did:"made",doing:"making",done:"made"}[verb.toLowerCase()];
+      return make+" "+noun.toLowerCase();
+    },"vocabulary","Erro/decisão é com <b>make</b>: <b>make mistakes</b>, <b>make decisions</b>.");
+  apply(/\b(do|does|did|doing|done) ((?:a|an|some) )((?:big|small|good|bad|important|serious|terrible|great|difficult|hard|easy|quick|final|wrong|right) )?progress\b/gi,
+    function(m,verb,det,adj){
+      if(/^(do|does|did)$/i.test(verb) && auxAtClauseStart(arguments)) return m;
+      var make = {do:"make",does:"makes",did:"made",doing:"making",done:"made"}[verb.toLowerCase()];
+      var keep = det && /^some/i.test(det) ? "some " : "";
+      return make+" "+keep+(adj ? adj.toLowerCase() : "")+"progress";
+    },"vocabulary","Progresso é <b>make progress</b>, sem artigo: <b>I make progress</b> (não “do a progress”).");
+  apply(/\b(make|makes|made|making) (a|an) ((?:big|small|good|bad|important|serious|terrible|great|difficult|hard|easy|quick|final|wrong|right) )?progress\b/gi,
+    function(m,verb,art,adj){
+      return verb.toLowerCase()+" "+(adj ? adj.toLowerCase() : "")+"progress";
+    },"vocabulary","<b>Progress</b> é incontável, sem <b>a/an</b>: <b>make progress</b>.");
+
   /* much/many, some/any, there is/are */
   apply(/\bmuch (people|friends|students|books|cars|days|years|things)\b/gi, function(m,w){return "many "+w.toLowerCase();},
     "uncountable","Coisas contáveis usam <b>many</b>: <b>many people</b>.");
@@ -4581,6 +4708,76 @@ function analyzeAnswer(raw, student, prompt, source){
     "uncountable","Coisas incontáveis usam <b>much</b>: <b>much money</b>.");
   apply(/\b(don't|doesn't|didn't|do not|does not) have some\b/gi, function(m,a){return a+" have any";},
     "uncountable","Em frases negativas usamos <b>any</b>: <b>I don't have any…</b>");
+  /* some em negativa declarativa vira any, com qualquer verbo:
+     "I do not drink some coffee" -> "…any coffee". Pergunta/oferta
+     com some fica como está ("Would you like some coffee?" não tem
+     auxiliar negativo + verbo + some), e "some kind of" também. */
+  apply(/\b(don't|doesn't|didn't|do not|does not|did not|can't|cannot|can not|won't|wouldn't|shouldn't|couldn't|haven't|hasn't|hadn't)\s+(usually\s+|always\s+|often\s+|really\s+|ever\s+)?(\w+)\s+some\b(?!\s+(?:kind|sort|type)\b)/gi,
+    function(m,aux,adv,verb){
+      if(/^(believe|know|think|say|mean|understand|remember|forget|hope|wish|imagine|suppose|expect|realize|notice|wonder|you|he|she|it|we|they)$/i.test(verb)) return m;
+      return aux+" "+(adv||"")+verb+" any";
+    },"uncountable","Na negativa declarativa usa <b>any</b>: <b>I do not drink any coffee</b> (<b>some</b> fica na afirmativa e em ofertas: <b>Would you like some coffee?</b>).");
+  apply(/\b(isn't|aren't|wasn't|weren't|is not|are not|was not|were not)\s+some\b(?!\s+(?:kind|sort|type)\b)/gi,
+    function(m,a){return a+" any";},
+    "uncountable","Na negativa declarativa usa <b>any</b>: <b>There isn't any milk</b>.");
+
+  /* a few (contável plural) x a little (incontável), preservando o
+     valor: "a little brothers" -> "a few brothers"; "a few money"
+     -> "a little money". "My little brothers" (irmãos mais novos,
+     sem o "a") e "a few times" continuam certos como estão. */
+  apply(/\ba little (brothers|sisters|friends|students|teachers|books|cars|days|years|months|weeks|hours|minutes|things|people|children|men|women|dogs|cats|houses|rooms|classes|lessons|words|questions|places|cities|countries|movies|songs|games|parents|kids|boys|girls|cousins|aunts|uncles|neighbors|workers|players|singers|doctors|nurses|engineers|apples|bananas|eggs|glasses|shoes|times)\b/gi,
+    function(m,noun){return "a few "+noun.toLowerCase();},
+    "uncountable","Contável no plural usa <b>a few</b>: <b>a few brothers</b> (<b>a little</b> é para incontável: <b>a little money</b>).");
+  apply(/\ba few (money|water|time|food|information|work|music|coffee|tea|milk|rice|bread|fruit|homework|advice|furniture|luggage|equipment|news|sugar|salt|help|experience|patience|love|fun|space|energy|sleep|rest|traffic|weather|knowledge|research|software|hardware|jewelry|poetry|vocabulary|grammar|happiness|progress|evidence|air|rain|snow|ice|oil|paper|wood|plastic|gold|silver|cheese|butter|meat)\b/gi,
+    function(m,noun){return "a little "+noun.toLowerCase();},
+    "uncountable","Incontável usa <b>a little</b>: <b>a little money</b> (<b>a few</b> é para contável no plural: <b>a few brothers</b>).");
+
+  /* esporte/jogo sem "the": play soccer/tennis/chess. Instrumento
+     continua com the (play the piano/guitar — regra própria abaixo,
+     que acrescenta o the quando falta). */
+  apply(/\b(play|plays|played|playing) the (soccer|football|basketball|volleyball|tennis|baseball|golf|hockey|rugby|badminton|handball|softball|lacrosse|cricket|bowling|chess|table tennis)\b/gi,
+    function(m,verb,sport){return verb+" "+sport.toLowerCase();},
+    "article","Esporte/jogo sem <b>the</b>: <b>play soccer</b>, <b>play tennis</b>. (Instrumento leva <b>the</b>: <b>play the piano</b>.)");
+
+  /* pronomes relativos: pessoa = who, coisa = which/that, lugar =
+     where; what nunca é pronome relativo. As versões certas
+     (who p/ pessoa, which p/ coisa, where p/ lugar, that p/
+     pessoa/coisa) não são tocadas. */
+  apply(/\b(brother|sister|mother|father|friend|teacher|student|doctor|person|people|man|woman|boy|girl|son|daughter|husband|wife|grandmother|grandfather|aunt|uncle|cousin|professor|nurse|engineer|singer|player|writer|cook|driver|lawyer|artist|actor|actress|author|worker|manager|children|men|women|guy|lady|neighbor|boss|partner|baby|kid|kids|girls|boys|friends|teachers|students|doctors|singers|players|writers|cooks|drivers|lawyers|artists|actors|workers|managers|neighbors|cousins|aunts|uncles|brothers|sisters|mothers|fathers|sons|daughters)(,)?\s+which\s+(is|are|was|were|has|have|had|does|did|can|could|will|would|should|must|I|you|he|she|we|they|\w+(?:s|es|ies))\b/gi,
+    function(m,noun,comma,verb){
+      if(/^(books|cars|dogs|cats|houses|classes|lessons|things|days|years|friends|students|teachers)$/i.test(verb)) return m;
+      return noun+(comma||"")+" who "+verb;
+    },"vocabulary","Pessoa usa <b>who</b>: <b>my brother who tells funny jokes</b>, <b>a teacher who works with children</b> (não “which” para pessoa).");
+  apply(/\b(favorite (?:song|movie|film|book|story|game|food|city|place|color|thing) is [^,.;]+?),\s+who\b/gi,
+    function(m,head){return head+", which";},
+    "vocabulary","Coisa usa <b>which</b> (ou <b>that</b>): <b>My favorite song is Imagine, which makes me happy</b> (não “who”, que é para pessoa).");
+  apply(/\b(song|movie|film|book|story|game|thing|food|city|place|house|car|phone|computer|school|job|color|day|pizza|place|songs|movies|films|books|stories|games|things|foods|cities|places|houses|cars|phones|computers|schools|jobs|colors|days)(,)?\s+who\s+(is|are|was|were|has|have|had|does|did|can|could|will|would|should|must|I|you|he|she|we|they|\w+(?:s|es|ies))\b/gi,
+    function(m,noun,comma,verb){return noun+(comma||"")+" which "+verb;},
+    "vocabulary","Coisa usa <b>which</b> (ou <b>that</b>): <b>a song which makes me happy</b> (não “who”, que é para pessoa).");
+  /* lugar: "which I was born" (sem "in" depois) é where; "in which
+     I was born" / "which I live in" continuam certos como estão */
+  apply(/\bwhich\s+(I|you|he|she|we|they)\s+(was|were|am|is|are)\s+born\b(?!\s+in\b)/gi,
+    function(m,subj,be){
+      if(precededBy(arguments, ["in"])) return m;
+      return "where "+subj+" "+be+" born";},
+    "vocabulary","Lugar usa <b>where</b>: <b>Santos, where I was born</b> (não “which I was born”).");
+  apply(/\bwhich\s+(I|you|he|she|we|they)\s+(live|lives|lived|grew up)\b(?!\s+in\b)/gi,
+    function(m,subj,verb){
+      if(precededBy(arguments, ["in"])) return m;
+      return "where "+subj+" "+verb;},
+    "vocabulary","Lugar usa <b>where</b>: <b>the city where I live</b> (não “which I live”).");
+  /* what depois de substantivo não é relativo: "pizza what my
+     mother makes" -> "pizza that my mother makes". "I know what
+     you mean" / "What I like is…" continuam certos (sem
+     substantivo antes do what). */
+  apply(/\b(is|was)\s+(\w+)\s+what\s+(I|you|he|she|we|they|my|the|this|that|it)\b/gi,
+    function(m,be,noun,subj){
+      if(/^(it|that|this|true|good|bad|important|possible|clear|sad|funny|interesting|amazing|great|nice|beautiful|delicious|expensive|cheap|big|small|new|old|happy|right|wrong|sure|certain|obvious|normal|common|different|same|ready|easy|difficult|hard|cool|awesome|wonderful|fantastic|perfect|special|famous|popular|favorite|better|best|more|most|very|really|so|not|no)$/i.test(noun)) return m;
+      return be+" "+noun+" that "+subj;
+    },"vocabulary","<b>What</b> não é pronome relativo; para coisa usa <b>that</b> (ou <b>which</b>): <b>pizza that my mother makes</b>.");
+  apply(/\b(song|movie|film|book|story|game|thing|food|city|place|house|car|phone|computer|school|job|color|day|pizza|rice|chicken|bread|cake|songs|movies|films|books|stories|games|things|foods|cities|places|houses|cars|phones|computers|schools|jobs|colors|days)\s+what\s+(I|you|he|she|we|they|my|the|this|that|it)\b/gi,
+    function(m,noun,subj){return noun+" that "+subj;},
+    "vocabulary","<b>What</b> não é pronome relativo; para coisa usa <b>that</b> (ou <b>which</b>): <b>pizza that my mother makes</b>.");
   apply(/\bthere is (many|a lot of) (people|students|friends|cars|books|things)\b/gi,
     function(m,q,w){return "there are "+q.toLowerCase()+" "+w.toLowerCase();},
     "subjectVerb","Plural pede <b>there are</b>: <b>there are many people</b>.");
@@ -4779,10 +4976,18 @@ function analyzeAnswer(raw, student, prompt, source){
 
   /* yesterday/last + presente -> passado */
   apply(new RegExp("\\b(yesterday|last night|last weekend|last week) I ("+V+")\\b","gi"),
-    function(m,when,v){return when+" I "+pastOf(v.toLowerCase());},
+    function(m,when,v){
+      /* remember no presente lembra fato passado: "I remember
+         buying a book last week" está certo, não vira remembered */
+      if(v.toLowerCase()==="remember") return m;
+      return when+" I "+pastOf(v.toLowerCase());
+    },
     "verbTense","Com <b>yesterday/last…</b> o verbo vai para o passado.");
   apply(new RegExp("\\bI ("+V+") (yesterday|last night|last weekend|last week)\\b","gi"),
-    function(m,v,when){return "I "+pastOf(v.toLowerCase())+" "+when;},
+    function(m,v,when){
+      if(v.toLowerCase()==="remember") return m;
+      return "I "+pastOf(v.toLowerCase())+" "+when;
+    },
     "verbTense","Com <b>yesterday/last…</b> o verbo vai para o passado.");
 
   /* ===== Validação da frase INTEIRA (concordância, be x do, auxiliares) =====
@@ -4790,6 +4995,109 @@ function analyzeAnswer(raw, student, prompt, source){
      todas as verificações estruturais abaixo. */
   var ADJ = "happy|tired|hungry|thirsty|sad|ready|fine|good|busy|sick|angry|afraid|hot|cold|late|early|young|old|tall|short|big|small|beautiful|important|difficult|easy|fun|popular|delicious|expensive|cheap|new|married|single|free|right|wrong|careful|healthy|strong|weak|fast|slow|far|near|open|closed|full|empty|sure|certain|glad|sorry|proud|shy|kind|nice|great|wonderful|amazing|interesting|boring|exciting";
   var THIRD_TO_BASE = {};
+
+  /* ===== both/neither/either, too/enough, prefer, reflexivos =====
+     Neither…nor já é negativo; too vai direto antes do adjetivo e
+     too much antes de substantivo incontável; enough vem depois do
+     adjetivo/advérbio e antes do substantivo; prefer usa to (ou
+     rather than com to + verbo), nunca than; reflexivo concorda com
+     o sujeito e "sozinho" é by myself / on my own. As formas certas
+     (much too difficult, expensive too = também, too much water,
+     easy enough, enough water, don't…either, prefer…to/rather than,
+     by myself) nunca são tocadas aqui. */
+  var TOO_ADJ = ADJ + "|calm|funny|clean|quiet|lovely|pretty|cool|safe|loud|high|low|long|hard|soft|warm|dry|wet|rich|poor|smart|dark|bright|heavy|light|thick|thin|wide|narrow|deep|serious|simple|common|normal|special|different|possible|impossible|necessary|available";
+  var TOO_ADV = "well|fast|hard|soon|often|quickly|slowly|carefully|clearly|loudly|quietly|early|late|far";
+  var NEITHER_EXPLAIN = "<b>Neither…nor</b> já é negativo (nem…nem), então a frase não leva outra negação: <b>I drink neither coffee nor tea</b> (sem “don't”), <b>My family is neither big nor small</b> (sem “not”).";
+  apply(/\b(is|are|am|was|were) not neither\b/gi,
+    function(m,be){ return be.toLowerCase() + " neither"; },
+    "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b(isn't|aren't|wasn't|weren't) neither\b/gi,
+    function(m,be){
+      var map = {"isn't":"is","aren't":"are","wasn't":"was","weren't":"were"};
+      return map[be.toLowerCase()] + " neither";
+    }, "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b([A-Za-zÀ-ÿ]+) (?:doesn't|does not) (\w+) neither\b/gi,
+    function(m,subj,verb){
+      if(/^(what|where|when|why|how|who|which)$/i.test(subj)) return m;
+      return subj + " " + thirdPerson(verb.toLowerCase()) + " neither";
+    }, "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b(don't|do not) (\w+) neither\b/gi,
+    function(m,aux,verb){ return verb.toLowerCase() + " neither"; },
+    "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b(didn't|did not) (\w+) neither\b/gi,
+    function(m,aux,verb){ return pastOf(verb.toLowerCase()) + " neither"; },
+    "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b(can't|cannot|can not|couldn't|could not|won't|will not|wouldn't|would not|shouldn't|should not|mustn't|must not) (\w+) neither\b/gi,
+    function(m,aux,verb){
+      var map = {"can't":"can","cannot":"can","can not":"can","couldn't":"could",
+        "could not":"could","won't":"will","will not":"will","wouldn't":"would",
+        "would not":"would","shouldn't":"should","should not":"should",
+        "mustn't":"must","must not":"must"};
+      return map[aux.toLowerCase()] + " " + verb.toLowerCase() + " neither";
+    }, "vocabulary", NEITHER_EXPLAIN);
+  apply(/\b(haven't|have not|hasn't|has not) (\w+) neither\b/gi,
+    function(m,aux,verb){
+      return (/^has/i.test(aux) ? "has " : "have ") + verb.toLowerCase() + " neither";
+    }, "vocabulary", NEITHER_EXPLAIN);
+  apply(/\bnot neither\b/gi, function(){ return "neither"; },
+    "vocabulary", NEITHER_EXPLAIN);
+
+  var TOO_EXPLAIN = "Antes de adjetivo usa <b>too + adjetivo</b>: <b>too difficult</b>, <b>too tired</b> (não “too much difficult” nem “difficult too much”). <b>Too much</b> é antes de substantivo incontável: <b>too much water</b>, <b>too much money</b>.";
+  apply(new RegExp("\\btoo much (" + TOO_ADJ + "|" + TOO_ADV + ")\\b", "gi"),
+    function(m,adj){ return "too " + adj.toLowerCase(); },
+    "wordOrder", TOO_EXPLAIN);
+  apply(new RegExp("\\b(" + TOO_ADJ + ") too much\\b", "gi"),
+    function(m,adj){
+      if(precededBy(arguments, ["too","much","very","really","so"])) return m;
+      return "too " + adj.toLowerCase();
+    }, "wordOrder", TOO_EXPLAIN);
+  var ENOUGH_ADJ_EXPLAIN = "<b>Enough</b> vem <b>depois</b> do adjetivo/advérbio: <b>easy enough</b>, <b>well enough</b>, <b>fast enough</b> (não “enough easy”). Antes de substantivo é o contrário: <b>enough water</b>.";
+  apply(new RegExp("\\benough (" + TOO_ADJ + "|" + TOO_ADV + ")\\b", "gi"),
+    function(m,adj){
+      /* enough + adjetivo + substantivo é quantificador certo:
+         "enough good food", "enough clean water" ficam */
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      if(/^(food|water|money|time|people|clothes|books|friends|students|things|work|information|space|room|energy|sleep|rest|help|practice|experience|patience|coffee|tea|milk|rice|bread|fruit|love|fun)$/.test(next))
+        return m;
+      return adj.toLowerCase() + " enough";
+    }, "wordOrder", ENOUGH_ADJ_EXPLAIN);
+  apply(/\b(drink|drinks|spend|spends|have|has|had|eat|eats|buy|buys|use|uses|need|needs|want|wants|make|makes|earn|earns|save|saves|get|gets|give|gives|take|takes|bring|brings|find|finds|keep|keeps|pay|pays) (water|money|time|food|coffee|tea|milk|rice|bread|fruit|work|information|space|room|energy|sleep|rest|clothes|people|books|friends|students|things|help|practice|experience|patience|love|fun) enough\b/gi,
+    function(m,verb,noun){
+      return verb.toLowerCase() + " enough " + noun.toLowerCase();
+    }, "wordOrder",
+    "<b>Enough</b> vem <b>antes</b> do substantivo: <b>enough water</b>, <b>enough money</b> (não “water enough”). Depois de adjetivo/advérbio, <b>enough</b> vem depois: <b>easy enough</b>, <b>fast enough</b>.");
+
+  var PREFER_EXPLAIN = "<b>Prefer</b> não usa <b>than</b>: <b>I prefer reading to watching TV</b>, <b>I prefer music to movies</b>. Com <b>to</b> + verbo, usa <b>rather than</b>: <b>I prefer to read rather than watch TV</b>.";
+  apply(/\b(prefer|prefers|preferred) to (\w+) than\b/gi,
+    function(m,verb,action){
+      return verb.toLowerCase() + " to " + action.toLowerCase() + " rather than";
+    }, "preposition", PREFER_EXPLAIN);
+  apply(/\b(prefer|prefers|preferred) ((?:[A-Za-zÀ-ÿ]+)(?: [A-Za-zÀ-ÿ]+){0,3}?) than\b/gi,
+    function(m,verb,choice){
+      /* já certo: prefer to read rather than…, prefer X more than… */
+      if(/\b(to|rather|more)\b/i.test(choice)) return m;
+      return verb.toLowerCase() + " " + choice + " to";
+    }, "preposition", PREFER_EXPLAIN);
+
+  var REFLEXIVE_FIX = {myselves:"myself",ourself:"ourselves",
+    theirselves:"themselves",herselves:"herself",hisself:"himself",
+    itselves:"itself"};
+  apply(/\b(myselves|ourself|theirselves|herselves|hisself|itselves)\b/gi,
+    function(m,w){
+      var right = REFLEXIVE_FIX[w.toLowerCase()];
+      return /^[A-ZÀ-Þ]/.test(w) ? capFirst(right) : right;
+    }, "vocabulary",
+    "Pronome reflexivo concorda com o sujeito: <b>I → myself</b>, <b>we → ourselves</b>, <b>they → themselves</b>, <b>she → herself</b>, <b>he → himself</b> (nunca “myselves / ourself / theirselves / herselves”).");
+  apply(/\b(live|lives|lived|living|stay|stays|stayed|work|works|worked|travel|travels|traveled|go|goes|went|eat|eats|ate|drink|drinks|drank) with (myself|yourself|himself|herself|itself|ourselves|yourselves|themselves)\b/gi,
+    function(m,verb,refl){
+      return verb.toLowerCase() + " by " + refl.toLowerCase();
+    }, "preposition",
+    "Sozinho é <b>by myself</b> (ou <b>on my own</b>), não “with myself”: <b>I live by myself</b>.");
+  apply(/\b(live|lives|lived|living|stay|stays|stayed) on (myself|yourself|himself|herself|itself|ourselves|yourselves|themselves)\b/gi,
+    function(m,verb,refl){
+      return verb.toLowerCase() + " by " + refl.toLowerCase();
+    }, "preposition",
+    "Sozinho é <b>by myself</b> (ou <b>on my own</b>), não “on myself”: <b>I live by myself</b>.");
   BASE_VERBS.forEach(function(v){ THIRD_TO_BASE[thirdPerson(v)] = v; });
   THIRD_TO_BASE["has"] = "have"; THIRD_TO_BASE["does"] = "do";
 
@@ -4963,7 +5271,7 @@ function analyzeAnswer(raw, student, prompt, source){
      insere a/an preservando a palavra do aluno. */
   apply(/\bthere is (\w+)\b/gi, function(m,w){
       var x = w.toLowerCase();
-      if(/^(a|an|the|this|that|no|some|any|much|many|one|two|three|four|five|six|seven|eight|nine|ten|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there)$/.test(x)) return m;
+      if(/^(a|an|the|this|that|no|some|any|much|many|enough|too|plenty|one|two|three|four|five|six|seven|eight|nine|ten|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there)$/.test(x)) return m;
       if(new RegExp("^("+UNCOUNT+")$").test(x)) return m;
       if(new RegExp("^("+ADJ+")$").test(x)) return m;
       if(SINGULAR_OF[x]) return m; /* plural já tratado acima */
@@ -4973,7 +5281,7 @@ function analyzeAnswer(raw, student, prompt, source){
     },"article","Faltou o <b>a/an</b> antes do substantivo singular: <b>there is a beach</b> (uma praia).");
   apply(/\bthere are (\w+)\b/gi, function(m,w){
       var x = w.toLowerCase();
-      if(/^(a|an|the|these|those|no|some|any|much|many|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there|people|children|men|women|\d+)$/.test(x)) return m;
+      if(/^(a|an|the|these|those|no|some|any|much|many|enough|too|plenty|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|few|several|lot|my|your|his|her|our|their|not|only|also|always|never|now|here|there|people|children|men|women|\d+)$/.test(x)) return m;
       if(SINGULAR_OF[x]) return m;
       if(/s$/.test(x) && !/(ss|us|is)$/.test(x)) return m;
       if(new RegExp("^("+UNCOUNT+")$").test(x)) return m;
@@ -5629,16 +5937,41 @@ function analyzeAnswer(raw, student, prompt, source){
   apply(/\b(I|you|he|she|it|we|they)\s+(always|usually|often|sometimes|never)\s+(am|is|are|was|were)\b/gi,
     function(m,subj,adv,be){ return subj+" "+be.toLowerCase()+" "+adv.toLowerCase(); },
     "wordOrder","O advérbio vem depois do <b>to be</b>: <b>I am always happy</b>.");
+  /* advérbio de frequência depois do verbo principal, antes do
+     objeto: "I speak always English" -> "I always speak English".
+     Com to be é o contrário (regra acima: "I am always tired"
+     fica); have/has/do/does auxiliares e advérbio no fim da
+     cláusula ("I study often.") também ficam como estão */
+  apply(new RegExp("\\b(I|you|he|she|it|we|they)\\s+(" + V + "|" +
+      BASE_VERBS.map(thirdPerson).join("|") +
+      ")\\s+(always|usually|often|sometimes|never|rarely|seldom|frequently|occasionally|generally|normally|regularly)\\s+([A-Za-zÀ-ÿ]+)","gi"),
+    function(m,subj,verb,adv,next){
+      var v = verb.toLowerCase(), n = next.toLowerCase();
+      if(/^(have|has|do|does)$/.test(v)) return m;
+      if(/^(and|but|or|because|so|when|if|then|now|today|tomorrow|yesterday|here|there|together|alone)$/.test(n)) return m;
+      return subj+" "+adv.toLowerCase()+" "+v+" "+next;
+    },"wordOrder","O advérbio de frequência vem <b>antes</b> do verbo principal: <b>I always speak English</b>, <b>I often study English</b> (depois do <b>to be</b> é o contrário: <b>I am always tired</b>).");
+  /* cor com dark/light: o modificador vem antes da cor
+     ("blue dark" -> "dark blue", "green light" -> "light green"
+     na cor favorita). Ancorado no predicado (is/like + cor) para
+     nunca mexer em "the green light" (sinal verde) */
+  apply(/\b(is|are|was|were|like|love|prefer) (blue|red|green|yellow|pink|purple|orange|brown|gray|grey|black|white) (dark|light)\b/gi,
+    function(m,verb,color,mod){ return verb.toLowerCase()+" "+mod.toLowerCase()+" "+color.toLowerCase(); },
+    "wordOrder","A ordem é <b>dark/light + cor</b>: <b>dark blue</b>, <b>light green</b> (não “blue dark”).");
 
   /* want/need/hope + verbo sem to; enjoy + to */
   apply(/\b(want|need|hope|decide|plan|learn)\s+(go|travel|visit|buy|eat|drink|speak|study|play|watch|see|meet|live|work|learn|be)\b/gi,
     function(m,verb,verb2){ return verb.toLowerCase()+" to "+verb2.toLowerCase(); },
     "verbTense","Depois de <b>want/need</b> vai <b>to</b> + verbo: <b>I want to travel</b>.");
-  apply(/\benjoy\s+to\s+(\w+)\b/gi, function(m,verb){
+  /* enjoy/finish/avoid/keep/practice/mind/suggest + to + verbo:
+     esses verbos pedem -ing (keep practicing, practice speaking).
+     like/love aceitam os dois e learned to cook fica como está */
+  apply(/\b(enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|keep|keeps|kept|practice|practices|practiced|practise|practises|practised|mind|minds|minded|suggest|suggests|suggested)\s+to\s+(\w+)\b/gi,
+    function(m,head,verb){
       var v = verb.toLowerCase();
       if(BASE_VERBS.indexOf(v)<0) return m;
-      return "enjoy "+ingOf(v);
-    },"gerund","Depois de <b>enjoy</b> o verbo ganha <b>-ing</b>: <b>I enjoy swimming</b>.");
+      return head.toLowerCase()+" "+ingOf(v);
+    },"gerund","Depois de <b>enjoy, finish, avoid, keep, practice, mind, suggest</b> o verbo ganha <b>-ing</b>: <b>I enjoy swimming</b>, <b>keep practicing</b> (não “keep to practice”).");
   /* would like + verbo pede "to": I would like achieve -> to achieve */
   apply(/\bwould like\s+(\w+)\b/gi, function(m,verb){
       var v = verb.toLowerCase();
@@ -5660,6 +5993,164 @@ function analyzeAnswer(raw, student, prompt, source){
     function(m,verb,act){
       return verb.toLowerCase()+" "+ingOf(act.toLowerCase());
     },"gerund","Depois de <b>like/love</b>, a atividade ganha <b>-ing</b>: <b>I like reading</b>, <b>I love swimming</b>.");
+
+  /* ===== gerúndio/infinitivo, used to, conectores, so/such, make ===== */
+  function baseFromIng(v){
+    v = v.toLowerCase();
+    if(!/ing$/.test(v) || v.length<=4) return null;
+    var stem = v.slice(0,-3);
+    var cands = [stem, stem+"e", stem.slice(0,-1), v.replace(/ying$/,"ie")];
+    for(var i=0;i<cands.length;i++)
+      if(BASE_VERBS.indexOf(cands[i])>=0) return cands[i];
+    return null;
+  }
+  function clauseStartCap(args, word){
+    var offset = args[args.length-2], str = args[args.length-1];
+    var before = (typeof offset === "number" && typeof str === "string")
+      ? str.slice(0, offset).trim() : "";
+    if(!before || /[.!?]$/.test(before) || /^(yes|no),?$/i.test(before))
+      return capFirst(word);
+    return word;
+  }
+  var FINITE_BE = /^(am|is|are|was|were|has|have|had|can|could|will|would|should|must|does|did)$/;
+  function isFiniteVerb(w){
+    w = w.toLowerCase();
+    return FINITE_BE.test(w) || BASE_VERBS.indexOf(w)>=0 ||
+      !!THIRD_TO_BASE[w] || !!IRREGULAR_PAST[w];
+  }
+
+  /* want/hope/decide/need/would like + -ing -> to + verbo base.
+     "It needs cleaning" (coisa que precisa ser limpa) fica */
+  apply(/\b(would like|'d like|want|wants|wanted|hope|hopes|hoped|decide|decides|decided|need|needs|needed)\s+(\w+ing)\b/gi,
+    function(m,head,verb){
+      var v = verb.toLowerCase();
+      if(/^(housing|clothing|building|morning|evening|during|king|thing|spring|string|ceiling)$/.test(v))
+        return m;
+      if(/^(want|wants|need|needs)$/i.test(head) &&
+         precededBy(arguments, ["it","this","that","everything","something","nothing"]))
+        return m;
+      var base = baseFromIng(v);
+      if(!base) return m;
+      return head.toLowerCase()+" to "+base;
+    },"gerund","Depois de <b>want, hope, decide, need, would like</b> vai <b>to</b> + verbo base: <b>I want to learn</b> (não “want learning”).");
+
+  /* use to no presente afirmativo -> used to (hábito passado).
+     "didn't use to" já está certo e "I use my phone to study"
+     não é use to: use ali tem objeto antes do to */
+  apply(/\b(I|you|we|they)\s+use\s+to\s+(\w+)\b/gi, function(m,subj,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      if(precededBy(arguments, AUX_BEFORE.concat(["not"]))) return m;
+      return subj+" used to "+v;
+    },"verbTense","Hábito no passado é <b>used to</b> + verbo: <b>I used to drink coffee</b> (não “I use to drink”). Na negativa com <b>didn't</b>, volta para <b>use to</b>.");
+  apply(/\b(he|she|it)\s+uses\s+to\s+(\w+)\b/gi, function(m,subj,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      if(precededBy(arguments, AUX_BEFORE.concat(["not"]))) return m;
+      return subj+" used to "+v;
+    },"verbTense","Hábito no passado é <b>used to</b> + verbo: <b>She used to drink coffee</b> (não “uses to”).");
+
+  /* be/get used to + verbo base -> -ing (estar acostumado).
+     Só com sujeito pessoa: "this tool is used to cut" é passiva
+     de finalidade e fica; "used to drink" sem be/get é hábito
+     passado e também fica */
+  var USED_TO_EXPLAIN = "<b>Be/get used to</b> (estar acostumado) pede verbo com <b>-ing</b>: <b>I am used to drinking coffee</b>, <b>I got used to working</b>. <b>Used to</b> sozinho, sem be/get, é hábito passado: <b>I used to drink coffee</b>.";
+  apply(/\b(I|you|he|she|we|they)(\s+(?:will|would|can|could|should|must|don't|doesn't|didn't|do not|does not|did not))?\s+(am|is|are|was|were|be|been|get|gets|got|getting|gotten)(\s+not|\s+never)?\s+used\s+to\s+(\w+)\b/gi,
+    function(m,subj,aux,head,neg,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      return subj+(aux||"")+" "+head.toLowerCase()+(neg||"")+" used to "+ingOf(v);
+    },"gerund",USED_TO_EXPLAIN);
+  apply(/\b(I'm|you're|he's|she's|we're|they're)\s+used\s+to\s+(\w+)\b/gi,
+    function(m,subj,verb){
+      var v = verb.toLowerCase();
+      if(BASE_VERBS.indexOf(v)<0) return m;
+      return subj+" used to "+ingOf(v);
+    },"gerund",USED_TO_EXPLAIN);
+
+  /* despite/in spite of + frase completa (sujeito + verbo) ->
+     although. Despite + substantivo/-ing continua certo */
+  var DESPITE_EXPLAIN = "<b>Despite / in spite of</b> vem antes de substantivo ou verbo-ing: <b>despite the difficulty</b>, <b>despite being tired</b>. Com frase completa (sujeito + verbo), usa <b>although</b>: <b>Although English is difficult, I like studying it</b>.";
+  apply(/\b(despite|in spite of)\s+(I|you|he|she|it|we|they)\s+(\w+)\b/gi,
+    function(m,prep,subj,verb){
+      if(!isFiniteVerb(verb)) return m;
+      return clauseStartCap(arguments, "although")+" "+subj+" "+verb.toLowerCase();
+    },"vocabulary",DESPITE_EXPLAIN);
+  apply(new RegExp("\\b(despite|in spite of)\\s+((?:the|a|an|my|your|his|her|our|their|this|that)\\s+\\w+|\\w+)\\s+(am|is|are|was|were|has|have|had|can|could|will|would|should|must|does|did)\\b","gi"),
+    function(m,prep,subj,verb){
+      if(/^(being|having|working|studying|living|feeling)$/i.test(subj)) return m;
+      return clauseStartCap(arguments, "although")+" "+subj+" "+verb.toLowerCase();
+    },"vocabulary",DESPITE_EXPLAIN);
+  /* although/even though + substantivo sem verbo -> despite.
+     Although + frase completa continua certo */
+  apply(/\b(although|even though)\s+(the|a|an|my|your|his|her|our|their|this|that)\s+(\w+)(?:\s+(\w+))?\s*,/gi,
+    function(m,conj,det,w1,w2){
+      var words = w2 ? [w1,w2] : [w1];
+      for(var i=0;i<words.length;i++){
+        var w = words[i].toLowerCase();
+        if(FINITE_BE.test(w) || /ing$/.test(w) || /ed$/.test(w) ||
+           THIRD_TO_BASE[w] || IRREGULAR_PAST[w]) return m;
+      }
+      if(!w2 && new RegExp("^("+TOO_ADJ+")$","i").test(w1)) return m;
+      if(w2 && BASE_VERBS.indexOf(w2.toLowerCase())>=0 &&
+         !new RegExp("^("+TOO_ADJ+")$","i").test(w1)) return m;
+      return clauseStartCap(arguments, "despite")+" "+det.toLowerCase()+" "+
+        words.join(" ")+",";
+    },"vocabulary","<b>Although</b> pede frase completa (sujeito + verbo): <b>Although English is difficult…</b> Antes de substantivo sozinho, usa <b>despite</b>: <b>Despite the difficulty, I like studying English</b>.");
+
+  /* because of + frase completa -> because; because of +
+     substantivo continua certo */
+  var BECAUSE_EXPLAIN = "<b>Because of</b> vem antes de substantivo: <b>because of my bad sleep</b>. Com frase completa (sujeito + verbo), usa <b>because</b>: <b>I am tired because I slept badly</b>.";
+  apply(/\bbecause of\s+(I|you|he|she|it|we|they)\s+(\w+)\b/gi,
+    function(m,subj,verb){
+      if(!isFiniteVerb(verb)) return m;
+      return "because "+subj+" "+verb.toLowerCase();
+    },"vocabulary",BECAUSE_EXPLAIN);
+  apply(new RegExp("\\bbecause of\\s+((?:the|a|an|my|your|his|her|our|their|this|that)\\s+\\w+|\\w+)\\s+(\\w+)\\b","gi"),
+    function(m,subj,verb){
+      var v = verb.toLowerCase();
+      var stem = v.replace(/ied$/,"y").replace(/ed$/,"");
+      var pastForm = FINITE_BE.test(v) || !!IRREGULAR_PAST[v] ||
+        (/ed$/.test(v) && (BASE_VERBS.indexOf(stem)>=0 ||
+                           BASE_VERBS.indexOf(stem+"e")>=0));
+      if(!pastForm) return m;
+      if(/^(being|having)$/i.test(subj)) return m;
+      return "because "+subj+" "+v;
+    },"vocabulary",BECAUSE_EXPLAIN);
+
+  /* such + adjetivo + that (sem substantivo) -> so; so + adjetivo
+     + substantivo + that -> such. As formas certas ficam:
+     so expensive that / such expensive clothes that */
+  var SO_SUCH_EXPLAIN = "Antes de adjetivo sozinho usa <b>so</b>: <b>so expensive that…</b> Com substantivo depois do adjetivo, usa <b>such</b>: <b>such expensive clothes that…</b>";
+  apply(new RegExp("\\bsuch\\s+("+TOO_ADJ+"|"+TOO_ADV+")\\s+that\\b","gi"),
+    function(m,adj){ return "so "+adj.toLowerCase()+" that"; },
+    "vocabulary",SO_SUCH_EXPLAIN);
+  apply(new RegExp("\\bso\\s+("+TOO_ADJ+")\\s+(\\w+)\\s+that\\b","gi"),
+    function(m,adj,noun){
+      var n = noun.toLowerCase();
+      if(/^(a|an|the|much|many|few|little|more|most|less|today|now|here|there|yesterday|tomorrow|online|well|very|really)$/.test(n))
+        return m;
+      if(new RegExp("^("+TOO_ADJ+"|"+TOO_ADV+")$","i").test(n)) return m;
+      if(BASE_VERBS.indexOf(n)>=0 || THIRD_TO_BASE[n]) return m;
+      if(new RegExp("^("+COUNT_NOUNS+")$","i").test(n))
+        return "such "+articleFor(adj)+" "+adj.toLowerCase()+" "+n+" that";
+      return "such "+adj.toLowerCase()+" "+n+" that";
+    },"vocabulary",SO_SUCH_EXPLAIN);
+  apply(new RegExp("\\bsuch\\s+("+TOO_ADJ+")\\s+("+COUNT_NOUNS+")\\s+that\\b","gi"),
+    function(m,adj,noun){
+      return "such "+articleFor(adj)+" "+adj.toLowerCase()+" "+
+        noun.toLowerCase()+" that";
+    },"vocabulary","Com substantivo singular contável, <b>such</b> pede <b>a/an</b> antes do adjetivo: <b>such an expensive car that…</b> Plural/incontável não usa: <b>such expensive clothes that…</b>");
+
+  /* make + objeto + to/-ing -> verbo base (sem to, sem -ing) */
+  apply(/\b(make|makes|made|making)\s+(me|you|him|her|us|them|it)\s+(?:to\s+(\w+)|(\w+ing))\b/gi,
+    function(m,head,obj,toVerb,ingVerb){
+      var base = toVerb
+        ? (BASE_VERBS.indexOf(toVerb.toLowerCase())>=0 ? toVerb.toLowerCase() : null)
+        : baseFromIng(ingVerb);
+      if(!base) return m;
+      return head.toLowerCase()+" "+obj.toLowerCase()+" "+base;
+    },"verbTense","Depois de <b>make</b> + pessoa, o verbo fica na forma base, sem <b>to</b> e sem <b>-ing</b>: <b>exercise makes me feel good</b>.");
 
   /* ordem: like very much pizza / speak well English */
   apply(/\b(like|love|enjoy)\s+very much\s+(.+?)\s*$/gi, function(m,verb,rest){
@@ -5702,26 +6193,56 @@ function analyzeAnswer(raw, student, prompt, source){
       var n=noun.toLowerCase(); return q+" "+(n==="people"?"person":n.replace(/s$/,""));
     },
     "plural","Com <b>one</b>, o substantivo fica no singular: <b>one brother</b>.");
+  /* "one of my friend/brother", "one of the student": depois de
+     one of + determinante, o substantivo vai para o PLURAL (um
+     dentro do grupo) — "one of my friends", "one of the
+     students". O verbo continua singular (one … is/lives). */
+  apply(new RegExp("\\b(one) of (my|your|his|her|our|their|the|these|those) ((?:best|favorite|favourite|closest|oldest|youngest|school|family|work|childhood|college|university) )?(" +
+      COUNT_NOUNS + "|cousin|aunt|uncle|neighbor|neighbour|grandmother|grandfather|grandma|grandpa|guy|lady|boss|partner|kid|professor|nurse|classmate|roommate|teammate|colleague)\\b","gi"),
+    function(m,one,det,adj,noun){
+      var n = noun.toLowerCase();
+      /* coletivo fica ("one of my family/team") e substantivo
+         modificador de outro substantivo também ("one of my
+         school friends", "one of my family members") */
+      if(/^(family|team|group|company)$/.test(n)) return m;
+      var next = nextWordRaw(arguments, m).toLowerCase();
+      /* lista explícita de plurais: forma verbal em -s depois do
+         substantivo ("one of my friend lives…") NÃO é substantivo
+         modificado — lives/works/teaches são o verbo do one */
+      if(next && (new RegExp("^(" + COUNT_NOUNS + ")$").test(next) ||
+                  /^(members|friends|students|teachers|brothers|sisters|cousins|classmates|teammates|colleagues|neighbors|neighbours|kids|children|people|men|women|toys|books|cars|dogs|cats|houses|rooms|classes|lessons|words|places|cities|countries|movies|songs|games|parents|boys|girls|aunts|uncles|workers|players|singers|doctors|nurses|engineers|apples|bananas|eggs|glasses|shoes|times|days|years|months|weeks|hours|minutes|things|parks|schools|restaurants|beaches|stores|shops|offices|hospitals|hotels|stations|airports|libraries|museums|cinemas|theaters|banks|markets|bakeries|pharmacies|gyms|pools|churches|streets|roads|bridges|mountains|rivers|lakes|islands|farms|zoos|villages|castles|towers|buildings|companies|teams|groups|families|jobs|problems|ideas|names|languages|parties|vacations|examples|mistakes|guitars|pianos|pets|animals|bikes|bicycles|buses|trains|planes|boats|apartments|kitchens|bathrooms|bedrooms|gardens|doors|windows|tables|chairs|beds|keys|watches|clocks|pictures|photos|balls|shirts|dresses|hats|coats|umbrellas|oranges|bananas|sandwiches|cookies|bottles|cups|plates|boxes|letters|showers|baths|babies|towns|neighborhoods|classrooms|desks|sofas|televisions|radios|phones|computers|tickets|passports|wallets|trees|flowers|stars|seas|oceans|forests|professors|roommates|grandmothers|grandfathers|guys|ladies|bosses|partners)$/.test(next)))
+        return m;
+      return one+" of "+det.toLowerCase()+" "+(adj ? adj.toLowerCase() : "")+pluralOf(noun);
+    },
+    "plural","Depois de <b>one of</b>, o substantivo vai para o plural: <b>one of my friends</b>, <b>one of the students</b> (um dentro do grupo).");
+  apply(new RegExp("\\b(one of (?:my|your|his|her|our|their|the|these|those) (?:(?:best|favorite|favourite|closest|oldest|youngest|school|family|work|childhood|college|university) )?(?:" +
+      PLURAL_NOUNS + "|cousins|aunts|uncles|neighbors|neighbours|grandmothers|grandfathers|guys|ladies|bosses|partners|kids|professors|nurses|classmates|roommates|teammates|colleagues)) (are|were)\\b","gi"),
+    function(m,head,be){
+      return head+" "+(be.toLowerCase() === "were" ? "was" : "is");
+    },
+    "subjectVerb","<b>One of…</b> é singular no verbo: <b>one of my friends is…</b> (o substantivo é plural, o verbo é <b>is</b>).");
 
   /* presente + marcador de passado no fim: "I go to school yesterday" */
   apply(new RegExp("\\b(I|you|we|they)\\s+("+V+")\\b(.*?)\\b(yesterday|last night|last weekend|last week|last Sunday|last Saturday)\\s*$","gi"),
     function(m,subj,verb,rest,when){
       var v = verb.toLowerCase();
-      if(v==="have") return m;
+      /* remember presente + fato passado está certo:
+         "I remember buying a book last week" */
+      if(v==="have" || v==="remember") return m;
       if(precededBy(arguments, AUX_BEFORE.concat(["to"]))) return m;
       return subj+" "+pastOf(v)+rest+" "+when;
     },"verbTense","Com <b>yesterday/last…</b> o verbo vai para o passado: <b>I went to school yesterday</b>.");
   apply(/\b(he|she|it)\s+(\w+)\b(.*?)\b(yesterday|last night|last weekend|last week|last Sunday|last Saturday)\s*$/gi,
     function(m,subj,verb,rest,when){
       var base = THIRD_TO_BASE[verb.toLowerCase()];
-      if(!base || base==="have") return m;
+      if(!base || base==="have" || base==="remember") return m;
       if(precededBy(arguments, AUX_BEFORE.concat(["to"]))) return m;
       return subj+" "+pastOf(base)+rest+" "+when;
     },"verbTense","Com <b>yesterday/last…</b> o verbo vai para o passado: <b>She went to school yesterday</b>.");
   apply(new RegExp("\\b(yesterday|last night|last weekend|last week)\\s+(he|she|it)\\s+(\\w+)\\b","gi"),
     function(m,when,subj,verb){
       var base = THIRD_TO_BASE[verb.toLowerCase()];
-      if(!base || base==="have") return m;
+      if(!base || base==="have" || base==="remember") return m;
       return when+" "+subj+" "+pastOf(base);
     },"verbTense","Com <b>yesterday/last…</b> o verbo vai para o passado.");
 
@@ -5756,7 +6277,16 @@ function analyzeAnswer(raw, student, prompt, source){
       return caseSubject(arguments, subj)+" is";
     },"subjectVerb","Sujeito singular usa <b>is</b> (plural, <b>are</b>: <b>my favorite songs are…</b>).");
   apply(/\b(hamburgers|clothes|people|parents|students|friends|products|mountains|shoes|books|cars|dogs|cats|brothers|sisters|children|men|women|teachers|movies|clothes) is\b/gi,
-    function(m,subj){ return caseSubject(arguments, subj)+" are"; },
+    function(m,subj){
+      /* "one of my friends is…" está certo: o sujeito é one
+         (singular), o plural é só o grupo */
+      var offset = arguments[arguments.length-2], str = arguments[arguments.length-1];
+      if(typeof offset === "number" && typeof str === "string" &&
+         /\bone of (?:my|your|his|her|our|their|the|these|those)(?: \w+)?\s*$/i
+           .test(str.slice(0, offset)))
+        return m;
+      return caseSubject(arguments, subj)+" are";
+    },
     "subjectVerb","Sujeito plural usa <b>are</b>: <b>hamburgers are…</b>, <b>people are…</b>");
   /* falta de be: it/he/she + adjetivo; poss + familiar + artigo */
   apply(new RegExp("\\b(it|he|she)\\s+("+ADJ+")\\b","gi"), function(m,subj,adj){
@@ -6120,6 +6650,8 @@ function analyzeAnswer(raw, student, prompt, source){
              /\b(didn't|did|was|were|had)\b|\w+ed\b/i.test(before1)) return m;
           /* "I hope so / I think so" é presente de verdade, não vira passado */
           if(/^(hope|think)$/i.test(verb) && nextWord(arguments, m) === "so") return m;
+          /* remember presente lembra fato passado: fica no presente */
+          if(/^remember$/i.test(verb)) return m;
           return subj+" "+pastOf(verb.toLowerCase());
         },"verbTense","A pergunta é no passado (<b>did</b>), então a resposta também vai para o passado: <b>I watched TV</b>.");
     }
@@ -6337,7 +6869,7 @@ function analyzeAnswer(raw, student, prompt, source){
         var last = gateLastWord(before);
         if(before.trim().split(/\s+/).length < 3) return m;
         if(!gateHasFiniteVerb(before)) return m;
-        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|at|in|on|to|from|with|for|of|near|by|about|nor|neither|either|both)$/.test(last))
           return m;
         /* complemento do objeto é certo: "I like my coffee very hot" */
         if(/^(hot|cold|clean|ready)$/i.test(adj) &&
@@ -6363,7 +6895,7 @@ function analyzeAnswer(raw, student, prompt, source){
           return m;
         /* adjetivo depois de somewhere/anywhere… é certo:
            "live somewhere quiet" não vira frase nova */
-        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|make|makes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|years|year|most|more|less|at|in|on|to|from|with|for|of|near|by|about)$/.test(last))
+        if(/^(am|is|are|was|were|be|been|being|not|never|feel|feels|felt|look|looks|seem|seems|get|gets|become|becomes|make|makes|and|but|because|so|very|really|too|a|an|the|my|your|his|her|our|their|this|that|something|anything|nothing|anywhere|somewhere|everywhere|nowhere|me|him|us|them|you|it|years|year|most|more|less|at|in|on|to|from|with|for|of|near|by|about|nor|neither|either|both)$/.test(last))
           return m;
         if(/\byears?\s*$/i.test(before.trim())) return m;
         return ", and " + tailPronoun(before, adj) + " " +
