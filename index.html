@@ -2961,7 +2961,7 @@ function patternsFor(prompt){
     T = ["With {blank}","{short}"];
     info.display = "I spend time with ___";
   }
-  else if(/^can you tell me\b/.test(ql) || /^(what|where) did you\b/.test(ql) ||
+  else if(/^(can|could) you tell me\b/.test(ql) || /^(what|where) did you\b/.test(ql) ||
           /^what did you do with\b/.test(ql)){
     /* relato no passado ("Can you tell me…" NÃO é sim/não): a resposta
        precisa estar no passado ou ser fragmento curto do valor */
@@ -3462,6 +3462,14 @@ function patternNearMiss(cleaned, prompt, info){
      palavra por palavra, o extra do aluno fica inteiro */
   var EXTRA = "(\\s*(?:[,.;]\\s*.+|(?:and|but|because|so)\\b.+))?";
 
+  if(info.type === "pastNarrative" && /boss said/.test(prompt.q.toLowerCase())){
+    /* relato do que o chefe disse é passado: "My boss say/says
+       hello" -> "My boss said hello", preservando o que ele disse */
+    if(m = t.match(/^my boss (?:say|says)\b(.*)$/i))
+      return done("My boss said" + m[1],
+        "A pergunta é sobre o que ele <b>disse</b> (passado): usa <b>said</b> — <b>My boss said…</b> (não “say/says”).",
+        "verbTense");
+  }
   if(info.type === "nameOf"){
     var who = info.who;
     var pron = /^(mother|sister|daughter|wife|friend|teacher)$/.test(who) ? "Her" : "His";
@@ -4084,7 +4092,11 @@ function strictContextExplain(orig, prompt, info){
      continua precisando responder à pergunta. Só yes/no sozinho
      ou com auxiliar curto ("Yes, I do") passa direto. */
   var opener = text.match(/^(yes|no|yeah|yep|nope|sometimes|maybe|of course|sure|not really|not yet|never|always|usually|often|a little|i hope so|i think so|me too|well)\b[,!]?\s*/i);
+  var polarity = null;
   if(opener){
+    var openerWord = opener[1].toLowerCase();
+    if(/^(yes|yeah|yep|of course|sure)$/.test(openerWord)) polarity = "affirmative";
+    else if(/^(no|nope|not really|not yet|never)$/.test(openerWord)) polarity = "negative";
     var body = text.slice(opener[0].length).trim();
     if(!body || isBareShortAnswer(body) ||
        /^(i|it|they|there|people|we|he|she) (am|is|are|do|does|did|can|could|have|has|should|will|would)(n't| not)?\.?$/i.test(body) ||
@@ -4093,6 +4105,10 @@ function strictContextExplain(orig, prompt, info){
     text = body;
   }
   var ql = effectiveQuestion(prompt.q).toLowerCase();
+  /* pergunta indireta "Can/Could you tell me…?" NÃO é sim/não de
+     habilidade: não exige "tell" na resposta — quem manda é a
+     estrutura da pergunta embutida (relato no passado etc.) */
+  if(/^(can|could) you tell me\b/.test(ql)) return null;
   var explain = "Essa frase não responde à pergunta. Tenta com este padrão: <b>" +
     info.display + "</b> — completa com a sua informação e repete comigo.";
   var m;
@@ -4116,6 +4132,43 @@ function strictContextExplain(orig, prompt, info){
   /* are you + adjetivo/profissão/-ing: exige a palavra, antônimo ou I am */
   if(m = ql.match(/^(are|were) you (?:a |an )?([a-z]+)/)){
     var w = m[2];
+    if(w === "at" || w === "in" || w === "on"){
+      /* lugar: "Are you at home now?" — negativa com outro lugar
+         ou atividade responde ("No, I am at work / studying / in
+         Santos", dica "No, I am…"), e outro lugar sem yes/no
+         também ("I am at work now"). Contradição não: "Yes, I am
+         at work" e fora do tema ("I am a teacher") são recusados.
+         Palavra de tempo da pergunta (now, on Sundays) não conta
+         como lugar. */
+      var TIME_WORD = {now:1,today:1,tomorrow:1,yesterday:1,morning:1,afternoon:1,
+        evening:1,night:1,weekend:1,weekends:1,weekdays:1,mondays:1,tuesdays:1,
+        wednesdays:1,thursdays:1,fridays:1,saturdays:1,sundays:1};
+      var place = ql.replace(/^(are|were) you (at|in|on) /,"").replace(/\?$/,"")
+        .split(/\s+/).filter(function(x){ return !Q_STOP[x] && !TIME_WORD[x]; });
+      var placeWords = place.concat(place.indexOf("home") >= 0 ? ["house"] : []);
+      var placeAlt = placeWords.join("|");
+      var saysPlace = new RegExp("\\b(i am|i'm|i was)\\s+(?:not\\s+)?(?:\\w+ing\\s+)?" +
+        "(?:at\\s+|in\\s+|on\\s+)?(?:my\\s+|the\\s+|a\\s+|an\\s+)?(?:" + placeAlt + ")\\b","i").test(text);
+      var negatedPlace = new RegExp("\\b(i am|i'm|i was)\\s+not\\s+(?:at\\s+|in\\s+|on\\s+)?" +
+        "(?:my\\s+|the\\s+|a\\s+|an\\s+)?(?:" + placeAlt + ")\\b","i").test(text) ||
+        new RegExp("\\bnot\\s+(?:at|in|on)\\s+(?:my\\s+|the\\s+)?(?:" + placeAlt + ")\\b","i").test(text);
+      var locMatch = text.match(/\b(?:i am|i'm|i was)\s+(?:\w+ing\s+)?(?:at|in|on)\s+(?:my\s+|the\s+|a\s+|an\s+)?([a-zà-ÿ]+)/i) ||
+        text.match(/^\s*(?:at|in|on)\s+(?:my\s+|the\s+)?([a-zà-ÿ]+)/i);
+      var otherLocation = !!(locMatch && placeWords.indexOf(locMatch[1].toLowerCase()) < 0 &&
+        !TIME_WORD[locMatch[1].toLowerCase()] &&
+        !/^(night|morning|afternoon|evening|hurry|trouble|charge|seven|eight|nine|ten|eleven|twelve|one|two|three|four|five|six)$/i.test(locMatch[1]));
+      var locAdverb = /\b(i am|i'm|i was)\s+(outside|downtown|abroad|away)\b/i.test(text);
+      var actMatch = text.match(/\b(?:i am|i'm|i was)\s+(\w+ing)\b/i);
+      var activity = !!(actMatch && !/^(going|being)$/i.test(actMatch[1]));
+      var saysPlaceAffirm = saysPlace && !negatedPlace;
+      if(polarity === "affirmative")
+        return (saysPlaceAffirm && !otherLocation) ? null : explain;
+      if(polarity === "negative")
+        return (!saysPlaceAffirm &&
+          (negatedPlace || otherLocation || locAdverb || activity)) ? null : explain;
+      return (negatedPlace || saysPlaceAffirm || otherLocation || locAdverb)
+        ? null : explain;
+    }
     if(/^(fine|great|good|ok|okay)\b/i.test(text)) return null;
     /* "I am a teacher" não responde "Are you tired?": I am só conta
        com adjetivo/profissão que responde à pergunta */
@@ -4130,11 +4183,6 @@ function strictContextExplain(orig, prompt, info){
          precisa ser o da pergunta ("I am not a teacher" não responde
          "Are you tired?") */
       if(/^\s*(i am not|i'm not)\.?\s*$/i.test(text)) return null;
-    }
-    if(w === "at" || w === "in" || w === "on"){
-      var place = ql.replace(/^(are|were) you (at|in|on) /,"").replace(/\?$/,"")
-        .split(/\s+/).filter(function(x){ return !Q_STOP[x]; });
-      return ctxHas(text, place.concat(["home","house"])) ? null : explain;
     }
     var base = /ing$/.test(w) ? w.replace(/ing$/,"") : w;
     var allowed3 = [w, base].concat(CTX_ANTONYM[w]||[]);
@@ -7378,7 +7426,7 @@ function analyzeAnswer(raw, student, prompt, source){
       return w[w.length-1] || "";
     }
     function gateHasFiniteVerb(s){
-      if(/\b(am|is|are|was|were|be|been|do|does|did|have|has|had|can|could|should|must|will|would|live|lives|lived|like|likes|liked|love|loves|loved|work|works|worked|study|studies|studied|play|plays|played|watch|watches|watched|eat|eats|ate|drink|drinks|drank|go|goes|went|come|comes|came|speak|speaks|spoke|teach|teaches|taught|learn|learns|learned|travel|travels|traveled|visit|visits|visited|want|wants|wanted|need|needs|needed|know|knows|knew|think|thinks|thought|feel|feels|felt|look|looks|looked|seem|seems|seemed|get|gets|got|make|makes|made|take|takes|took|give|gives|gave|see|sees|saw|buy|buys|bought|sleep|sleeps|slept|read|reads|write|writes|wrote|run|runs|ran|swim|swims|swam|sing|sings|sang|dance|dances|danced|cook|cooks|cooked|start|starts|started|finish|finishes|finished|help|helps|helped|call|calls|called|ask|asks|asked|listen|listens|listened|talk|talks|talked|walk|walks|walked|drive|drives|drove)\b/i.test(s))
+      if(/\b(am|is|are|was|were|be|been|do|does|did|have|has|had|can|could|should|must|will|would|i'm|you're|he's|she's|it's|we're|they're|i've|we've|they've|i'll|you'll|he'll|she'll|we'll|they'll|i'd|you'd|he'd|she'd|we'd|they'd|don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|that's|there's|live|lives|lived|like|likes|liked|love|loves|loved|work|works|worked|study|studies|studied|play|plays|played|watch|watches|watched|eat|eats|ate|drink|drinks|drank|go|goes|went|come|comes|came|speak|speaks|spoke|teach|teaches|taught|learn|learns|learned|travel|travels|traveled|visit|visits|visited|want|wants|wanted|need|needs|needed|know|knows|knew|think|thinks|thought|feel|feels|felt|look|looks|looked|seem|seems|seemed|get|gets|got|make|makes|made|take|takes|took|give|gives|gave|see|sees|saw|buy|buys|bought|sleep|sleeps|slept|read|reads|write|writes|wrote|run|runs|ran|swim|swims|swam|sing|sings|sang|dance|dances|danced|cook|cooks|cooked|start|starts|started|finish|finishes|finished|help|helps|helped|call|calls|called|ask|asks|asked|listen|listens|listened|talk|talks|talked|walk|walks|walked|drive|drives|drove)\b/i.test(s))
         return true;
       /* passado regular/irregular também é verbo: "I liked my
          coffee very hot" e "I felt very tired" já têm verbo */
@@ -7571,6 +7619,10 @@ function analyzeAnswer(raw, student, prompt, source){
          (/^(i|you|he|she|it|we|they|am|is|are|was|were)$/.test(tokens[i-1]) ||
           /^[A-ZÀ-Þ]/.test(rawPrev)));
       if(!isVerb) return false;
+      /* contração sujeito+auxiliar já é cláusula, mesmo depois de
+         yes/no: "No, I'm at work", "Yes, I'm very happy" */
+      if(/^(i'm|you're|he's|she's|it's|we're|they're|i've|we've|they've|i'll|you'll|he'll|she'll|we'll|they'll|i'd|you'd|he'd|she'd|we'd|they'd|that's|there's)$/.test(w) &&
+         i < tokens.length - 1) return true;
       return !/^(a|an|the|to|in|on|at|with|for|of|very|really|so|and|but|because|yes|no|after|before)$/.test(tokens[i-1]);
     }) || isBareShortAnswer(cleaned) ||
       /^(i'm|you're|he's|she's|it's|we're|they're|i've|we've|they've|i'll|that's|there's)$/.test(tokens[0]||"");
